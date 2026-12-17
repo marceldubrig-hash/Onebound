@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-1–3/W1 IN ARBEIT – neue Erzader mit getrennter Prüfung von Bergbaulevel und Abbaukraft, identische Offline-Regeln. Danach verbleibende Punkte 1–9, 11–13, Welt/UI, 14–15 und weitere Systeme nach Abhängigkeiten.
+W1b OFFEN – vor weiteren Karten die feste lineare Routenlogik in src/routes.gd und die Zonenprüfung in src/slot_store.gd zusammen auf ein Register mit stabilen IDs umstellen. IDs 0–4 und Abbaustellen 0–3 erhalten. Als erste Verzweigung einen berufsgebundenen Weg mit sicherem Rückweg bauen. Kartenwechsel, Offline-Zuordnung, Spawn, Admin und Save-Migration prüfen. Danach übrige Karten und Boss-Tore, verbleibende Punkte 1–9, 11–15 und weitere Systeme nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -80,3 +80,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 48c ABGESCHLOSSEN · d3b2b394dbdb3ad3195556417f72f126a452fdd1 · 72h-Verkaufsvergleich erfolgreich, 19 Suites + play + lifecycle grün, Modell 206. Android-Paket GETESTET hinsichtlich V2-Signatur, Zertifikat, Manifest, CRC und Ausrichtung. Details in QA-0.2.0-qa.10.md. Installation offen.
 - 11b ABGESCHLOSSEN · 6bf058b3954e431f66a09fbdfeccfe5cf9fccce0 · Beuteansicht nach Typ, Mindestseltenheit und Duplikaten. Eine Filtertasche frei, drei weitere für vorläufig 10/20/30 Holz. Bestehende unbegrenzte Lagerung bleibt erhalten. Slotfeld pockets mit Format v1 optional im v5-Spielstand. Admin Berufe → Taschen. 19 Suites + play + lifecycle grün, inventory 1662. Nach dem internen APK-Build. Nummerierung der aktiven Liste erneut mit den 50 Originalentscheidungen abgeglichen und korrigiert.
 - 13a ABGESCHLOSSEN · 3ede370b01386357a6f9c8ab06ac0bd37e21d40c · Automatisierung → Rotation, standardmäßig aus. Regeln, Mana, Abklingzeiten und Prioritäten bleiben maßgeblich. Manuelle Techniken verschieben die Folge nicht. Optionale v5-Felder rotate_skills/next_skill. Labor Berufe → Rotation. Nach Korrektur eines Typfehlers 19 Suites + play + lifecycle grün. Ergänzter Test wartet auf Ingame-Ausführung statt einer zu kurzen festen Zeit, skills 2561 grün. Offline weiterhin vereinfachtes Modell.
+- W1a ABGESCHLOSSEN · 48b28d96839f9676c851185f3394d9d0a21d2170 · Vierte Ader bei x=697, Kupfergrafik und Glühen, Bergbau 3 und Kraft 3 getrennt, Werkzeuge, Rüstung und Talent, Abbruch nach Kraftverlust. Verarbeitung von 2 Kupfer zu 10 Erz, Lager, optionales Feld copper in v5. Vorläufige Werte siehe README. Admin → Berufe → Kupfer. 19 Suites + play + lifecycle grün, away 96, gather_route 24, inventory 1662, skills 2561. Hardware offen.
