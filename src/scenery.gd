@@ -45,6 +45,7 @@ func _pine(x:int,y:int,s:int,c:int):
 		_r(x-half,y-s+j,2*half,2,c)
 
 
+const Ford=preload("res://src/ford.gd")
 const RouteData=preload("res://src/routes.gd")
 const ORE := RouteData.VEINS
 func ore_positions()->Array:
@@ -222,7 +223,7 @@ func _portal(x:int,y:int):
 
 func _portals() -> Array:
 	if zone==MINE: return [1064]
-	if zone==3: return [36]
+	if zone==3 or area==RouteData.FORD: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -617,14 +618,16 @@ func _foreground():
 				_r(x-6,y-45,18,4,INK)
 				_lamp(x+3,y-40)
 		2:
-			_maple(29,y,135)
-			_house(145,y,52,1)
-			_gate(850,y,71)
-			_maple(1072,y,135)
-			_bridge(192,y,768)
-			for i in range(195,960,128):
-				if i>200:
-					_lamp(i+2,y+14)
+			if area==RouteData.FORD: Ford.banks(self,y)
+			else:
+				_maple(29,y,135)
+				_house(145,y,52,1)
+				_gate(850,y,71)
+				_maple(1072,y,135)
+				_bridge(192,y,768)
+				for i in range(195,960,128):
+					if i>200:
+						_lamp(i+2,y+14)
 		3:
 			_maple(35,y,185)
 			_maple(257,y,106)
@@ -633,7 +636,10 @@ func _foreground():
 			_house(543,y-68,54,1)
 			_maple(1030,y,155)
 			_gate(931,y,112)
-	if zone==2:
+	if area==RouteData.FORD:
+		_bank(0,y,256)
+		_bank(896,y,208)
+	elif zone==2:
 		_bank(0,y,192)
 		_bank(960,y,144)
 	else:
@@ -644,6 +650,7 @@ func _foreground():
 	_lamp(bridge[0]+bridge[1]-9,y-54)
 	for rung in bridge[2]: _ladder(rung-394,y)
 
+	if zone==1: _portal(preload("res://src/routes.gd").FORD_GATE.x,y-68)
 	if zone==MINE and area!=5: _portal(628,y-68)
 	for x in _portals():
 		_portal(x,y)
@@ -696,6 +703,7 @@ func _draw():
 			draw_rect(Rect2(x-3,y+wing,2,1),c)
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0),sky.light)
+	if area==RouteData.FORD: Ford.sway(self,pan,_floor_y)
 	if zone!=MINE:
 		sky.atmosphere(self,w,_floor_y,t,eco)
 		if sky.night>0:

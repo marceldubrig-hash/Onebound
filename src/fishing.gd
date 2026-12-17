@@ -1,10 +1,10 @@
 extends RefCounted
 # Per hero, one entry per species. Baits are reusable lures.
-const NAMES = ["Sonnenstint","Jadekarpfen","Mondaal","Sternwal"]
+const NAMES = ["Sonnenstint","Jadekarpfen","Mondaal","Sternwal","Weidensilber"]
 const BAIT = ["Brot","Glanzfliege","Mondwurm"]
 const DEPTH = ["Ufer","Mitte","Grund"]
-const LENGTH = [9,28,47,105]
-const DENSITY = [0.009,0.021,0.003,0.028]
+const LENGTH = [9,28,47,105,22]
+const DENSITY = [0.009,0.021,0.003,0.028,0.012]
 
 static func land(d:Dictionary, result:Dictionary, rng:RandomNumberGenerator) -> String:
 	var depth:int = d.get("depth",0)
@@ -14,6 +14,8 @@ static func land(d:Dictionary, result:Dictionary, rng:RandomNumberGenerator) -> 
 	for i in int(result.amount):
 		var star := rng.randf() < (0.004 if bait==2 and depth==2 else 0.0004)
 		var species:int = 3 if star else (depth if rng.randf()<0.65 else rng.randi_range(0,2))
+		if d.get("zone",0)==preload("res://src/routes.gd").FORD and not star:
+			if rng.randf()<(0.42 if bait==1 and depth==0 else 0.14): species=4
 		var cm := roundi(LENGTH[species]*rng.randf_range(0.82,1.58)*(1.12 if bait==species else 1.0))
 		var grams := roundi(pow(cm,3)*DENSITY[species]*rng.randf_range(.85,1.15))
 		var entry:Dictionary = book.get(species,{"count":0,"cm":0,"grams":0})

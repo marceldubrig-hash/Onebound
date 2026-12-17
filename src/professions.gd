@@ -138,6 +138,10 @@ func _credit(hero:Dictionary,cycles:int) -> Dictionary:
 		award = 0
 	_store(hero,job,r)
 	var result:Dictionary = {"completed":true,"job":job,"node_id":node_id,"material":JOBS[job].material,"cycles":cycles,"amount":cycles+extra,"extra":extra,"bonus":timed,"first":visits==0,"xp":award,"level":r.level}
+	if job=="fishing":
+		result.start_visit=visits
+		result.yield_rank=rank
+		result.tool_extra=clampi(int(r.tool.get("yield_bonus",0)),0,3)
 	early_until = 0.0
 	elapsed = 0.0
 	timed = false

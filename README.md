@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -41,3 +41,8 @@ godot --headless -s tests/lifecycle.gd
 Auf der oberen Brücke der Kupferklamm hat Lampenwart Puk ein kleines Problem mit seinem Schloss. Im Glockenschrein das Tor rechts antippen, eine Stufe wählen und bestätigen. Der Auto-Kampf kann danach übernehmen. Wer das Gebiet verlässt oder die Partie unterbricht, beendet den Versuch. Das Labor bietet unter Welt die Szenarien Puk und Boss-Tor.
 
 [Technische Prüfung und Klassenvergleich](docs/QA-0.2.0-qa.12.md)
+
+## QA 13 · Weidenfurt
+Mit Fischerei 2 am Bambuspfad die obere Abzweigung nehmen. In der Weidenfurt am Ufer die Glanzfliege ausprobieren. Frau Rei interessiert sich für drei Weidensilber im Fangbuch. Über das Westtor geht es zurück. Im Testlabor unter Welt ist der Ort direkt erreichbar.
+
+Am Tor von Kō kann die Trankschwelle für einen einzelnen Versuch angepasst werden. [Vergleichskämpfe](docs/QA-Windlaeufer.md) · [Prüfbericht Weidenfurt](docs/QA-0.2.0-qa.13.md)

@@ -21,7 +21,9 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 			if not node.is_valid_int() or str(int(node))!=node: return "Unbekannte Ader"
 			var reason:=Routes.barrier(d,int(node))
 			if reason!="": return reason
-		if job=="mining" or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or (job=="fishing" and d.zone==0 and node=="pond"):
+		if job=="fishing" and (node=="" or node!=Routes.fishing_site(d.zone) or Routes.entry(d,d.zone)!=""):
+			return "Angelplatz nicht erreichbar"
+		if job=="mining" or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or job=="fishing":
 			p.start(d,job,node)
 			var result:Dictionary=p.offline_cycles(d,mini(seconds,B.OFFLINE_LIMIT)*B.EFFICIENCY)
 			if result.is_empty(): return "Noch keine Ernte"
@@ -50,7 +52,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 					var count:int=d.get("fish",0)
 					var cycle:Dictionary={"amount":1}
 					for i in result.cycles:
-						cycle.amount=1+floori(result.extra/float(result.cycles))+int(i<result.extra%result.cycles)
+						cycle.amount=1+result.tool_extra+int((result.start_visit+i)%3<result.yield_rank)
 						preload("res://src/fishing.gd").land(d,cycle,model.rng)
 					return "Angeln · %d Fische · %d Schätze"%[d.fish-count,d.get("treasure",0)-treasure]
 	if not d.auto or d.zone not in [1,2,3] or d.hp <= 0:

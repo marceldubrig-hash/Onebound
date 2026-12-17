@@ -47,13 +47,19 @@ func _initialize() -> void:
 	raw(s.path(3),s.checksum(legacy4)+legacy4)
 	check(s.read(3)==migrated and s.write(3,migrated),"v4 to v5")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v4")==s.checksum(legacy4)+legacy4,"byte exact v4 archive")
-	check(s._inspect(s.path(3),3).version==6 and s.read(3)==migrated,"v6 round trip")
+	check(s._inspect(s.path(3),3).version==7 and s.read(3)==migrated,"v7 round trip")
 	var v5=var_to_bytes({"slot":3,"version":5,"revision":48,"hero":migrated})
 	raw(s.path(3),s.checksum(v5)+v5)
 	var upgraded=s.read(3)
 	upgraded.zone=5
 	check(s.write(3,upgraded) and s.read(3).zone==5,"migrate v5 and enter gorge")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v5")==s.checksum(v5)+v5,"archive v5 before gorge")
+	var v6=var_to_bytes({"slot":3,"version":6,"revision":60,"hero":upgraded})
+	raw(s.path(3),s.checksum(v6)+v6)
+	var ford=s.read(3)
+	ford.zone=6
+	check(s.write(3,ford) and s.read(3).zone==6,"v6 to v7")
+	check(FileAccess.get_file_as_bytes(s.path(3)+".v6")==s.checksum(v6)+v6,"archive v6")
 	print("SAVE V3 checks=",checks," failures=",failures)
 	for fn in DirAccess.get_files_at(s.root):
 		DirAccess.remove_absolute(s.root.path_join(fn))

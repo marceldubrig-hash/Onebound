@@ -72,6 +72,14 @@ func run():
 				u.action("close")
 			var z:int=v.ROUTE[int(h/6)]
 			at_hour(h,z,1,v.STALL[z])
+			if z==1:
+				await redraw()
+				var gate:Rect2
+				for b in u.buttons:
+					if b[1]=="ford_gate": gate=b[0]
+				check(gate.has_area(),"ford gate visible during market")
+				for b in u.buttons:
+					if b[1]!="ford_gate": check(not gate.intersects(b[0]),"ford overlaps "+b[1])
 			await tap("live:talk3")
 			check(u.panel=="market","merchant")
 			await redraw()

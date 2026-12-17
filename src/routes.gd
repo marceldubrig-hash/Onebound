@@ -2,15 +2,24 @@ extends RefCounted
 # Map ids remain stable for 0.1.1 saves. Entries are ordered west to east.
 # Stable IDs. Edges are explicit, independent of atlas display order.
 const GORGE=5
+const FORD=6
+const FORD_GATE=Vector2(350,-68)
 const SHAFT=Vector2(628,-68)
 const AREAS={
-	0:{"west":4,"east":1},
-	1:{"west":0,"east":2},
+	0:{"west":4,"east":1,"fish":"pond","pier":394},
+	1:{"west":0,"east":2,"upper":FORD},
 	2:{"west":1,"east":3},
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
-	GORGE:{"east":4,"nodes":[4,5],"mining":5}
+	GORGE:{"east":4,"nodes":[4,5],"mining":5},
+	FORD:{"west":1,"fish":"ford","pier":510,"fishing":2,"style":2}
 }
+
+static func style(zone:int)->int:
+	return 4 if underground(zone) else AREAS[zone].get("style",zone)
+
+static func fishing_site(zone:int)->String:
+	return AREAS.get(zone,{}).get("fish","")
 
 static func nodes(zone:int)->Array:
 	return AREAS.get(zone,{}).get("nodes",[])
@@ -20,6 +29,9 @@ static func underground(zone:int)->bool:
 
 static func entry(d:Dictionary,dest:int)->String:
 	if not AREAS.has(dest): return "Unbekanntes Gebiet"
+	if AREAS[dest].has("fishing"):
+		var rank:int=d.get("professions",{}).get("fishing",{}).get("level",1)
+		if rank<AREAS[dest].fishing: return "Weidenfurt · Fischerei %d/%d"%[rank,AREAS[dest].fishing]
 	var required:int=AREAS[dest].get("mining",0)
 	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
 	if level<required: return "Kupferklamm · Bergbau %d/%d"%[level,required]
@@ -67,7 +79,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

@@ -128,6 +128,14 @@ func action(key):
 	ttl=0
 	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="heron" and d.zone==Routes.FORD and panel=="":
+		panel="heron"
+		return
+	if key=="show_fish" and panel=="heron":
+		if Ford.claim(d):
+			music.sfx("loot_rare")
+			persist()
+		return
 	if key.begins_with("gate:"):
 		if screen!="world" or d.zone!=3 or not field.guardian.is_empty() or field.state in ["dead","respawn"]: return
 		if key=="gate:open" and panel=="":
@@ -227,17 +235,30 @@ func action(key):
 			music.sfx("level")
 			persist()
 		return
-	if key=="pond" and screen=="world" and d.zone==0:
+	if key=="pond" and screen=="world" and Routes.fishing_site(d.zone)!="":
+		if Routes.entry(d,d.zone)!="":
+			notice(Routes.entry(d,d.zone))
+			return
 		stop_gather()
 		to_pond=true
 		pending_side=0
 		panel=""
 		field.stop()
-		field.nav.walk(Vector2(394,0))
+		field.nav.walk(Vector2(Routes.AREAS[d.zone].pier,0))
 		return
 	if key in ["bait","depth"]:
 		d[key]=(int(d.get(key,0))+1)%3
 		persist()
+		return
+	if key=="ford_gate" and d.zone==1 and field.state not in ["dead","respawn"]:
+		var reason:=Routes.entry(d,Routes.FORD)
+		if reason!="":
+			notice(reason+" · Übe am Dorfteich")
+			return
+		stop_gather()
+		pending_side=0
+		field.stop()
+		field.nav.walk(Routes.FORD_GATE)
 		return
 	if key=="shaft" and d.zone==4:
 		var reason:=Routes.entry(d,Routes.GORGE)
@@ -479,7 +500,7 @@ func _unhandled_input(e):
 			else: field.tap(world_pos)
 func sync_village():
 	var clock:float=d.played+(admin.offset if lab else 0.0)
-	bg.sky.update(clock,4 if Routes.underground(d.zone) else d.zone,admin.forecast if lab else -1)
+	bg.sky.update(clock,Routes.style(d.zone),admin.forecast if lab else -1)
 	village.sync(clock,bg.sky)
 
 func _process(delta):
@@ -530,7 +551,7 @@ func _process(delta):
 		autosave+=delta
 		if autosave>12 and not lab: persist()
 		bg.area=d.zone
-		bg.zone=4 if Routes.underground(d.zone) else d.zone
+		bg.zone=Routes.style(d.zone)
 		bg.w=w
 		bg.h=h
 		bg.cam=round(cam)
@@ -574,6 +595,16 @@ func check_path():
 		stop_gather()
 		pending_side=0
 		return
+	if d.zone==1 and field.target.is_empty() and not field.nav.airborne and field.pos.distance_to(Routes.FORD_GATE)<9:
+		var reason:=Routes.entry(d,Routes.FORD)
+		if reason!="":
+			field.nav.walk(Vector2(380,-68))
+			notice(reason)
+			return
+		travel(Routes.FORD,115)
+		music.sfx("gate")
+		persist()
+		return
 	if d.zone==4 and not field.nav.airborne and field.pos.distance_to(Routes.SHAFT)<9:
 		var dest:int=Routes.AREAS[d.zone].upper
 		var reason:=Routes.entry(d,dest)
@@ -590,15 +621,16 @@ func check_path():
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
-			travel(dest,566 if d.zone==Routes.GORGE else (1000 if side<0 else 100))
+			var arrival:int={Routes.FORD:363,Routes.GORGE:566}.get(d.zone,1000 if side<0 else 100)
+			travel(dest,arrival)
 			field.dir=side
 			music.sfx("gate")
 			persist()
 			return
-	if to_pond and d.zone==0 and not field.nav.walking and abs(field.pos.x-394)<6:
+	if to_pond and Routes.fishing_site(d.zone)!="" and not field.nav.walking and abs(field.pos.x-Routes.AREAS[d.zone].pier)<6:
 		field.stop()
 		field.dir=1
-		gathering.start(d,"fishing","pond")
+		gathering.start(d,"fishing",Routes.fishing_site(d.zone))
 		to_pond=false
 		music.sfx("cast")
 	if Routes.underground(d.zone) and vein>=0 and not field.nav.walking and abs(field.pos.x-Routes.VEINS[vein])<6:

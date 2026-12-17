@@ -16,7 +16,7 @@ const FIND=["","Windpost","Regenblüte","Irrlicht"]
 const GIFTS=["","wood","pots","crystals"]
 const AMOUNT=[0,3,2,1]
 const HINTS=["","Eine Nachricht hängt am roten Drachen.","Eine Blüte sammelt den Regen.","Zwischen den Bäumen schwebt ein Licht."]
-const SITES=[638,285,361,318]
+const SITES={0:638,1:285,2:361,3:318,6:382}
 const GOODS=["ore","wood","fish","runes"]
 const LOCAL_PRICE=[6,4,7,24]
 const STALL=[478,397,414,517]
@@ -276,10 +276,14 @@ func map_info(u):
 	var d:Dictionary=u.d
 	u.center(268,19,"Tag %d   ·   %s   ·   %s       Mio → %s"%[day+1,clock_label(),"Unter Tage" if R.underground(d.zone) else WEATHER[weather],R.NAMES[merchant()]],13,u.gold,520)
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
-	if ferry(d): u.btn(85,163,366,43,"Regenfähre → "+R.NAMES[2-d.zone],"live:ferry",true)
-	elif d.get("visited",1)&(1<<R.GORGE):
-		u.btn(85,163,366,43,"Sternmine → Kupferklamm","go5",d.zone==R.GORGE)
-	else: u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
+	var links:Array=[]
+	if ferry(d): links.append(["Fähre → "+R.NAMES[2-d.zone],"live:ferry"])
+	for dest in [R.GORGE,R.FORD]:
+		if d.get("visited",1)&(1<<dest): links.append([R.NAMES[dest],"go"+str(dest)])
+	if links.is_empty(): u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
+	for i in links.size():
+		var width:=floori(528.0/links.size())
+		u.btn(4+width*i,163,width-5,43,links[i][0],links[i][1],links[i][1]=="go"+str(d.zone))
 
 func moth_visible(d:Dictionary)->bool:
 	return d.zone==0 and hour>=21 and hour<23 and d.get("moth_day",-1)!=day

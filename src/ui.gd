@@ -1,4 +1,5 @@
 extends Node2D
+const Ford=preload("res://src/ford.gd")
 const Routes=preload("res://src/routes.gd")
 var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
 const Fish = preload("res://src/fishing.gd")
@@ -175,8 +176,13 @@ func world():
 			var tag_y=y-(43 if m.id!=6 else 28)
 			card(p.x-54,tag_y,108,19)
 			center(p.x,tag_y+13,m.spec.name,10,gold)
-	if d.zone==0:
-		var pool=o+Vector2(450,3)
+	if d.zone==1:
+		var branch:Vector2=o+Routes.FORD_GATE
+		if branch.x>pad+60 and branch.x<w-pad-60:
+			var ready:bool=Routes.entry(d,Routes.FORD)==""
+			btn(branch.x-57,branch.y-116,114,36,"Weidenfurt ›" if ready else "Fischerei 2 ›","ford_gate",ready)
+	if Routes.fishing_site(d.zone)!="":
+		var pool:Vector2=o+Vector2(Routes.AREAS[d.zone].pier+56,3)
 		for j in 5:
 			var width_px=48-abs(2-j)*6
 			box(pool.x-width_px,pool.y+j*4-7,width_px*2,4,[ink,Color("337184"),Color("43a49c"),Color("36778c"),ink][j])
@@ -189,6 +195,7 @@ func world():
 		if gathering.job!="fishing":
 			btn(pool.x-32,pool.y-54,64,33,"Angeln","pond")
 		buttons.append([Rect2(pool.x-41,pool.y-16,82,32),"pond"])
+	if d.zone==0:
 		for i in WOOD_NODES.size():
 			var p=o+Vector2(WOOD_NODES[i],0)
 			if p.x < -36 or p.x > w+36: continue
@@ -199,6 +206,7 @@ func world():
 				buttons.append([Rect2(p.x-30,p.y-72,60,74),"wood_node"+str(i)])
 	village.events(self,o)
 	if d.zone==Routes.GORGE: puk.world(self,o)
+	if d.zone==Routes.FORD: Ford.world(self,o)
 	if d.zone==3: gate.world(self,o)
 	var pv: Dictionary = gathering.view(d)
 	if pv.active:
@@ -281,6 +289,8 @@ func hud(o):
 		icon(pad+52,h-53,"forge","forge",false,"",46)
 		icon(pad+104,h-53,"chest","mine",false,"",46)
 		icon(pad+156,h-53,"wood","professions",false,"",46)
+	elif d.zone==Routes.FORD:
+		btn(pad+52,h-53,104,46,"Fangbuch","fish_book")
 	elif Routes.underground(d.zone):
 		icon(pad+52,h-53,"mine","dig",true,"",46)
 		icon(pad+104,h-112,"wood","professions",false,"",40)
@@ -306,7 +316,7 @@ func hud(o):
 		book.bar(self)
 	icon(right-46,h-53,"jump","jump",false,"",46)
 	if d.zone in [1,2,3]: return
-	var posx=mid if d.zone==0 or Routes.underground(d.zone) else mid-42
+	var posx=mid
 	G.paint(self,"gold",Vector2(posx-62,h-29))
 	txt(posx-48,h-25,str(d.gold),12,gold)
 	G.paint(self,"ore",Vector2(posx+20,h-29))
@@ -365,11 +375,12 @@ func dialog():
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"gate":"Glockenschrein   /   Tor des Wächters","puk":"Kupferklamm   /   Die letzte Schicht","talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
+	var headers={"heron":"Weidenfurt   /   Die Fischzählung","gate":"Glockenschrein   /   Tor des Wächters","puk":"Kupferklamm   /   Die letzte Schicht","talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Fischerei   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
 	match panel:
+		"heron": Ford.draw(self)
 		"gate": gate.draw(self)
 		"puk": puk.draw(self)
 		"tech": book.draw(self)
@@ -462,16 +473,17 @@ func dialog():
 			btn(5,0,258,37,"Köder · "+Fish.BAIT[d.get("bait",0)],"bait")
 			btn(273,0,255,37,"Tiefe · "+Fish.DEPTH[d.get("depth",0)],"depth")
 			center(268,56,"Art                         Anzahl              Längster           Schwerster",12,mint)
-			for i in 4:
+			for i in Fish.NAMES.size():
 				var entry:Dictionary=d.get("catches",{}).get(i,{})
-				var ry=77+i*21
+				var ry=72+i*17
 				center(91,ry,Fish.NAMES[i] if entry else "???",13,gold if i==3 else paper)
 				center(215,ry,str(entry.get("count",0)),13,paper)
 				center(327,ry,"%d cm"%entry.get("cm",0),13,mint)
 				center(448,ry,"%d g"%entry.get("grams",0),13,mint)
 			center(268,162,"Schätze: %d   ·   Glanzfliege lockt Schätze. Mondwurm am Grund für Sternwale."%d.get("treasure",0),11,haze,526)
 			btn(5,176,178,38,"Berufe","professions")
-			if d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
+			if d.zone==Routes.FORD: btn(189,176,339,38,"Am Fluss angeln","pond",true)
+			elif d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
 			else: center(360,201,"Teich im Aprikosenhain",13,gold)
 		"bestiary":
 			for i in 7:

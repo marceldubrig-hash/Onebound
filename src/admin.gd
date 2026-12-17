@@ -227,6 +227,10 @@ func action(u,key:String):
 				d.rune = 0
 				Gear.sync_weapon(d)
 		"zone":
+			if i==6:
+				if not d.has("professions"): d.professions={}
+				if not d.professions.has("fishing"): d.professions.fishing={}
+				d.professions.fishing.level=maxi(2,d.professions.fishing.get("level",1))
 			u.travel(i)
 			u.panel = ""
 		"quest": d.quest = i
@@ -238,7 +242,7 @@ func action(u,key:String):
 				u.field.pos = Vector2(835,0)
 				d.avoid_boss = false
 			else:
-				if d.zone in [0,4,5]:
+				if d.zone in [0,4,5,6]:
 					u.travel(1)
 				if u.field.mobs.size() < 24:
 					var x := clampf(u.field.pos.x+72,15,1084)
