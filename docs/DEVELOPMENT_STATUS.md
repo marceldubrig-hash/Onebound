@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 17.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.10.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.11.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1b OFFEN – vor weiteren Karten die feste lineare Routenlogik in src/routes.gd und die Zonenprüfung in src/slot_store.gd zusammen auf ein Register mit stabilen IDs umstellen. IDs 0–4 und Abbaustellen 0–3 erhalten. Als erste Verzweigung einen berufsgebundenen Weg mit sicherem Rückweg bauen. Kartenwechsel, Offline-Zuordnung, Spawn, Admin und Save-Migration prüfen. Danach übrige Karten und Boss-Tore, verbleibende Punkte 1–9, 11–15 und weitere Systeme nach Abhängigkeiten.
+W1c OFFEN – Kupferklamm um eine eigenständige interaktive Begegnung ergänzen. Danach Boss-Tor am Glockenschrein einführen. src/field.gd spawnt Kō noch automatisch, src/village.gd und src/main.gd enthalten den alten Aufruf. Fünf bewusste Stufen, eigene Phasen und Belohnungen, Schutz gegen Auto- und Offline-Eintritt, alte boss-Markierung und Admin-Spawns erhalten. Anschließend Karten 7–32 und weitere offene Systeme nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -63,7 +63,7 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 
 ## Übergreifende Arbeit
 
-- W1 IN ARBEIT – Hain, Mine, Pfad, Steg, Schrein erhalten. 32 unterschiedliche Karten, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 IN ARBEIT – 6 begehbare Orte einschließlich Kupferklamm. Mindestens 26 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
@@ -81,3 +81,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 11b ABGESCHLOSSEN · 6bf058b3954e431f66a09fbdfeccfe5cf9fccce0 · Beuteansicht nach Typ, Mindestseltenheit und Duplikaten. Eine Filtertasche frei, drei weitere für vorläufig 10/20/30 Holz. Bestehende unbegrenzte Lagerung bleibt erhalten. Slotfeld pockets mit Format v1 optional im v5-Spielstand. Admin Berufe → Taschen. 19 Suites + play + lifecycle grün, inventory 1662. Nach dem internen APK-Build. Nummerierung der aktiven Liste erneut mit den 50 Originalentscheidungen abgeglichen und korrigiert.
 - 13a ABGESCHLOSSEN · 3ede370b01386357a6f9c8ab06ac0bd37e21d40c · Automatisierung → Rotation, standardmäßig aus. Regeln, Mana, Abklingzeiten und Prioritäten bleiben maßgeblich. Manuelle Techniken verschieben die Folge nicht. Optionale v5-Felder rotate_skills/next_skill. Labor Berufe → Rotation. Nach Korrektur eines Typfehlers 19 Suites + play + lifecycle grün. Ergänzter Test wartet auf Ingame-Ausführung statt einer zu kurzen festen Zeit, skills 2561 grün. Offline weiterhin vereinfachtes Modell.
 - W1a ABGESCHLOSSEN · 48b28d96839f9676c851185f3394d9d0a21d2170 · Vierte Ader bei x=697, Kupfergrafik und Glühen, Bergbau 3 und Kraft 3 getrennt, Werkzeuge, Rüstung und Talent, Abbruch nach Kraftverlust. Verarbeitung von 2 Kupfer zu 10 Erz, Lager, optionales Feld copper in v5. Vorläufige Werte siehe README. Admin → Berufe → Kupfer. 19 Suites + play + lifecycle grün, away 96, gather_route 24, inventory 1662, skills 2561. Hardware offen.
+- W1b ABGESCHLOSSEN · 3fc51ba6beb1a61444834c6a479b7a8080cfd7ac · Register für Wege und gültige Zonen, Klamm über obere Plattform mit Bergbau 5, Rückweg ohne Sperre, Abbaukraft 4 für zwei ergiebige Adern. Save v6, .v5-Archiv und ortsgebundene Offline-Aufträge. 19 Suites + play + lifecycle grün, routes 49, Save 16, sky 124. ARM64 QA 11 technisch paketgeprüft, keine Installation. Siehe QA-0.2.0-qa.11.md. Begegnung und visuelle Abnahme der Klamm separat offen.
