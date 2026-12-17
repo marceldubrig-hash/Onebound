@@ -157,6 +157,14 @@ func action(key):
 			artisan.message+=" · Mondmuster entdeckt"
 			persist()
 		return
+	if key=="smelt" and panel=="professions" and profession_tab=="mining":
+		if Routes.smelt(d):
+			music.sfx("forge_ok")
+			if persist(): notice("2 Morgenkupfer → 10 Erz")
+		else:
+			music.sfx("denied")
+			notice("Du brauchst 2 Morgenkupfer.")
+		return
 	if key=="tools":
 		panel="tools"
 		return
@@ -218,6 +226,12 @@ func action(key):
 		if screen != "world" or (d.zone != 4 if mining else d.zone != 0): return
 		var nodes: Array = Routes.VEINS if mining else WOOD_NODES
 		if index < 0 or index >= nodes.size(): return
+		if mining:
+			var reason:=Routes.barrier(d,index)
+			if reason!="":
+				notice(reason)
+				music.sfx("denied")
+				return
 		stop_gather()
 		vein = index if mining else -1
 		wood_target = index if not mining else -1
@@ -386,7 +400,7 @@ func action(key):
 		"dig":
 			if d.zone==4:
 				var nearest=0
-				for i in 3:
+				for i in Routes.VEINS.size():
 					if abs(field.pos.x-Routes.VEINS[i])<abs(field.pos.x-Routes.VEINS[nearest]): nearest=i
 				action("vein"+str(nearest))
 		"socket":
@@ -565,6 +579,12 @@ func advance_gather(delta:float) -> void:
 	if field.state in ["dead","respawn","run","jump","climb"]:
 		stop_gather()
 		return
+	if gathering.job=="mining" and gathering.node_id=="3":
+		var reason:=Routes.barrier(d,Routes.COPPER)
+		if reason!="":
+			stop_gather()
+			notice(reason)
+			return
 	var result: Dictionary = gathering.advance(d,delta)
 	if result.is_empty(): return
 	var say: String
@@ -573,7 +593,9 @@ func advance_gather(delta:float) -> void:
 		music.sfx("catch")
 		field.effects.append({"pos":field.pos+Vector2(45,-25),"text":say,"color":gold,"life":1.25})
 		return
-	if result.job=="mining":
+	if result.job=="mining" and int(result.node_id)==Routes.COPPER:
+		say=Routes.copper(d,result.amount)
+	elif result.job=="mining":
 		var previous_ore: int = d.ore
 		var previous_crystals: int = d.crystals
 		Routes.mine(d,int(result.node_id))

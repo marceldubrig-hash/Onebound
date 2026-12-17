@@ -40,6 +40,31 @@ func _initialize():
 		model.rng.seed=1234
 		model.offline(b,96*3600)
 		check(a==b,"cap")
+	var routes=preload("res://src/routes.gd")
+	for level in [1,3]:
+		for strength in [0,2]:
+			var miner=model.fresh("Erz",0)
+			miner.zone=4
+			miner.order={"job":"mining","node":"3"}
+			miner.professions={"mining":{"level":level,"talents":{"yield":strength}}}
+			var original=miner.duplicate(true)
+			model.offline(miner,120)
+			if level==3 and strength==2:
+				var p=preload("res://src/professions.gd").new()
+				p.start(original,"mining","3")
+				for n in floori(102/p.duration):
+					var result=p.advance(original,p.duration)
+					routes.copper(original,result.amount)
+				check(miner==original and miner.copper>0,"same copper payout and XP")
+				check(model.save(3,miner) and model.load_slot(3).copper==miner.copper,"save copper")
+			else:
+				check(miner==original,"level and power checked before XP")
+				check(not routes.smelt(miner) and miner==original,"no partial smelting")
+	var tools=model.fresh("Test",0)
+	tools.professions={"mining":{"tool":{"tier":1,"plus":1}}}
+	check(routes.mining_power(tools)==3,"tool power")
+	tools.armor=1
+	check(routes.mining_power(tools)==4,"armor power")
 	for job in 4:
 		var probe=model.fresh("Grenze",job)
 		probe.level=100

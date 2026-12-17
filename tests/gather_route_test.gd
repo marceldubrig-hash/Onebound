@@ -74,7 +74,22 @@ func _run() -> void:
 	expect(int(app.d.professions.woodcutting.points)>0,"Berufe admin grants talent points using test copy")
 	app.action("adm:prof2")
 	expect(app.model.bestiary_entry(app.d,0).observed_kills==2,"Lab real sample loot is recorded in test copy")
+	app.action("adm:labor5")
+	frames(3.0)
+	expect(app.gathering.node_id=="3" and app.d.get("copper",0)>=2,"copper lab route")
+	var copper_before:int=app.d.copper
+	var ore_before:int=app.d.ore
+	app.action("professions")
+	app.action("gather_mine")
+	app.action("smelt")
+	expect(app.d.copper==copper_before-2 and app.d.ore==ore_before+10,"copper smelting")
+	app.d.professions.mining.talents["yield"]=0
+	app.action("close")
+	frames(.2)
+	expect(app.gathering.job=="" and app.d.copper==copper_before-2,"power loss stops mining")
+	app.action("admin")
 	app.action("leave_lab")
+	expect(not app.d.has("copper"),"copper isolated")
 	expect(not app.lab and app.model.bestiary_entry(app.d,0).observed_kills==1 and int(app.d.get("wood",0))==wood,"Leaving admin restores original bestiary and wood")
 	app.music.shutdown()
 	await create_timer(.3).timeout

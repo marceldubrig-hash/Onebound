@@ -282,11 +282,13 @@ func hud(o):
 		icon(pad+104,h-112,"wood","professions",false,"",40)
 		G.paint(self,"rune",Vector2(pad+129,h-30))
 		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
-		for i in 3:
+		for i in Routes.VEINS.size():
 			if gathering.job=="mining" and gathering.node_id==str(i): continue
 			var p=o+Vector2(Routes.VEINS[i],-57)
 			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
-			if not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
+			if i==Routes.COPPER:
+				center(p.x,p.y-17,"Kupfer",11,gold if Routes.barrier(d,i)=="" else haze)
+			elif not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
 			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
 	else:
 		icon(pad+52,h-53,"auto","auto",d.auto,"",46,"Auto")
@@ -419,7 +421,10 @@ func dialog():
 			center(400,167,"Regelmäßig 1 Material extra",10,haze)
 			if profession_tab=="fishing":
 				btn(273,174,254,40,"Fangbuch  ·  %d Fische"%d.get("fish",0),"fish_book",true)
-			btn(6,174,254 if profession_tab=="fishing" else 521,40,"Werkbank","tools",true)
+			if profession_tab=="mining":
+				btn(273,174,254,40,"Kupfer %d · 2 → 10 Erz"%d.get("copper",0),"smelt",d.get("copper",0)>=2)
+			var label:String="Werkbank · Kraft %d"%Routes.mining_power(d) if profession_tab=="mining" else "Werkbank"
+			btn(6,174,521 if profession_tab=="woodcutting" else 254,40,label,"tools",true)
 		"tools": draw_tools()
 		"attributes":
 			var values=d.get("attributes",[0,0,0,0,0,0])

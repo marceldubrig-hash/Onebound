@@ -42,7 +42,7 @@ func draw(u):
 			_row(u,3,["Auto: "+("ein" if d.auto else "aus"),"Tränke 0","Tränke +99","Basiswerte"],"test")
 			_row(u,4,["Teststand merken","Wiederherstellen" if snapshot_slot==u.slot else "Noch kein Teststand"],"snap")
 		4:
-			_row(u,1,["Direkt zur Ader","Zum Baum","Berufsbuch","Bestiarium","Zum Teich"],"labor")
+			_row(u,1,["Direkt zur Ader","Zum Baum","Berufsbuch","Bestiarium","Zum Teich","Kupfer"],"labor")
 			_row(u,2,["Berufs-EP zurücksetzen","Testpunkt pro Beruf","Gegnerbeute auslösen"],"prof")
 			_row(u,3,["Material + Runen","Hacke","Axt","Angel"],"bench")
 			_row(u,4,["Taschen · 0 Holz","Taschen · 60 Holz","Rotation"],"pocket")
@@ -92,6 +92,12 @@ func action(u,key:String):
 				4:
 					u.travel(0,394)
 					u.action("pond")
+				5:
+					if not d.has("professions"): d.professions={}
+					d.professions.mining={"level":3,"talents":{"yield":2}}
+					u.travel(4,u.Routes.VEINS[u.Routes.COPPER])
+					u.panel=""
+					u.action("vein3")
 		"bench":
 			if i==0:
 				d.wood=999

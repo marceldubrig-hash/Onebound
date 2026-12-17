@@ -44,7 +44,7 @@ func _pine(x:int,y:int,s:int,c:int):
 		_r(x-half,y-s+j,2*half,2,c)
 
 
-const ORE := [310,550,840]
+const ORE := preload("res://src/routes.gd").VEINS
 const MINE := 4
 
 func _cavern():
@@ -167,7 +167,7 @@ func _timbers(y:int):
 	_casks(980,y)
 
 func _ore(x:int,y:int):
-	var cuts := [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
+	var cuts := [0x783c36,0xc45c38,0xffab5c,0xffedb5] if x==ORE[3] else [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
 	_oval(x,y-7,23,9,0x15162f)
 	_oval(x,y-8,20,7,0x484477)
 	_crystal(x-6,y-5,21,-0.52,cuts)
@@ -239,7 +239,7 @@ func _sparkles(pan:int):
 	if zone==MINE:
 		for x in ORE:
 			for r in [16,22,28]:
-				draw_circle(Vector2(x-pan,_floor_y-15),r,Color(0.18,0.97,1,0.06+0.027*sin(t*2+x)))
+				draw_circle(Vector2(x-pan,_floor_y-15),r,Color(Color("ff8735") if x==ORE[3] else Color("2ef7ff"),0.06+0.027*sin(t*2+x)))
 			for i in range(3):
 				var px:int = x-pan+i*13-14
 				var py := _floor_y-21-int(8*sin(i+t*2))-i*5

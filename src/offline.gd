@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Routes=preload("res://src/routes.gd")
 const T=preload("res://src/techniques.gd")
 const B = preload("res://data/balance.gd")
 
@@ -13,7 +14,11 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		var p=preload("res://src/professions.gd").new()
 		var job:String=order.get("job","")
 		var node:String=order.get("node","")
-		if (job=="mining" and d.zone==4 and node in ["0","1","2"]) or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or (job=="fishing" and d.zone==0 and node=="pond"):
+		if job=="mining":
+			if node not in ["0","1","2","3"]: return "Unbekannte Ader"
+			var reason:=Routes.barrier(d,int(node))
+			if reason!="": return reason
+		if job=="mining" or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or (job=="fishing" and d.zone==0 and node=="pond"):
 			p.start(d,job,node)
 			var result:Dictionary=p.offline_cycles(d,mini(seconds,B.OFFLINE_LIMIT)*B.EFFICIENCY)
 			if result.is_empty(): return "Noch keine Ernte"
@@ -22,6 +27,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 					d.wood=int(d.get("wood",0))+result.amount
 					return "Holzfällen · %d Holz"%result.amount
 				"mining":
+					if int(node)==Routes.COPPER: return Routes.copper(d,result.amount)
 					var ore:int=d.ore
 					var crystals:int=d.crystals
 					var runs:int=result.cycles

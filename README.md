@@ -27,3 +27,10 @@ for suite in village skills artisan sky model field admin fx routes save_v3 prof
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
+
+## Änderungen nach dem ersten internen QA-10-Paket
+
+- Im Beutel öffnen **Taschen** die Filter für Mindestseltenheit, Typ und Duplikate. Die erste gespeicherte Ansicht ist frei. Drei weitere kosten nacheinander 10, 20 und 30 Holz. Das bisherige Inventar bleibt unbegrenzt. **Mehrfach** öffnet Stapeltransfer und Verkauf. [Speicherformat und Verkaufsregeln](docs/QA-0.2.0-qa.10.md).
+- Im Reisemenü unter **Automatisierung** lässt sich die Rotation einschalten. Gleichrangige, einsatzbereite Techniken wechseln in der Reihenfolge der Leiste. Manuelle Eingaben verschieben die Rotation nicht. Der Offline-Kampf bleibt vereinfacht.
+- Die orange Ader in der Sternmine liefert Morgenkupfer. Erforderlich sind Bergbau 3 und Abbaukraft 3. Die Abbaukraft ergibt sich aus 1 + Werkzeugqualität + Werkzeugstufe + Mehrertrag-Talentrang + Rüstungsfamilie. Im Berufsbuch unter Bergbau lassen sich zwei Morgenkupfer zu zehn Erz verarbeiten. Alle Schwellen und Umrechnungspreise sind Arbeitswerte.
+- Im Adminlabor unter Berufe gibt es getrennte Szenarien für die Taschen, die Rotation und den Kupferabbau. Der Laborstand wird beim Verlassen verworfen.
