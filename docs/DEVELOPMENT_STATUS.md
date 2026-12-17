@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-14b OFFEN – Windläufer auf Stufe 12 Hardcore und Stufe 18 Albtraum untersuchen. In tests/gate_balance.gd Treffer, Tränke, LP und Schutz protokollieren, Ausrüstung und Attributverteilung kontrolliert variieren. Erst danach Balance anpassen. Anschließend W1 Gebiet 7, weitere Verzweigungen und restliche Arbeit nach Abhängigkeiten.
+W1d IN ARBEIT – Gebiet 7 Weidenfurt, Abzweigung am Bambuspfad, Fischerei, Wetter, Rückweg und Offline-Zuordnung. Anschließend weitere Karten nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -23,7 +23,7 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 11 IN ARBEIT – Restabnahme Kategorien, Such- und Sortierkombinationen, Favoriten, Sperren, Vergleich und Lager auf beiden Displays. Taschen siehe 11b.
 - 12 IN ARBEIT – Klassenempfehlungen, Erstnutzerführung und Lesbarkeit auf Hardware abnehmen. Vorschau siehe 12a.
 - 13 IN ARBEIT – Mindestens zwölf aktive Fähigkeiten pro Grundklasse, sechs ausrüstbar, passive Fähigkeiten und Ultimate. intelligente Auto-Nutzung je Fähigkeit, Rotationen, solo-taugliche Unterstützung, anspruchsvolle Meisterschaften. Konkrete Rangfolge noch vorläufig.
-- 14 IN ARBEIT – Balanceprüfung Kō siehe 14b. Handgefertigte Dungeons, variable Gegner, Rätsel, Geheimnisse, seltene Beute und weitere Boss-Tore offen.
+- 14 IN ARBEIT – Weitere Klassen- und Langzeitbalance offen, Windläufer siehe Historie 14b. Handgefertigte Dungeons, variable Gegner, Rätsel, Geheimnisse, seltene Beute und weitere Boss-Tore offen.
 - 15 IN ARBEIT – Tag/Nacht, regionales Wetter, NPC-Routinen und Gedächtnis. wichtige Händler und Schmied immer erreichbar, nachts ggf. Schlafkleidung/Dialog. Wechselnde Angebote, Wanderer, Wetter- und Zeitereignisse, weltübergreifende Geheimnisse.
 - 16 OFFEN – Reguläres Maximallevel 100, Ziel mindestens etwa zwölf Monate. Prestigelevel 101–105, je ungefähr derselbe Aufwand wie 1–100, insgesamt etwa sechs Jahre. exklusive Belohnungen. Keine künstliche Echtzeitsperre als Ersatz für Balancing.
 - 17 OFFEN – Offline-Wirtschaft mit Angebot/Nachfrage, regionalen Spezialitäten, Handelsrouten, Händlern, Beziehungen, Lieferungen und Produktion. Realer Spielerhandel höchstens später.
@@ -84,3 +84,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1b ABGESCHLOSSEN · 3fc51ba6beb1a61444834c6a479b7a8080cfd7ac · Register für Wege und gültige Zonen, Klamm über obere Plattform mit Bergbau 5, Rückweg ohne Sperre, Abbaukraft 4 für zwei ergiebige Adern. Save v6, .v5-Archiv und ortsgebundene Offline-Aufträge. 19 Suites + play + lifecycle grün, routes 49, Save 16, sky 124. ARM64 QA 11 technisch paketgeprüft, keine Installation. Siehe QA-0.2.0-qa.11.md. Begegnung und visuelle Abnahme der Klamm separat offen.
 - W1c ABGESCHLOSSEN · e7fedc2bfa304c915939f1a2f042b8770a28348a · Puk auf der oberen Brücke, animierter Lampenwart, logisches Riegelrätsel ohne Zeitdruck, Fehleingaben kostenlos. Einmalig ein Schutzsiegel, optionales Slotfeld puk_saved (v6, fehlt = ungelöst). Labor Welt → Puk. 19 Suites + play + lifecycle grün, village 606 und admin 144. Headless, Hardware und Art-Finish offen.
 - 14a ABGESCHLOSSEN · a7601500f6a32b904fa878dbb808aabf521346b6 · Bewusster Eintritt, drei mögliche Phasen, fünf Varianten, Siegprämien, Bossleiste, Labor Welt → Boss-Tor. Bestehende boss-Markierung erhalten, optionale v6-Felder ko_wins und at_gate. 20 Suites + play + lifecycle grün, Gate 153, 1.200 Vergleichsläufe. ARM64 QA 12 paketgeprüft, kein physischer Test. Siehe QA-0.2.0-qa.12.md. Klassenbalance separat offen.
+- 14b ABGESCHLOSSEN · c719a1accc2bee2bd6876115e43efc8c583ffe2d · 240 Vergleichskämpfe zu Treffern, Schutz, LP, Ausrüstung, Attributen und Tränken. Gefährliche Schwelle am Tor sichtbar, Wahl nur für diesen Versuch. Keine Änderung der Bosswerte oder Saves. 20 Suites + play + lifecycle grün, Gate 185. Details in [QA-Windlaeufer](QA-Windlaeufer.md).
