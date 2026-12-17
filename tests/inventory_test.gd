@@ -83,7 +83,7 @@ func run():
 	check(not Gear.move_item(d,boots.id),"worn protection")
 	check(Gear.remove(d,"boots") and u.model.stats(d).hp==max_hp,"remove")
 	u.action("bag")
-	for dim in [Vector2i(711,320),Vector2i(640,594)]:
+	for dim in [Vector2i(711,320),Vector2i(640,577),Vector2i(640,594)]:
 		u.w=dim.x
 		u.h=dim.y
 		u.mid=int(dim.x/2)
@@ -98,6 +98,17 @@ func run():
 				for hit in seen:
 					if hit.intersects(b[0]): check(false,"overlap "+b[1])
 				seen.append(b[0])
+		await tap("bag:multi")
+		await tap("bag:tab0")
+		await tap("bag:markpage")
+		await redraw()
+		var occupied:Array=[Rect2(u.pack.search.position,u.pack.search.size)]
+		for b in u.buttons:
+			check(Rect2(Vector2.ZERO,dim).encloses(b[0]),"batch bounds")
+			for hit in occupied: check(not hit.intersects(b[0]),"batch overlap")
+			occupied.append(b[0])
+		await tap("bag:multi")
+		check(u.pack.marked.is_empty(),"cancel selection")
 	await tap("bag:tab2")
 	await tap("bag:select:"+str(boots.id))
 	await tap("bag:fav")
@@ -137,6 +148,14 @@ func run():
 	u.action("admin")
 	u.action("adm:items0")
 	check(u.d.gear.size()>d.gear.size(),"demo equipment")
+	u.action("bag")
+	u.action("bag:multi")
+	check(not u.pack.eligible(u.d,u.d.stacks.lab0) and not u.pack.eligible(u.d,u.d.stacks.lab1),"admin protected stacks")
+	u.action("bag:tab3")
+	u.action("bag:markpage")
+	u.action("bag:transfer")
+	check(u.d.ore==0 and u.model.load_slot(1).ore==restored.ore,"batch lab isolation")
+	u.action("admin")
 	u.action("leave_lab")
 	check(u.d.gear==restored.gear,"lab isolated")
 	var clone=d.duplicate(true)
@@ -159,6 +178,30 @@ func run():
 		check(not item.is_empty() and Gear.equip(d,item.id),"wear "+k)
 	await redraw()
 	u.action("bag")
+	await tap("bag:multi")
+	await tap("bag:markpage")
+	var marked=u.pack.marked.keys()
+	check(marked.size()>0 and not marked.has(d.worn.weapon),"exclude equipped")
+	await tap("bag:next")
+	await tap("bag:markpage")
+	check(u.pack.marked.size()>marked.size(),"cross-page selection")
+	var protected=d.gear[marked[0]]
+	protected.locked=true
+	var rev=d.revision
+	await tap("bag:transfer")
+	check(not protected.stored and d.revision==rev+1,"recheck lock and save once")
+	check(u.model.load_slot(1).gear==d.gear,"batch persisted")
+	await tap("bag:tab4")
+	await tap("bag:multi")
+	await tap("bag:markpage")
+	await tap("bag:transfer")
+	await tap("bag:tab3")
+	await tap("bag:multi")
+	await tap("bag:select:wood")
+	await tap("bag:select:ore")
+	await tap("bag:transfer")
+	check(d.wood==0 and d.ore==0 and d.vault.wood>0 and d.vault.ore>0,"batch materials")
+	await tap("bag:tab0")
 	await tap("bag:next")
 	check(u.pack.page==1,"pagination")
 	await tap("bag:prev")

@@ -166,6 +166,9 @@ func action(u,key:String):
 					d.books = 99
 					d.pots = 99
 					Gear.demo(d)
+					d.gear[d.stacks.lab0].locked=true
+					d.gear[d.stacks.lab1].fav=true
+					last="Beuteltest · ein Stapel gesperrt, einer favorisiert"
 					d.crystals = 99
 					d.ember=20
 					d.wood=99

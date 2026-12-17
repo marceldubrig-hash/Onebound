@@ -24,6 +24,55 @@ var sort_mode:=0
 var starred:=false
 var query:=""
 var search:LineEdit
+var multi:=false
+var marked:Dictionary={}
+
+func reset_marks():
+	marked.clear()
+	multi=false
+
+func eligible(d:Dictionary,id:Variant) -> bool:
+	if id is String:
+		var source:Dictionary=d.vault if tab==4 else d
+		return E.MATERIALS.has(id) and source.get(id,0)>0
+	var t:Dictionary=d.gear.get(id,{})
+	if t.is_empty() or t.stored!=(tab==4) or d.worn.get(t.slot)==id: return false
+	for flag in ["locked","fav","unique","quest","first"]:
+		if t.get(flag,false): return false
+	if t.has("roll"):
+		var dest:String=("" if t.stored else "vault/")+t.roll
+		var other:Dictionary=d.gear.get(d.stacks.get(dest,0),{})
+		if other.get("locked",false) or other.get("fav",false): return false
+	return true
+
+func transfer(u):
+	var d:Dictionary=u.d
+	var moved:=0
+	for id in marked:
+		if not eligible(d,id): continue
+		var ok:=E.move_stack(d,id,tab==4) if id is String else E.move_item(d,id)
+		if ok: moved+=1
+	var skipped:=marked.size()-moved
+	reset_marks()
+	chosen=null
+	page=0
+	if moved==0 or u.persist():
+		u.notice("%d verschoben · %d übersprungen"%[moved,skipped])
+
+func draw_selection(u):
+	u.card(286,88,263,104,Color("25243d"))
+	u.center(417,111,"%d Stapel ausgewählt"%marked.size(),15,u.gold)
+	u.center(417,134,"Ganze Stapel antippen",12,u.paper)
+	u.center(417,155,"Angelegt, gesperrt oder favorisiert",11,u.haze)
+	u.center(417,173,"bleibt geschützt.",11,u.haze)
+	u.btn(287,198,128,40,"Diese Seite","bag:markpage")
+	u.btn(421,198,127,40,"Leeren","bag:clear")
+	if marked:
+		u.btn(287,246,261,40,"Entnehmen" if tab==4 else "Einlagern","bag:transfer",true)
+	else:
+		u.center(417,270,"Noch nichts ausgewählt",12,u.haze)
+	u.move(0,0)
+
 
 func init(u):
 	search=LineEdit.new()
@@ -34,10 +83,11 @@ func init(u):
 	search.size=Vector2(143,33)
 	search.hide()
 	u.add_child(search)
-	search.text_changed.connect(func(value): query=value.strip_edges().to_lower(); page=0; chosen=null)
+	search.text_changed.connect(func(value): marked.clear(); query=value.strip_edges().to_lower(); page=0; chosen=null)
 	search.text_submitted.connect(func(_value): search.release_focus())
 
 func open(d:Dictionary):
+	reset_marks()
 	E.migrate(d)
 	tab=0
 	page=0
@@ -71,7 +121,26 @@ func rows(d:Dictionary) -> Array:
 
 func command(u,key:String):
 	var d:Dictionary=u.d
+	if key=="multi":
+		multi=not multi
+		marked.clear()
+		return
+	if multi:
+		match key:
+			"markpage":
+				var ids:=rows(d)
+				for id in ids.slice(page*PAGE,(page+1)*PAGE):
+					if eligible(d,id): marked[id]=true
+				return
+			"clear":
+				marked.clear()
+				return
+			"transfer":
+				transfer(u)
+				return
+			"equip","move","lock","fav": return
 	if key.begins_with("tab"):
+		marked.clear()
 		tab=int(key.right(1))
 		page=0
 		starred=false
@@ -79,7 +148,12 @@ func command(u,key:String):
 		return
 	if key.begins_with("select:"):
 		var ref:=key.substr(7)
-		chosen=int(ref) if ref.is_valid_int() else ref
+		var id:Variant=int(ref) if ref.is_valid_int() else ref
+		if multi:
+			if marked.has(id): marked.erase(id)
+			elif eligible(d,id): marked[id]=true
+			else: u.notice("Dieser Stapel ist geschützt.")
+		else: chosen=id
 		return
 	match key:
 		"sort":
@@ -88,6 +162,7 @@ func command(u,key:String):
 			chosen=null
 			return
 		"favonly":
+			marked.clear()
 			starred=not starred
 			page=0
 			chosen=null
@@ -142,7 +217,7 @@ func draw(u):
 	var y:int=int(u.h/2)-149
 	u.card(x,y,560,298,u.ink,Color("9c815b"))
 	u.move(x,y)
-	u.txt(13,25,"AUSRÜSTUNG",14,u.gold)
+	u.btn(10,5,125,35,"Abbrechen" if multi else "Mehrfachwahl","bag:multi",multi)
 	search.position=Vector2(x+141,y+6)
 	search.show()
 	u.btn(291,5,109,35,["Art","Seltenheit","Neueste"][sort_mode],"bag:sort")
@@ -165,7 +240,7 @@ func draw(u):
 		var id:Variant=ids[start+i]
 		var t:Dictionary=d.gear.get(id,{})
 		var tint:Color=E.COLORS[t.rarity] if not t.is_empty() else u.haze
-		var active:bool=is_same(id,chosen)
+		var active:bool=marked.has(id) if multi else is_same(id,chosen)
 		u.card(xx,yy,49,47,tint.darkened(.64) if active else Color("26253f"),u.gold if active else tint.darkened(.26))
 		# The canvas is already translated. Only pointer bounds need the screen offset.
 		var pos:=Vector2(xx+24,yy+21)
@@ -180,12 +255,16 @@ func draw(u):
 			sprite(u,pos,E.ICONS[id],u.mint)
 			u.center(xx+24,yy+42,compact((d.vault if tab==4 else d)[id]),10,u.paper,45)
 		u.box(xx+4,yy+2,41,2,tint)
+		if multi and not eligible(d,id): u.box(xx+2,yy+4,45,41,Color("131326aa"))
 		if active: u.box(xx+5,yy+44,39,2,u.gold)
 		u.buttons.append([Rect2(u.offset+Vector2(xx,yy),Vector2(49,47)),"bag:select:"+str(id)])
 	if page>0: u.btn(10,246,52,40,"‹","bag:prev")
 	if page<pages-1: u.btn(223,246,52,40,"›","bag:next")
 	u.center(143,256,"%d / %d    ·    %d Gold"%[page+1,pages,d.gold],12,u.gold,155)
 	u.center(143,276,"ANG %d   DEF %d   LP %d"%[stats.atk,stats.defense,stats.hp],11,u.paper,156)
+	if multi:
+		draw_selection(u)
+		return
 	u.card(286,88,263,104,Color("25243d"))
 	u.portrait(Vector2(327,173),d,1.52)
 	if chosen==null:

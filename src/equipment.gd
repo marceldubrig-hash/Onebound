@@ -220,6 +220,6 @@ static func demo(d:Dictionary):
 	d.armors=7
 	for i in 6:
 		var key:="lab"+str(i)
-		if not d.stacks.has(key):
+		if not d.gear.has(d.stacks.get(key,0)):
 			var item:=make(d,SLOTS[1+i],1+i%2,i,i%3,(i+2)*(4 if i%3==2 else 1))
 			d.stacks[key]=item.id
