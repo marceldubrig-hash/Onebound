@@ -24,10 +24,12 @@ var sort_mode:=0
 var starred:=false
 var query:=""
 var search:LineEdit
+var quote:Dictionary={}
 var multi:=false
 var marked:Dictionary={}
 
 func reset_marks():
+	quote.clear()
 	marked.clear()
 	multi=false
 
@@ -59,7 +61,48 @@ func transfer(u):
 	if moved==0 or u.persist():
 		u.notice("%d verschoben · %d übersprungen"%[moved,skipped])
 
+func offer(d:Dictionary) -> Dictionary:
+	var lines:Dictionary={}
+	var gold:=0
+	var copies:=0
+	for id in marked:
+		var t:Dictionary=d.gear.get(id,{})
+		var price:=E.sale_price(d,t)
+		if price>0:
+			lines[id]=t.count-1
+			copies+=t.count-1
+			gold+=price*(t.count-1)
+	return {"lines":lines,"gold":gold,"copies":copies}
+
+func sale_action(u,key:String):
+	var current:=offer(u.d)
+	if current!=quote or current.lines.is_empty():
+		quote.clear()
+		u.notice("Auswahl geändert. Bitte erneut prüfen.")
+		return
+	for id in current.lines:
+		var t:Dictionary=u.d.gear[id]
+		match key:
+			"sell": E.sell_extras(u.d,t,current.lines[id])
+			"auto": t.autosell=true
+			"manual": t.erase("autosell")
+	reset_marks()
+	if u.persist():
+		u.notice({"sell":"+%d Gold"%current.gold,"auto":"Neue Duplikate werden verkauft.","manual":"Automatischer Verkauf aus."}[key])
+
 func draw_selection(u):
+	if quote:
+		u.card(286,88,263,104,Color("25243d"))
+		u.center(417,110,"%d Stapel · %d Duplikate"%[quote.lines.size(),quote.copies],13,u.gold)
+		u.center(417,131,"Ein Exemplar bleibt je Stapel.",11,u.paper)
+		u.center(417,150,"Auto gilt nur für neue gleiche Funde.",11,u.haze)
+		u.center(417,170,"Bis Selten · kein Verkauf aus dem Lager",11,u.haze)
+		u.btn(287,198,128,40,"Auto an","bag:auto")
+		u.btn(421,198,127,40,"Auto aus","bag:manual")
+		u.btn(287,246,85,40,"Zurück","bag:back")
+		if quote.gold: u.btn(378,246,170,40,"Verkaufen · %d Gold"%quote.gold,"bag:sell",true)
+		u.move(0,0)
+		return
 	u.card(286,88,263,104,Color("25243d"))
 	u.center(417,111,"%d Stapel ausgewählt"%marked.size(),15,u.gold)
 	u.center(417,134,"Ganze Stapel antippen",12,u.paper)
@@ -68,7 +111,9 @@ func draw_selection(u):
 	u.btn(287,198,128,40,"Diese Seite","bag:markpage")
 	u.btn(421,198,127,40,"Leeren","bag:clear")
 	if marked:
-		u.btn(287,246,261,40,"Entnehmen" if tab==4 else "Einlagern","bag:transfer",true)
+		var tradable:bool=not offer(u.d).lines.is_empty()
+		u.btn(287,246,128 if tradable else 261,40,"Entnehmen" if tab==4 else "Einlagern","bag:transfer",true)
+		if tradable: u.btn(421,246,127,40,"Verkauf …","bag:offer")
 	else:
 		u.center(417,270,"Noch nichts ausgewählt",12,u.haze)
 	u.move(0,0)
@@ -83,7 +128,7 @@ func init(u):
 	search.size=Vector2(143,33)
 	search.hide()
 	u.add_child(search)
-	search.text_changed.connect(func(value): marked.clear(); query=value.strip_edges().to_lower(); page=0; chosen=null)
+	search.text_changed.connect(func(value): quote.clear(); marked.clear(); query=value.strip_edges().to_lower(); page=0; chosen=null)
 	search.text_submitted.connect(func(_value): search.release_focus())
 
 func open(d:Dictionary):
@@ -121,6 +166,13 @@ func rows(d:Dictionary) -> Array:
 
 func command(u,key:String):
 	var d:Dictionary=u.d
+	if multi and quote and key in ["sell","auto","manual"]:
+		sale_action(u,key)
+		return
+	quote.clear()
+	if multi and key=="offer":
+		quote=offer(d)
+		return
 	if key=="multi":
 		multi=not multi
 		marked.clear()
@@ -188,8 +240,12 @@ func command(u,key:String):
 				else: E.equip(d,t.id)
 				d.hp=mini(d.hp,u.model.stats(d).hp)
 				u.music.sfx("armor")
-			"lock": t.locked=not t.locked
-			"fav": t.fav=not t.fav
+			"lock":
+				t.locked=not t.locked
+				t.erase("autosell")
+			"fav":
+				t.fav=not t.fav
+				t.erase("autosell")
 			"move":
 				if E.move_item(d,t.id): chosen=null
 				else: u.notice("Erst ablegen oder Stapel entsperren")
@@ -247,6 +303,7 @@ func draw(u):
 		if not t.is_empty():
 			sprite(u,pos,t.slot,tint,t.family)
 			if d.worn.get(t.slot)==t.id: u.txt(xx+4,yy+42,"AN",9,u.mint)
+			if t.get("autosell",false): u.txt(xx+3,yy+13,"AU",10,u.gold)
 			if t.fav: u.txt(xx+4,yy+12,"★",11,u.gold)
 			if t.locked: u.txt(xx+35,yy+12,"S",10,u.red)
 			if t.count>1: u.center(xx+34,yy+42,compact(t.count),10,u.paper,26)

@@ -196,6 +196,11 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 			last_gear=Gear.drop(d,mob.armor,id==6,rng)
 			if id!=6 and last_gear.rarity>=3: d.ember=d.get("ember",0)+1
 			result.armor += 1
+			if last_gear.get("autosell",false):
+				var proceeds:=Gear.sell_extras(d,last_gear,1)
+				if proceeds>0:
+					result["sold"]=result.get("sold",0)+1
+					result["sale_gold"]=result.get("sale_gold",0)+proceeds
 	var ledger:Dictionary = d.get("bestiary_ledger",{})
 	var key:String = BESTIARY_IDS[id]
 	var row:Dictionary = ledger.get(key,{})

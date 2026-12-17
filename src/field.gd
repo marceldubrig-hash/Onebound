@@ -361,6 +361,8 @@ func _kill(m: Dictionary):
 	var old_ember:int=d.get("ember",0)
 	var earned:int = model.kill(d, m.id, breakdown)
 	if d.get("ember",0)>old_ember: _note(m.pos+Vector2(0,-54),"+1 Sternenglut",Color("ffbb57"))
+	if breakdown.has("sale_gold"):
+		_note(m.pos+Vector2(0,-38),"Verkauf +%d Gold"%breakdown.sale_gold,SUN)
 	var rare := false
 	var spread := 0
 	for item in model.LOOT_KEYS:

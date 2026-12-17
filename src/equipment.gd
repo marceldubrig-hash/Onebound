@@ -96,6 +96,7 @@ static func separate(d:Dictionary,t:Dictionary):
 		d.stacks[t.roll]=rest.id
 		t.count=1
 	t.erase("roll")
+	t.erase("autosell")
 
 static func broken(d:Dictionary,t:Dictionary):
 	d.gear.erase(t.id)
@@ -133,6 +134,7 @@ static func equip(d:Dictionary,id:int) -> bool:
 		d.rune=t.rune
 	elif slot=="armor": d.armor=t.family
 	elif slot in ["helm","cape"]: d[slot]=true
+	t.erase("autosell")
 	d.worn[slot]=id
 	return true
 
@@ -152,6 +154,7 @@ static func move_item(d:Dictionary,id:int) -> bool:
 		var dest:String=("" if t.stored else "vault/")+t.roll
 		var other:Dictionary=d.gear.get(d.stacks.get(dest,0),{})
 		if other.get("locked",false): return false
+		t.erase("autosell")
 		d.stacks.erase(src)
 		if other:
 			other.count+=t.count
@@ -183,6 +186,22 @@ static func break_weapon(d:Dictionary):
 	if fallback.is_empty(): fallback=make(d,"weapon",0,0)
 	fallback.stored=false
 	equip(d,fallback.id)
+
+# Provisional gold per duplicate. Only unchanged ordinary loot stacks qualify.
+static func sale_price(d:Dictionary,t:Dictionary) -> int:
+	if not t.has("roll") or t.stored or t.rarity>2 or t.plus or t.rune: return 0
+	if d.worn.get(t.slot)==t.id or d.stacks.get(t.roll)!=t.id: return 0
+	for flag in ["locked","fav","unique","quest","first","title","word"]:
+		if t.get(flag,false): return 0
+	return 2+2*t.rarity+t.family
+
+static func sell_extras(d:Dictionary,t:Dictionary,limit:int) -> int:
+	var price:=sale_price(d,t)
+	if price==0 or limit<=0 or t.count<=1: return 0
+	var amount:=mini(limit,t.count-1)
+	t.count-=amount
+	d.gold+=amount*price
+	return amount*price
 
 static func drop(d:Dictionary,family:int,boss:bool,rng:RandomNumberGenerator) -> Dictionary:
 	# Equal unworn variants share one row, so long offline runs stay bounded.
@@ -222,4 +241,6 @@ static func demo(d:Dictionary):
 		var key:="lab"+str(i)
 		if not d.gear.has(d.stacks.get(key,0)):
 			var item:=make(d,SLOTS[1+i],1+i%2,i,i%3,(i+2)*(4 if i%3==2 else 1))
+			item.roll=key
+			item.count=4
 			d.stacks[key]=item.id

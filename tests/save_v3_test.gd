@@ -43,6 +43,11 @@ func _initialize() -> void:
 	check(s.read(3).is_empty() and not s.write(3,migrated) and FileAccess.get_file_as_bytes(s.path(3))==s.checksum(future)+future,"future primary never overwritten")
 	raw(s.path(1)+".bak",PackedByteArray([0]))
 	check(not s.write(1,migrated),"both corrupt copies protected")
+	var legacy4=var_to_bytes({"slot":3,"version":4,"revision":45,"hero":migrated})
+	raw(s.path(3),s.checksum(legacy4)+legacy4)
+	check(s.read(3)==migrated and s.write(3,migrated),"v4 to v5")
+	check(FileAccess.get_file_as_bytes(s.path(3)+".v4")==s.checksum(legacy4)+legacy4,"byte exact v4 archive")
+	check(s._inspect(s.path(3),3).version==5 and s.read(3)==migrated,"v5 round trip")
 	print("SAVE V3 checks=",checks," failures=",failures)
 	for fn in DirAccess.get_files_at(s.root):
 		DirAccess.remove_absolute(s.root.path_join(fn))

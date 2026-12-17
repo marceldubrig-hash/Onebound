@@ -151,6 +151,21 @@ func run():
 	u.action("bag")
 	u.action("bag:multi")
 	check(not u.pack.eligible(u.d,u.d.stacks.lab0) and not u.pack.eligible(u.d,u.d.stacks.lab1),"admin protected stacks")
+	var sample_id=u.d.stacks.lab2
+	var sample_gear=u.d.gear[sample_id]
+	u.action("bag:tab2")
+	await tap("bag:select:"+str(sample_id))
+	await tap("bag:offer")
+	var initial_gold=u.d.gold
+	check(u.pack.quote.copies==3 and u.d.gold==initial_gold,"offer has no cost")
+	await tap("bag:sell")
+	check(sample_gear.count==1 and u.d.gold==initial_gold+3*Gear.sale_price(u.d,sample_gear),"one copy retained")
+	await tap("bag:multi")
+	await tap("bag:select:"+str(sample_id))
+	await tap("bag:offer")
+	await tap("bag:auto")
+	check(sample_gear.autosell,"opt-in")
+	u.action("bag:multi")
 	u.action("bag:tab3")
 	u.action("bag:markpage")
 	u.action("bag:transfer")
@@ -158,6 +173,28 @@ func run():
 	u.action("admin")
 	u.action("leave_lab")
 	check(u.d.gear==restored.gear,"lab isolated")
+	var seller=u.model.fresh("Händler",0)
+	Gear.migrate(seller)
+	seller.armors=7
+	var seed_value=100
+	while true:
+		u.model.rng.seed=seed_value
+		u.model.loot(seller,6,1)
+		if u.model.last_gear.rarity==2: break
+		seed_value+=1
+	var product=u.model.last_gear
+	product.autosell=true
+	var prev=seller.gold
+	u.model.rng.seed=seed_value
+	var receipt=u.model.loot(seller,6,1)
+	check(receipt.sold==1 and product.count==1 and seller.gold==prev+receipt.gold+receipt.sale_gold,"automatic duplicate only")
+	for flag in ["locked","fav","first","quest","unique","stored"]:
+		product[flag]=true
+		check(Gear.sale_price(seller,product)==0,"protected "+flag)
+		product[flag]=false
+	check(u.model.save(2,seller) and u.model.load_slot(2).gear[product.id].autosell,"persist sale rule")
+	check(not u.model.load_slot(1).gear.values().any(func(g): return g.get("autosell",false)),"isolated sale rule")
+	check(Gear.move_item(seller,product.id) and not product.has("autosell"),"vault clears rule")
 	var clone=d.duplicate(true)
 	var sample=Gear.drop(clone,1,false,u.model.rng)
 	check(Gear.move_item(clone,sample.id),"store rolled gear")
