@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 17.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.12.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.13.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1d IN ARBEIT – Gebiet 7 Weidenfurt, Abzweigung am Bambuspfad, Fischerei, Wetter, Rückweg und Offline-Zuordnung. Anschließend weitere Karten nach Abhängigkeiten.
+W1e OFFEN – Gebiet 8 am Ostufer der Weidenfurt (Arbeitstitel Schilfbogen). Zuerst Kampfgruppen und Offline-Gegner von der Gebietsnummer entkoppeln, dann Flussroute, regionale Beute, Rückweg, Labor, Speicher- und UI-Prüfung.
 
 ## Aktive Arbeit
 
@@ -63,7 +63,7 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 
 ## Übergreifende Arbeit
 
-- W1 IN ARBEIT – 6 begehbare Orte einschließlich Kupferklamm. Mindestens 26 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 IN ARBEIT – 7 begehbare Orte einschließlich Weidenfurt. Mindestens 25 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
@@ -85,3 +85,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1c ABGESCHLOSSEN · e7fedc2bfa304c915939f1a2f042b8770a28348a · Puk auf der oberen Brücke, animierter Lampenwart, logisches Riegelrätsel ohne Zeitdruck, Fehleingaben kostenlos. Einmalig ein Schutzsiegel, optionales Slotfeld puk_saved (v6, fehlt = ungelöst). Labor Welt → Puk. 19 Suites + play + lifecycle grün, village 606 und admin 144. Headless, Hardware und Art-Finish offen.
 - 14a ABGESCHLOSSEN · a7601500f6a32b904fa878dbb808aabf521346b6 · Bewusster Eintritt, drei mögliche Phasen, fünf Varianten, Siegprämien, Bossleiste, Labor Welt → Boss-Tor. Bestehende boss-Markierung erhalten, optionale v6-Felder ko_wins und at_gate. 20 Suites + play + lifecycle grün, Gate 153, 1.200 Vergleichsläufe. ARM64 QA 12 paketgeprüft, kein physischer Test. Siehe QA-0.2.0-qa.12.md. Klassenbalance separat offen.
 - 14b ABGESCHLOSSEN · c719a1accc2bee2bd6876115e43efc8c583ffe2d · 240 Vergleichskämpfe zu Treffern, Schutz, LP, Ausrüstung, Attributen und Tränken. Gefährliche Schwelle am Tor sichtbar, Wahl nur für diesen Versuch. Keine Änderung der Bosswerte oder Saves. 20 Suites + play + lifecycle grün, Gate 185. Details in [QA-Windlaeufer](QA-Windlaeufer.md).
+- W1d ABGESCHLOSSEN · 835315a39c4487cfa65643fb9e489dc28f0c6c68 · Weidenfurt ab Fischerei 2, Rückweg, Weidensilber, Frau Rei, Labor und v7 mit v6-Archiv. Bonusfänge offline korrigiert, Konflikt mit Mios Stand behoben. 21 Suites + play + lifecycle grün, ford 72, village 666. [QA 13](QA-0.2.0-qa.13.md) ARM64 paketgeprüft, Geräteprüfung und Grafikabnahme offen.
