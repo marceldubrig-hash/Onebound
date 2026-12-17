@@ -4,8 +4,8 @@ const RARITY=["Normal","Fein","Selten","Episch","Legendär","Mythisch"]
 const COLORS=[Color("c0cedf"),Color("74dda5"),Color("73b9ff"),Color("d897ff"),Color("ffbb57"),Color("ff707f")]
 const SLOTS=["weapon","armor","helm","boots","gloves","pendant","cape"]
 const LABEL=["Waffe","Rüstung","Helm","Schuhe","Handschuhe","Schmuck","Umhang"]
-const MATERIALS={"ore":"Erz","wood":"Bruchholz","crystals":"Sternsplitter","fish":"Fisch","runes":"Runen","books":"Technikbücher","pots":"Heiltränke","ward":"Siegel","anchor":"Anker"}
-const ICONS={"ore":"ore","wood":"wood","crystals":"star","fish":"fish","runes":"rune","books":"book","pots":"heal","ward":"ward","anchor":"anchor"}
+const MATERIALS={"ember":"Sternenglut","ore":"Erz","wood":"Bruchholz","crystals":"Sternsplitter","fish":"Fisch","runes":"Runen","books":"Technikbücher","pots":"Heiltränke","ward":"Siegel","anchor":"Anker"}
+const ICONS={"ember":"ember","ore":"ore","wood":"wood","crystals":"star","fish":"fish","runes":"rune","books":"book","pots":"heal","ward":"ward","anchor":"anchor"}
 const FAMILIES=["Reise","Jade","Sonnen"]
 const PARTS={"armor":"panzer","helm":"helm","boots":"stiefel","gloves":"handschuhe","pendant":"amulett","cape":"umhang"}
 
@@ -52,14 +52,69 @@ static func values(t:Dictionary) -> Vector3i:
 	if t.slot=="weapon": v.x=3*t.family+3*t.plus+2*t.rune
 	elif t.slot=="armor": v.y=3*t.family
 	v[t.stat]+=t.bonus
+	v+=extra(t)
 	return v
+
+const WORDS=["","Glut","Flut","Wurzel"]
+const WORD_VALUES=[Vector3i.ZERO,Vector3i(5,0,0),Vector3i(0,4,0),Vector3i(0,0,24)]
+const SETS=["Reise","Jade","Sonne"]
+const SET_VALUES=[Vector3i(0,0,12),Vector3i(0,3,0),Vector3i(3,0,0)]
+
+static func extra(t:Dictionary) -> Vector3i:
+	var v:Vector3i=WORD_VALUES[t.get("word",0)]
+	if t.slot!="weapon":
+		v.y+=t.plus
+		v.z+=4*t.rune
+	return v
+
+static func pieces(d:Dictionary,replace:Dictionary={}) -> Vector3i:
+	var n:=Vector3i.ZERO
+	for slot in SLOTS:
+		if slot=="weapon": continue
+		var t:Dictionary=replace if replace.get("slot")==slot else current(d,slot)
+		if t and (t.family!=0 or t.plus>0): n[t.family]+=1
+	return n
+
+static func sets(n:Vector3i) -> Vector3i:
+	var v:=Vector3i.ZERO
+	for i in 3: v+=SET_VALUES[i]*int(n[i]/2.0)
+	return v
+
+static func compare(d:Dictionary,t:Dictionary) -> Vector3i:
+	return values(t)-values(current(d,t.slot))+sets(pieces(d,t))-sets(pieces(d))
+
+# Preserve the selected ID, even on a worn stack. The remainder keeps the drop key.
+static func separate(d:Dictionary,t:Dictionary):
+	if not t.has("roll"): return
+	d.stacks.erase(t.roll)
+	if t.count>1:
+		var rest:=t.duplicate(true)
+		d.serial+=1
+		rest.id=d.serial
+		rest.count-=1
+		d.gear[rest.id]=rest
+		d.stacks[t.roll]=rest.id
+		t.count=1
+	t.erase("roll")
+
+static func broken(d:Dictionary,t:Dictionary):
+	d.gear.erase(t.id)
+	if d.worn.get(t.slot)==t.id:
+		if t.slot=="armor":
+			d.worn.erase("armor")
+			var replacement:=make(d,"armor",0,0)
+			equip(d,replacement.id)
+		else: remove(d,t.slot)
+	if t.slot=="armor" and find_family(d,"armor",t.family).is_empty():
+		d.armors &= ~(1<<t.family)
 
 static func bonus(d:Dictionary) -> Vector3i:
 	var total:=Vector3i.ZERO
 	for id in d.get("worn",{}).values():
 		var item:Dictionary=d.gear[id]
 		total[item.stat]+=item.bonus
-	return total
+		total+=extra(item)
+	return total+sets(pieces(d))
 
 static func sync_weapon(d:Dictionary):
 	var item:=current(d,"weapon")
@@ -150,9 +205,11 @@ static func drop(d:Dictionary,family:int,boss:bool,rng:RandomNumberGenerator) ->
 
 static func label(t:Dictionary,arms:Array) -> String:
 	if t.slot=="weapon": return arms[t.family]+" +"+str(t.plus)
-	if t.slot=="armor" and t.family==0: return "Reisegewand"
-	if t.slot=="armor" and t.family==2: return "Sonnenwacht"
-	return FAMILIES[t.family]+PARTS[t.slot]
+	var suffix:=" +%d"%t.plus if t.plus else ""
+	if t.has("title"): return t.title+suffix
+	if t.slot=="armor" and t.family==0: return "Reisegewand"+suffix
+	if t.slot=="armor" and t.family==2: return "Sonnenwacht"+suffix
+	return FAMILIES[t.family]+PARTS[t.slot]+suffix
 
 static func demo(d:Dictionary):
 	migrate(d)

@@ -167,6 +167,9 @@ func action(u,key:String):
 					d.pots = 99
 					Gear.demo(d)
 					d.crystals = 99
+					d.ember=20
+					d.wood=99
+					d.smith=maxi(12,d.smith)
 					d.weapons = 7
 				1: d.gold = 0
 				2: d.ore = 0

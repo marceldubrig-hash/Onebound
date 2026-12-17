@@ -55,6 +55,7 @@ func run():
 	assert(u.d.zone==0)
 	u.speed=1
 	await tap("forge")
+	await tap("art:page3")
 	await tap("make1")
 	assert(u.d.weapon==1)
 	await snap("Bao")

@@ -122,6 +122,23 @@ func action(key):
 	ttl=0
 	if key not in ["upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="forge":
+		artisan.open(d,pack.chosen if panel=="bag" and pack.chosen is int else 0)
+		var known:bool=d.get("moon_pattern",false)
+		artisan.discover(d,bg.sky.night>0.75 and d.zone!=4)
+		if not known and d.get("moon_pattern",false):
+			artisan.message="Mondmuster entdeckt · Schau in die Rezepte"
+			persist()
+		panel="forge"
+		return
+	if panel=="forge" and key.begins_with("art:"):
+		var known:bool=d.get("moon_pattern",false)
+		artisan.action(self,key.trim_prefix("art:"))
+		artisan.discover(d,bg.sky.night>0.75 and d.zone!=4)
+		if not known and d.get("moon_pattern",false):
+			artisan.message+=" · Mondmuster entdeckt"
+			persist()
+		return
 	if key=="tools":
 		panel="tools"
 		return
@@ -207,12 +224,14 @@ func action(key):
 		var tier=int(key.right(1))
 		if Routes.craft(d,tier,model.rng):
 			d.hp=mini(d.hp,model.stats(d).hp)
-			notice(Routes.ARMS[d.job][tier]+" angelegt")
+			artisan.open(d)
+			artisan.burst=time
+			artisan.message=Routes.ARMS[d.job][tier]+" angelegt"
 			music.sfx("forge_ok")
 			persist()
 		else:
 			music.sfx("denied")
-			notice("Kō zuerst besiegen" if tier==2 and not d.boss else "Material fehlt oder bereits im Beutel")
+			artisan.message="Kō zuerst besiegen" if tier==2 and not d.boss else "Material fehlt oder bereits im Beutel"
 		return
 	if key.begins_with("adm:"):
 		if lab:
@@ -283,7 +302,7 @@ func action(key):
 		"leave_lab":
 			if lab: leave()
 		"close": panel=""
-		"menu","settings","quest","forge","map","mine","automation","professions","bestiary": panel=key
+		"menu","settings","quest","map","mine","automation","professions","bestiary": panel=key
 		"gather_beat":
 			if gathering.attempt_timing():
 				music.sfx("timing_hit")
@@ -319,9 +338,11 @@ func action(key):
 			music.sfx("block" if field.state=="block" else "denied")
 		"skill": field.special()
 		"ward","anchor":
+			artisan.confirm=false
+			artisan.message=""
 			if d.get("guard","")==key: d.guard=""
 			elif d.get(key,0)>0: d.guard=key
-			else: notice("Schutz findest du in Angelschätzen")
+			else: artisan.message="Schutz findest du in Angelschätzen"
 		"upgrade":
 			var before=[d.plus,d.smith]
 			notice(model.forge(d))

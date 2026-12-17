@@ -162,6 +162,7 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 	d.mastery += count
 	if id == 6:
 		d.boss = true
+		d.ember=d.get("ember",0)+count
 	d.gold += result.gold
 	for i in count:
 		if rng.randf() < mob.ore:
@@ -175,6 +176,7 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 			result.runes += 1
 		if rng.randf() < mob.gear or id == 6:
 			last_gear=Gear.drop(d,mob.armor,id==6,rng)
+			if id!=6 and last_gear.rarity>=3: d.ember=d.get("ember",0)+1
 			result.armor += 1
 	var ledger:Dictionary = d.get("bestiary_ledger",{})
 	var key:String = BESTIARY_IDS[id]
@@ -244,3 +246,25 @@ func _roll(d:Dictionary,forced:int) -> String:
 	d.weapon=0
 	d.plus=0
 	return "Bruch"
+
+# Roll clothing with the same risk table, without ever projecting it onto the weapon.
+func temper(d:Dictionary,t:Dictionary,forced:int=0) -> String:
+	if t.is_empty() or not is_same(d.gear.get(t.id),t) or t.stored or t.locked: return "Teil nicht verfügbar oder gesperrt"
+	if t.slot=="weapon":
+		if d.worn.weapon!=t.id: return "Waffe zuerst anlegen"
+		return forge(d,forced)
+	var trial:={"plus":t.plus,"weapon":1,"weapons":3}
+	for key in ["gold","ore","smith","pity","guard","anchor","ward"]:
+		trial[key]=d.get(key,"" if key=="guard" else 0)
+	var result:=_roll(trial,forced)
+	if trial.smith==d.smith: return result
+	for key in ["gold","ore","smith","pity","guard","anchor","ward"]: d[key]=trial[key]
+	if trial.weapons!=3:
+		Gear.separate(d,t)
+		Gear.broken(d,t)
+		d.hp=mini(d.hp,stats(d).hp)
+		return "Bruch · ein Teil verloren"
+	if trial.plus!=t.plus:
+		Gear.separate(d,t)
+		t.plus=trial.plus
+	return result.replace("Waffe",Gear.LABEL[Gear.SLOTS.find(t.slot)])

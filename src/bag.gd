@@ -6,6 +6,7 @@ const Routes=preload("res://src/routes.gd")
 const TABS=["Beutel","Waffen","Kleidung","Vorräte","Lager"]
 const PAGE=15
 const PIXELS={
+	"ember":[".....0......","....030..0..","....0430030.","..003443330.",".0323444320.",".0233444320.",".0123443210.",".0123432100.","..01232100..","...00000...."],
 	"armor":[".000....000.","023300003320","032233332230","011422224110",".0112222110.","..02333320..","..02211220..","..03344330..",".0212332120.",".0112222110.",".0000000000."],
 	"helm":["....0000....",".0.022220.0.",".0302442030.",".0132442310.",".0222332220.","022233332220","033333333330","011000000110","0210....0120","0330....0330",".00......00."],
 	"cape":["....0000....","...033330...","..03244230..","..02333320..","..02211220..",".0221121220.",".0211221220.",".0212221120.","022122211220","033333333330","000000000000"],
@@ -194,7 +195,7 @@ func draw(u):
 		var count:int=(d.vault if tab==4 else d)[chosen]
 		u.center(456,111,E.MATERIALS[chosen],15,u.gold)
 		u.center(456,135,str(count)+" Stück",13,u.paper)
-		var note:String="Im Lager" if tab==4 else {"runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
+		var note:String="Im Lager" if tab==4 else {"ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
 		u.center(456,159,note,11,u.haze,173)
 		u.btn(287,198,128,40,"Entnehmen" if tab==4 else "Einlagern","bag:move")
 		if tab!=4 and chosen in ["pots","books","runes"]:
@@ -204,14 +205,14 @@ func draw(u):
 		var worn:=E.current(d,t.slot)
 		var is_worn:bool=worn.get("id")==t.id
 		u.center(456,106,E.label(t,Routes.ARMS[d.job]),14,E.COLORS[t.rarity],176)
-		var tag:String=E.RARITY[t.rarity]+"  ·  "+("Runen %d/3"%t.rune if t.slot=="weapon" else E.LABEL[E.SLOTS.find(t.slot)])
+		var tag:String=E.RARITY[t.rarity]+" · "+E.SETS[t.family]+" · "+(E.WORDS[t.word] if t.get("word",0) else "%d/3 Runen"%t.rune)
 		u.center(456,123,tag,11,u.haze,176)
 		var v:=E.values(t)
-		var delta:=v-E.values(worn)
+		var delta:=E.compare(d,t)
 		for j in 3:
 			u.center(397+59*j,144,["ANG","DEF","LP"][j]+" "+str(v[j]),11,u.paper,57)
 			u.center(397+59*j,159,"%+d"%delta[j],11,u.mint if delta[j]>0 else (u.red if delta[j]<0 else u.haze))
-		u.center(456,181,"Angelegt" if is_worn else ("Vergleich mit "+E.label(worn,Routes.ARMS[d.job]) if worn else "Freier Platz"),10,u.haze,177)
+		u.center(456,181,"Angelegt" if is_worn else ("Δ mit Set · "+E.label(worn,Routes.ARMS[d.job]) if worn else "Freier Platz"),10,u.haze,177)
 		if t.count>1: u.center(326,186,"×%d"%t.count,10,u.haze,72)
 		if tab!=4 and (not is_worn or t.slot not in ["weapon","armor"]):
 			u.btn(287,198,74,40,"Ablegen" if is_worn else "Anlegen","bag:equip",true)

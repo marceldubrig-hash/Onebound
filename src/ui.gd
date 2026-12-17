@@ -338,29 +338,12 @@ func draw_gather_timing(feet:Vector2):
 	buttons.append([hit,"gather_beat"])
 	buttons.append([Rect2(roundf(feet.x)-23,hit.end.y,46,48),"gather_beat"])
 
+var artisan=preload("res://src/artisan.gd").new()
+
 func smith():
-	var cost=model.forge_cost(d)
-	card(0,0,185,216,slate)
-	portrait(Vector2(86,128),d,2.15)
-	center(92,151,Routes.ARMS[d.job][d.weapon]+" +"+str(d.plus),13,gold)
-	for i in 9: box(16+i*17,164,14,5,mint if i<d.plus else ink)
-	center(92,190,"Bruchrisiko %d %%"%model.B.BREAK_RISK[mini(8,d.plus)] if d.plus<9 else "Maximalstufe",12,red if d.plus>=4 and d.plus<9 else mint)
-	center(92,207,"Ab +4 auch Abstufung",10,haze)
-	var guard=d.get("guard","")
-	btn(199,186,162,34,"Siegel %d · Bruch → −1"%d.get("ward",0),"ward",guard=="ward")
-	btn(366,186,162,34,"Anker %d · Stufe halten"%d.get("anchor",0),"anchor",guard=="anchor")
-	for i in 3:
-		G.paint(self,["gold","ore","rune"][i],Vector2(214+109*i,13))
-		txt(230+109*i,17,str([d.gold,d.ore,d.crystals][i]),12,paper)
-	center(363,51,"Maximum" if d.plus==9 else "%d Gold   +   %d Erz    ·    %d %%"%[cost.gold,cost.ore,roundi(cost.chance*100)],13,gold)
-	if Gear.current(d,"weapon").get("locked",false):
-		btn(199,64,329,41,"Gesperrt · Zum Beutel","bag")
-	else: btn(199,64,329,41,"Verbessern   +%d"%mini(9,d.plus+1),"upgrade",d.plus<9)
-	for i in [1,2]:
-		var x=199+167*(i-1)
-		var own=d.weapons&(1<<i)
-		center(x+81,135,"Im Besitz" if own else ("Kō besiegen" if i==2 and not d.boss else "%d Erz + %d Splitter"%[3*i,3*i]),11,haze)
-		btn(x,144,162,36,Routes.ARMS[d.job][i],"make"+str(i),not own and (i==1 or d.boss))
+	if artisan.choice(d).is_empty(): artisan.open(d)
+	artisan.draw(self)
+
 func dialog():
 	shade()
 	if panel=="bag":

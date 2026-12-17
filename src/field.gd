@@ -321,7 +321,9 @@ func _impact():
 func _kill(m: Dictionary):
 	var level := int(d.level)
 	var breakdown:Dictionary = {}
+	var old_ember:int=d.get("ember",0)
 	var earned:int = model.kill(d, m.id, breakdown)
+	if d.get("ember",0)>old_ember: _note(m.pos+Vector2(0,-54),"+1 Sternenglut",Color("ffbb57"))
 	var rare := false
 	var spread := 0
 	for item in model.LOOT_KEYS:
