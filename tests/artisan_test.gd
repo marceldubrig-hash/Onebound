@@ -40,6 +40,32 @@ func run():
 	u.travel(0,289)
 	var a=u.artisan
 	var m=u.model
+	# Verify ordinary rolls independently of laboratory overrides.
+	for plus in range(9):
+		for smith in [0,12,60,999]:
+			var odds=m.forge_cost({"plus":plus,"smith":smith}).chance
+			check(odds>0.0 and odds<=1.0,"valid forge odds")
+			if plus<3: check(odds==1.0,"guaranteed early upgrade")
+			if plus==8: check(odds==0.05,"fixed final odds")
+	for plus in range(4):
+		for attempt in range(100):
+			var trial=m.fresh("Forge QA",0)
+			trial.plus=plus
+			trial.gold=1000
+			trial.ore=100
+			m._roll(trial,0)
+			check(trial.plus>=plus and trial.plus<=plus+1,"early upgrade cannot break or downgrade")
+			if plus<3: check(trial.plus==plus+1,"ordinary guaranteed success")
+	var capped=m.fresh("Forge QA",0)
+	capped.plus=9
+	var capped_before=capped.duplicate(true)
+	m._roll(capped,0)
+	check(capped==capped_before,"maximum does not consume resources")
+	var missing=m.fresh("Forge QA",0)
+	missing.gold=0
+	var missing_before=missing.duplicate(true)
+	m._roll(missing,0)
+	check(missing==missing_before,"insufficient funds atomic")
 	m.loot(d,6,1)
 	check(d.ember==1,"boss ember")
 	d.gold=10000
