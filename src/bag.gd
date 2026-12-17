@@ -25,6 +25,82 @@ var starred:=false
 var query:=""
 var search:LineEdit
 var quote:Dictionary={}
+var filters:=false
+var minimum:=0
+var kind:=0
+var duplicates:=false
+const KINDS=["Alle Teile","Waffe","Rüstung","Helm","Schuhe","Handschuhe","Schmuck","Umhang"]
+
+func clear_filter():
+	minimum=0
+	kind=0
+	duplicates=false
+
+func filtered() -> bool:
+	return minimum>0 or kind>0 or duplicates
+
+func filter_action(u,key:String):
+	var d:Dictionary=u.d
+	reset_marks()
+	page=0
+	chosen=null
+	match key:
+		"filter": filters=not filters
+		"reset": clear_filter()
+		"rarity": minimum=(minimum+1)%E.RARITY.size()
+		"kind": kind=(kind+1)%KINDS.size()
+		"copies": duplicates=not duplicates
+		"expand":
+			var count:int=d.get("pockets",[{}]).size()
+			if count>=4 or d.get("wood",0)<10*count: return
+			d.wood-=10*count
+			if not d.has("pockets"): d.pockets=[{}]
+			d.pockets.append({})
+			u.persist()
+		_:
+			var index:=int(key.right(1))
+			var pockets:Array=d.get("pockets",[{}])
+			if index<0 or index>=pockets.size(): return
+			if key.begins_with("save"):
+				pockets[index]={"v":1,"kind":kind,"min":minimum,"copies":duplicates}
+				d.pockets=pockets
+				u.persist()
+			elif key.begins_with("load"):
+				var preset:Dictionary=pockets[index]
+				if preset.get("v")!=1: return
+				kind=clampi(preset.kind,0,KINDS.size()-1)
+				minimum=clampi(preset.min,0,E.RARITY.size()-1)
+				duplicates=preset.copies
+				tab=0
+				starred=false
+				query=""
+				search.clear()
+				filters=false
+
+func draw_filters(u):
+	var pockets:Array=u.d.get("pockets",[{}])
+	u.center(280,62,"Beutefilter · Alle Funde bleiben erhalten",14,u.gold)
+	u.btn(10,73,170,38,"Ab "+E.RARITY[minimum],"bag:rarity",minimum>0)
+	u.btn(188,73,170,38,KINDS[kind],"bag:kind",kind>0)
+	u.btn(366,73,183,38,"Nur Duplikate","bag:copies",duplicates)
+	u.center(280,130,"Taschen merken diese drei Filter. Speichern ersetzt die Belegung.",11,u.haze,529)
+	for i in pockets.size():
+		var preset:Dictionary=pockets[i]
+		var x:=10+i*136
+		var label:="Tasche %d"%(i+1)
+		if preset.get("v")==1:
+			label=KINDS[preset.kind]+" · "+E.RARITY[preset.min]+(" ×2" if preset.copies else "")
+			u.btn(x,140,130,39,label,"bag:load"+str(i),true)
+		else: u.center(x+65,165,label+" · leer",11,u.haze)
+		u.btn(x,184,130,37,"Speichern "+str(i+1),"bag:save"+str(i))
+	if pockets.size()<4:
+		var price:=10*pockets.size()
+		u.btn(10,234,248,43,"+ Tasche · %d / %d Holz"%[u.d.get("wood",0),price],"bag:expand",u.d.get("wood",0)>=price)
+	else: u.center(134,261,"Alle Taschen ausgebaut",12,u.gold)
+	u.btn(265,234,137,43,"Zurücksetzen","bag:reset")
+	u.btn(409,234,140,43,"Anzeigen","bag:filter",true)
+	u.move(0,0)
+
 var multi:=false
 var marked:Dictionary={}
 
@@ -132,6 +208,8 @@ func init(u):
 	search.text_submitted.connect(func(_value): search.release_focus())
 
 func open(d:Dictionary):
+	filters=false
+	clear_filter()
 	reset_marks()
 	E.migrate(d)
 	tab=0
@@ -146,6 +224,7 @@ func rows(d:Dictionary) -> Array:
 	var items:Array=[]
 	for t:Dictionary in d.gear.values():
 		if t.stored!=(tab==4) or (starred and not t.fav): continue
+		if t.rarity<minimum or (kind>0 and t.slot!=E.SLOTS[kind-1]) or (duplicates and t.count<2): continue
 		if tab==3 or (tab==1 and t.slot!="weapon") or (tab==2 and t.slot=="weapon"): continue
 		if query!="":
 			var words:String=E.label(t,Routes.ARMS[d.job])+" "+E.RARITY[t.rarity]+" "+E.LABEL[E.SLOTS.find(t.slot)]
@@ -158,7 +237,7 @@ func rows(d:Dictionary) -> Array:
 		if a.slot!=b.slot: return E.SLOTS.find(a.slot)<E.SLOTS.find(b.slot)
 		return a.id<b.id)
 	for t in items: result.append(t.id)
-	if tab in [0,3,4] and not starred:
+	if tab in [0,3,4] and not starred and not filtered():
 		var src:Dictionary=d.vault if tab==4 else d
 		for k in E.MATERIALS:
 			if int(src.get(k,0))>0 and (query.is_empty() or E.MATERIALS[k].to_lower().contains(query)): result.append(k)
@@ -166,6 +245,9 @@ func rows(d:Dictionary) -> Array:
 
 func command(u,key:String):
 	var d:Dictionary=u.d
+	if key=="filter" or filters:
+		filter_action(u,key)
+		return
 	if multi and quote and key in ["sell","auto","manual"]:
 		sale_action(u,key)
 		return
@@ -194,6 +276,7 @@ func command(u,key:String):
 	if key.begins_with("tab"):
 		marked.clear()
 		tab=int(key.right(1))
+		if tab==3: clear_filter()
 		page=0
 		starred=false
 		chosen=null
@@ -273,12 +356,17 @@ func draw(u):
 	var y:int=int(u.h/2)-149
 	u.card(x,y,560,298,u.ink,Color("9c815b"))
 	u.move(x,y)
-	u.btn(10,5,125,35,"Abbrechen" if multi else "Mehrfachwahl","bag:multi",multi)
+	u.btn(10,5,125,35,"Filter aktiv" if filtered() else "Taschen","bag:filter",filtered() or filters)
+	u.icon(514,5,"close","close",false,"",36)
+	if filters:
+		search.hide()
+		draw_filters(u)
+		return
 	search.position=Vector2(x+141,y+6)
 	search.show()
-	u.btn(291,5,109,35,["Art","Seltenheit","Neueste"][sort_mode],"bag:sort")
-	u.btn(406,5,101,35,"Favoriten","bag:favonly",starred)
-	u.icon(514,5,"close","close",false,"",36)
+	u.btn(291,5,80,35,["Art","Seltenheit","Neueste"][sort_mode],"bag:sort")
+	u.btn(377,5,45,35,"★","bag:favonly",starred)
+	u.btn(428,5,80,35,"Abbruch" if multi else "Mehrfach","bag:multi",multi)
 	for i in 5: u.btn(10+109*i,46,104,35,TABS[i],"bag:tab"+str(i),tab==i)
 	var ids:=rows(d)
 	var pages:=maxi(1,ceili(ids.size()/float(PAGE)))
@@ -325,7 +413,7 @@ func draw(u):
 	u.card(286,88,263,104,Color("25243d"))
 	u.portrait(Vector2(327,173),d,1.52)
 	if chosen==null:
-		u.center(457,126,"Keine Treffer" if query!="" or starred else "Noch leer",14,u.haze)
+		u.center(457,126,"Keine Treffer" if query!="" or starred or filtered() else "Noch leer",14,u.haze)
 		u.center(457,151,"ANG %d   DEF %d   LP %d"%[stats.atk,stats.defense,stats.hp],11,u.paper,172)
 	elif chosen is String:
 		var count:int=(d.vault if tab==4 else d)[chosen]

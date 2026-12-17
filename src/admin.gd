@@ -45,7 +45,7 @@ func draw(u):
 			_row(u,1,["Direkt zur Ader","Zum Baum","Berufsbuch","Bestiarium","Zum Teich"],"labor")
 			_row(u,2,["Berufs-EP zurücksetzen","Testpunkt pro Beruf","Gegnerbeute auslösen"],"prof")
 			_row(u,3,["Material + Runen","Hacke","Axt","Angel"],"bench")
-			u.center(268,151,"Die Originalfigur bleibt unverändert.",11,Color("#ffdb91"))
+			_row(u,4,["Taschen · 0 Holz","Taschen · 60 Holz"],"pocket")
 		5:
 			_row(u,1,["Morgen","Mittag","Abend","Nacht"],"hour")
 			_row(u,2,["Auto","Klar","Wind","Regen","Nebel"],"weather",forecast+1)
@@ -104,6 +104,11 @@ func action(u,key:String):
 			else:
 				u.profession_tab=["mining","woodcutting","fishing"][i-1]
 				u.panel="tools"
+		"pocket":
+			d.erase("pockets")
+			d.wood=60*i
+			u.action("bag")
+			u.action("bag:filter")
 		"prof":
 			match i:
 				0:
