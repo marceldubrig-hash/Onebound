@@ -1,0 +1,161 @@
+extends RefCounted
+
+# A lab session only mutates the caller's detached hero copy. No save API here.
+var page := 0
+var snapshot := {}
+var snapshot_slot := -1
+var last := "Nur Testkopie · Original bleibt unverändert"
+const TABS = ["Figur", "Schmiede", "Welt", "Zeit & Tests"]
+const SPEEDS = [0.25, 1.0, 2.0, 4.0, 8.0]
+
+func _row(u,row:int,labels:Array,prefix:String,selected:int=-1):
+	var stride := floori(536.0/labels.size())
+	for i in labels.size():
+		u.btn(2+i*stride,2+row*32,stride-4,29,str(labels[i]),"adm:"+prefix+str(i),i==selected)
+
+func draw(u):
+	var d:Dictionary = u.d
+	_row(u,0,TABS,"tab",page)
+	match page:
+		0:
+			_row(u,1,u.jobs,"job",d.job)
+			_row(u,2,["Lv 1","−10","−1","Lv %d"%d.level,"+1","+10","Lv 99"],"lv",3)
+			_row(u,3,["LP & MP voll","1 LP","0 MP","Tod","Unverwundbar"],"vital",4 if u.field.invincible else -1)
+			_row(u,4,["EP bis kurz vor Aufstieg","+10 Punkte","+5 Bücher","Aussehen M / W"],"xp")
+		1:
+			_row(u,1,["+0","+1","+2","+3","+4","+5","+6","+7","+8","+9"],"plus",d.plus)
+			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg erzwingen","Fehler erzwingen"],"forge")
+			_row(u,3,["Rüstung I","Rüstung II","Rüstung III","Runen +10","Sockel leeren"],"gear",d.armor)
+			_row(u,4,["Vorrat füllen","Gold 0","Erz 0","Schutz %d → 0"%d.pity],"items")
+		2:
+			_row(u,1,u.zones,"zone",d.zone)
+			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
+			_row(u,3,["Blattmops","Glutspatz","Krabbe","Karpfen","Geist","Fuchs","Kō"],"spawn")
+			_row(u,4,["Boss neu","Alle Gegner neu","Siege 0","+10 Siege"],"mob")
+		3:
+			_row(u,1,["×0,25","×1","×2","×4","×8"],"speed",SPEEDS.find(u.speed))
+			_row(u,2,["−1 h","5 min","1 h","24 h","72 h","96 h"],"afk")
+			_row(u,3,["Auto: "+("ein" if d.auto else "aus"),"Tränke 0","Tränke +99","Basiswerte"],"test")
+			_row(u,4,["Teststand merken","Wiederherstellen" if snapshot_slot==u.slot else "Noch kein Teststand"],"snap")
+	u.txt(5,178,last.left(74),11,Color("#ffdb91"))
+	u.btn(2,189,260,32,"Mit Testfigur spielen","adm:play",true)
+	u.btn(266,189,266,32,"Labor verlassen · Original laden","leave_lab")
+
+func action(u,key:String):
+	var d:Dictionary = u.d
+	if key=="play":
+		u.panel = ""
+		return
+	var i := int(key.right(1))
+	var cmd := key.left(-1)
+	var model = u.model
+	last = ""
+	match cmd:
+		"tab":
+			page = i
+		"job":
+			d.job = i
+			d.hp = model.stats(d).hp
+			d.mp = 100
+		"lv":
+			if i != 3:
+				d.level = clampi(d.level + [-99,-10,-1,0,1,10,99][i],1,99)
+				d.xp = 0
+				d.points = d.level-1
+				d.hp = model.stats(d).hp
+		"vital":
+			match i:
+				0:
+					d.hp = model.stats(d).hp
+					d.mp = 100
+					u.field.cooldown = 0.0
+				1: d.hp = 1
+				2: d.mp = 0
+				3:
+					d.hp = 0
+					u.panel = ""
+				4: u.field.invincible = not u.field.invincible
+		"xp":
+			match i:
+				0: d.xp = model.stats(d).need - 1 if d.level < 99 else 0
+				1: d.points += 10
+				2: d.books += 5
+				3: d.female = not d.female
+		"plus":
+			d.plus = i
+			d.pity = 0
+		"forge":
+			last = model.forge(d,[0,1,-1][i])
+		"items":
+			match i:
+				0:
+					d.gold = 99999
+					d.ore = 9999
+					d.runes = 99
+					d.books = 99
+					d.pots = 99
+					d.armors = 7
+				1: d.gold = 0
+				2: d.ore = 0
+				3: d.pity = 0
+		"gear":
+			if i < 3:
+				d.armors |= 1 << i
+				d.armor = i
+			elif i == 3:
+				d.runes += 10
+			else:
+				d.rune = 0
+		"zone":
+			u.travel(i)
+			u.panel = ""
+		"quest": d.quest = i
+		"spawn":
+			if i == 6:
+				d.boss = false
+				u.travel(3)
+				u.field.boss_spawn()
+				u.field.pos = Vector2(835,0)
+				d.avoid_boss = false
+			else:
+				if d.zone == 0:
+					u.travel(1)
+				if u.field.mobs.size() < 24:
+					var x := clampf(u.field.pos.x+72,15,1084)
+					u.field._spawn(i,Vector2(x,0))
+				else:
+					u.notice("Höchstens 24 Gegner")
+			u.panel = ""
+		"mob":
+			match i:
+				0:
+					action(u,"spawn6")
+					return
+				1: u.travel(d.zone)
+				2: d.kills = 0
+				3: d.kills += 10
+		"speed": u.speed = SPEEDS[i]
+		"afk":
+			last = model.offline(d,[-3600,300,3600,86400,259200,345600][i])
+		"test":
+			match i:
+				0: d.auto = not d.auto
+				1: d.pots = 0
+				2: d.pots += 99
+				3:
+					var s:Dictionary = model.stats(d)
+					last = "ANG %d · DEF %d · %d LP · %.2f s · Reichweite %d"%[s.atk,s.defense,s.hp,s.delay,s.reach]
+		"snap":
+			if i == 0:
+				snapshot = d.duplicate(true)
+				snapshot_slot = u.slot
+				last = "Testfigur gemerkt · nur für diese Laborsitzung"
+			elif snapshot_slot == u.slot and not snapshot.is_empty():
+				d.clear()
+				d.merge(snapshot.duplicate(true))
+				u.field.setup(d,model,54)
+				last = "Testfigur wiederhergestellt · Gebiet neu gestartet"
+			else:
+				last = "Bitte zuerst einen Teststand merken."
+	if last == "":
+		last = "Lv %d · LP %d · MP %d · +%d · %d Gold · %d Erz · %d Siege"%[d.level,d.hp,d.mp,d.plus,d.gold,d.ore,d.kills]

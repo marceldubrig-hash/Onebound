@@ -1,0 +1,6 @@
+.godot/
+*.keystore
+*.apk
+*.tmp
+*.log
+export_credentials.cfg

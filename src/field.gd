@@ -1,0 +1,403 @@
+extends RefCounted
+
+const Path = preload("res://src/path.gd")
+const IMPACT := .23
+const SWING := .45
+const MANA := 20
+const GUARD := .75
+const Rules = preload("res://data/encounters.gd")
+const BURST := Rules.BOSS_RADIUS
+const SUN := Color("#ffcb71")
+const BLOOD := Color("#ff776d")
+const JADE := Color("#78ffd1")
+const MAGIC := [Color("#ffb553"), Color("#91f5ca"), Color("#bca1ff"), Color("#87dfff")]
+
+var nav := Path.new()
+var pos: Vector2:
+	get: return nav.feet
+	set(p): nav.feet = p
+var dir: int:
+	get: return nav.facing
+	set(n): nav.facing = n
+var state := "idle"
+var anim := 0.0
+var mobs: Array = []
+var effects: Array = []
+var message := ""
+var invincible := false
+var cooldown := 0.0
+var target: Dictionary = {}
+var d: Dictionary
+var model
+var _stats: Dictionary
+var _waiting: Array = []
+var _victim: Dictionary = {}
+var _swing_wait := 0.0
+var _guard_wait := 0.0
+var _mana := 0.0
+var _clock := 0.0
+var _queued := false
+var _leisure := 0.0
+var _shield := 0.0
+
+func setup(data: Dictionary, rules, start_x: float):
+	d = data
+	model = rules
+	nav = Path.new()
+	nav.configure(data.zone)
+	pos = Vector2(clampf(start_x, 12, 1088), 0)
+	state = "idle"
+	anim = 0
+	mobs.clear()
+	effects.clear()
+	_waiting.clear()
+	target = {}
+	_victim = {}
+	message = ""
+	cooldown = 0
+	_guard_wait = 0
+	_swing_wait = 0
+	_clock = 0
+	_mana = 0
+	_leisure = 0
+	_shield = 0
+	_queued = false
+	_stats = model.stats(d)
+	if d.zone == 0:
+		return
+	for spec in Rules.GROUPS[d.zone]:
+		_spawn(spec[0],Vector2(spec[1],spec[2]))
+	if d.zone == 3 and not d.boss:
+		boss_spawn()
+
+func _spawn(id: int, p: Vector2):
+	var spec: Dictionary = model.enemy(id)
+	mobs.append({"pos":p, "home":p, "id":id, "hp":spec.hp, "dir":-1, "hurt":false,
+		"charge":0.0, "wait":.6, "flash":0.0, "slow":0.0, "spec":spec, "alert":false})
+
+func boss_spawn():
+	if d.zone != 3:
+		message = "Kō wartet am Schrein."
+		return
+	for m in mobs.duplicate():
+		if m.id == 6:
+			if is_same(m, target):
+				stop()
+			mobs.erase(m)
+	_spawn(6, Rules.BOSS_HOME)
+
+func _pose(next: String):
+	if state != next:
+		state = next
+		anim = 0
+
+func _note(p: Vector2, text: String, color: Color):
+	effects.append({"pos":p - Vector2(0, 40), "text":text, "color":color, "life":.83})
+
+func stop():
+	target = {}
+	_victim = {}
+	_queued = false
+	nav.halt()
+	_leisure = .75
+
+func tap(p: Vector2):
+	if state in ["dead", "respawn"]:
+		return
+	var closest := INF
+	var pick: Dictionary = {}
+	for m in mobs:
+		var big: bool = m.id == 6
+		var center: Vector2 = m.pos - Vector2(0, 27 if big else 15)
+		var dist := center.distance_to(p)
+		if dist <= (43 if big else 29) and dist < closest:
+			closest = dist
+			pick = m
+	stop()
+	if not pick.is_empty():
+		target = pick
+		return
+	for rung in nav.ladders:
+		if absf(p.x-rung)<14 and p.y<=-16 and p.y>=-70:
+			p = Vector2(rung, 0 if pos.y == Path.TOP else Path.TOP)
+	nav.walk(p)
+
+func _choose(auto_mode: bool) -> Dictionary:
+	var best := INF
+	var result: Dictionary = {}
+	for m in mobs:
+		if auto_mode and m.id == 6 and d.get("avoid_boss", true):
+			continue
+		var score: float = absf(m.pos.x - pos.x)
+		if m.pos.y != pos.y:
+			score = absf(pos.x - nav.via(m.pos.x)) + 108 + absf(m.pos.x - nav.via(m.pos.x))
+		match int(d.get("priority",0)) if auto_mode else 0:
+			1: score += 1200.0 * m.hp
+			2: score -= 2000 if m.id == 6 else 0
+		if score < best:
+			best = score
+			result = m
+	return result
+
+func special():
+	if state in ["dead","respawn"]:
+		return
+	if cooldown > 0:
+		message = "Noch %.1f s Abklingzeit" % cooldown
+		return
+	if d.mp < MANA:
+		message = "Du brauchst 20 MP."
+		return
+	if target.is_empty():
+		target = _choose(false)
+	if target.is_empty():
+		message = "Kein Ziel in Sicht."
+		return
+	_queued = true
+
+func block():
+	if state in ["dead","respawn"] or nav.climbing or nav.airborne or _guard_wait > 0:
+		return
+	_pose("block")
+	_guard_wait = 1.4
+	_victim = {}
+
+func jump():
+	if state in ["dead","respawn"] or nav.climbing or nav.airborne:
+		return
+	_victim = {}
+	nav.launch()
+	_pose("jump")
+
+func heal():
+	if state == "dead":
+		return
+	if d.pots <= 0:
+		message = "Keine Tränke mehr."
+		return
+	_stats = model.stats(d)
+	if d.hp >= _stats.hp:
+		return
+	d.pots -= 1
+	_restore(roundi(_stats.hp * Rules.POTION))
+
+func _restore(amount: int):
+	var before := int(d.hp)
+	d.hp = mini(_stats.hp, d.hp + amount)
+	_note(pos, "+%d" % (d.hp - before), JADE)
+
+func tick(delta: float):
+	_stats = model.stats(d)
+	var remain := minf(.5, delta)
+	while remain > 0:
+		var dt := minf(remain, 1.0/60)
+		_step(dt)
+		remain -= dt
+
+func _step(dt: float):
+	_clock += dt
+	anim += dt
+	cooldown = maxf(0, cooldown - dt)
+	_swing_wait -= dt
+	_guard_wait -= dt
+	_leisure -= dt
+	_shield -= dt
+	for i in range(effects.size()-1, -1, -1):
+		var fx: Dictionary = effects[i]
+		fx.pos.y -= 30 * dt
+		fx.life -= dt
+		if fx.life <= 0:
+			effects.remove_at(i)
+	for i in range(_waiting.size()-1, -1, -1):
+		var entry: Dictionary = _waiting[i]
+		entry.time -= dt
+		if entry.time <= 0:
+			_spawn(entry.id, entry.home)
+			_waiting.remove_at(i)
+	if d.hp <= 0 and state != "dead":
+		_down()
+	if state == "dead":
+		if anim >= 1.2:
+			pos = Vector2(54,0)
+			d.hp = _stats.hp
+			d.mp = 100
+			_pose("respawn")
+			_shield = 2.5
+			message = "Der Wegstein hat sich an dich erinnert."
+		return
+	if state == "respawn":
+		if anim < .65:
+			return
+		_pose("idle")
+	_mana += dt * Rules.MANA_PER_SECOND
+	if _mana >= 1:
+		d.mp = mini(100, d.mp + int(_mana))
+		_mana -= int(_mana)
+	if d.auto and d.pots > 0 and d.hp * 100 <= _stats.hp * d.get("threshold", 35):
+		heal()
+	for m in mobs:
+		_ai(m,dt)
+		if state == "dead":
+			return
+	if state in ["attack","skill"]:
+		if anim >= IMPACT and not _victim.is_empty():
+			_impact()
+			_victim = {}
+		if anim < SWING:
+			return
+		_pose("idle")
+	if (state == "block" and anim < GUARD) or (state == "hurt" and anim < .13) or (state == "land" and anim < .09):
+		return
+	if target.is_empty() and d.auto and not nav.walking and not nav.airborne and _leisure <= 0:
+		target = _choose(true)
+	if not target.is_empty():
+		var dx: float = target.pos.x - pos.x
+		if not nav.airborne and pos.y == target.pos.y and absf(dx) <= _stats.reach:
+			nav.halt()
+			dir = 1 if dx >= 0 else -1
+			if _swing_wait <= 0:
+				_victim = target
+				_swing_wait = _stats.delay
+				if (d.auto and d.get("auto_skill",true) or _queued) and cooldown <= 0 and d.mp >= MANA:
+					_queued = false
+					d.mp -= MANA
+					cooldown = Rules.SPECIAL_DELAY
+					_pose("skill")
+				else:
+					_pose("attack")
+				return
+		else:
+			nav.walk(target.pos)
+	_pose(nav.advance(dt))
+
+func _impact():
+	if _victim.hp <= 0 or _victim.pos.y != pos.y or absf(_victim.pos.x - pos.x) > _stats.reach:
+		return
+	var job := int(d.job)
+	var active := state == "skill"
+	var power: float = Rules.SPECIAL_MULTIPLIER + Rules.PER_RANK * d.skill if active else 1.0
+	var center: Vector2 = _victim.pos
+	for m in mobs.duplicate():
+		var primary := is_same(m, _victim)
+		if not primary:
+			if not active or job == 1 or m.pos.y != center.y:
+				continue
+			if job == 0 and absf(m.pos.x - pos.x) > 68:
+				continue
+			if job != 0 and absf(m.pos.x - center.x) > 100:
+				continue
+		if not active and randf() > _stats.hit:
+			_note(m.pos, "Daneben", Color.WHITE)
+			continue
+		var crit: bool = randf() < _stats.crit
+		var scale: float = power * (Rules.CRITICAL if crit else 1.0) * (Rules.BOW_FOCUS if job == 1 and active else 1.0)
+		var damage := maxi(1, roundi(_stats.atk * scale))
+		m.hp -= damage
+		m.alert = true
+		m.flash = .16
+		m.hurt = true
+		if active and job == 2:
+			m.slow = Rules.SIGIL_SLOW_SECONDS
+		if active and job == 3 and primary:
+			_restore(roundi(Rules.LANTERN_HEAL * _stats.hp))
+		_note(m.pos, str(damage) + ("!" if crit else ""), MAGIC[job] if active else SUN)
+		if m.hp <= 0:
+			_kill(m)
+
+func _kill(m: Dictionary):
+	var level := int(d.level)
+	var earned:int = model.kill(d, m.id)
+	_stats = model.stats(d)
+	_note(m.pos - Vector2(0,14), ("+%d EP" % earned) if earned else ("+%d Gold" % m.spec.gold), JADE)
+	if level != d.level:
+		message = "Stufe %d erreicht!" % d.level
+	if m.id == 6:
+		message = "Kō verneigt sich. Eine Glocke schweigt."
+	else:
+		_waiting.append({"time":m.spec.respawn, "id":m.id, "home":m.home})
+	if is_same(m, target):
+		target = {}
+		_queued = false
+	mobs.erase(m)
+
+func _ai(m: Dictionary, dt: float):
+	m.flash -= dt
+	m.hurt = m.flash > 0
+	m.slow -= dt
+	m.wait -= dt
+	var boss: bool = m.id == 6
+	var dist := absf(m.pos.x - pos.x)
+	var on_level: bool = pos.y == m.pos.y
+	if m.charge > 0:
+		m.charge = maxf(0, m.charge - dt)
+		if m.charge == 0:
+			if on_level and dist <= BURST:
+				_hit(Rules.BOSS_DAMAGE * m.spec.atk)
+			m.wait = m.spec.delay
+		return
+	var focus := is_same(m, target)
+	var passive: bool = boss and d.auto and d.get("avoid_boss",true) and not focus
+	if not on_level or passive:
+		m.alert = false
+	elif focus or dist < (103 if boss else 60):
+		m.alert = true
+	elif dist > 192:
+		m.alert = false
+	var dest: float = clampf(m.home.x + 19 * sin(1.05 * _clock + m.home.x),12,1088)
+	var speed := 18.0
+	if m.alert:
+		if dist < m.spec.reach:
+			m.dir = 1 if pos.x > m.pos.x else -1
+			if m.wait <= 0:
+				if boss:
+					m.charge = Rules.BOSS_WINDUP
+				else:
+					_hit(m.spec.atk)
+					m.wait = m.spec.delay
+			return
+		speed = 36.0 if boss else 46.0
+		dest = pos.x
+	else:
+		m.wait = maxf(m.wait,.48)
+	if m.slow > 0:
+		speed *= Rules.SIGIL_SPEED_FACTOR
+	if absf(dest - m.pos.x) > .3:
+		m.dir = 1 if dest > m.pos.x else -1
+	m.pos.x = move_toward(m.pos.x, dest, speed * dt)
+
+func _hit(atk: int):
+	if invincible or _shield > 0:
+		return
+	if state == "block":
+		_note(pos, "Block", JADE)
+		return
+	var damage := maxi(1, atk - _stats.defense)
+	d.hp = maxi(0, d.hp - damage)
+	_note(pos, "-%d" % damage, BLOOD)
+	if d.hp <= 0:
+		_down()
+	elif not state in ["attack", "skill"]:
+		_pose("hurt")
+
+func _down():
+	stop()
+	nav.airborne = false
+	nav.climbing = false
+	nav.walking = false
+	_pose("dead")
+
+const FX = preload("res://src/battle_fx.gd")
+func draw_vfx(c: CanvasItem, origin: Vector2):
+	if d.is_empty():
+		return
+	var tint: Color = MAGIC[int(d.job)]
+	for m in mobs:
+		var p: Vector2 = origin + m.pos
+		if m.charge > 0:
+			FX.warning(c,p,m.charge / Rules.BOSS_WINDUP,BURST)
+		if m.hurt:
+			FX.hit(c,p-Vector2(0,28 if m.id == 6 else 15),m.flash,tint)
+	if not _victim.is_empty() and anim >= .06 and anim < IMPACT:
+		var start := origin + pos + Vector2(dir*13,-19)
+		var end: Vector2 = origin + _victim.pos - Vector2(0,28 if _victim.id == 6 else 15)
+		FX.shot(c,start,end,int(d.job),(anim-.06)/(IMPACT-.06),tint,state == "skill")

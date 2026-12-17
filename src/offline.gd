@@ -1,0 +1,90 @@
+extends RefCounted
+
+const B = preload("res://data/balance.gd")
+
+static func simulate(model,d:Dictionary,seconds:int) -> String:
+	if seconds < 0:
+		return "Geräteuhr zurückgestellt · keine Gutschrift"
+	if seconds < 5:
+		return ""
+	if not d.auto or d.zone not in [1,2,3] or d.hp <= 0:
+		return "Ruhezeit · kein Auto-Kampf"
+	var left := mini(seconds,B.OFFLINE_LIMIT) * B.EFFICIENCY
+	var first:int = (d.zone - 1) * 2
+	var start := d.duplicate(true)
+	var xp := 0
+	var stopped := false
+	var count := 0
+	var cooldown := 0.0
+	while left > 0:
+		var id:int = first + (count % 2)
+		if d.priority == 1:
+			id = first if model.enemy(first).hp < model.enemy(first+1).hp else first+1
+		var m:Dictionary = model.enemy(id)
+		var s:Dictionary = model.stats(d)
+		# Average critical and miss rates. At most one spell per creature.
+		if count % 2 == 0 and left > 120 and d.level >= B.XP_CAP[first] and damage_free_pair(model,s,first):
+			# Batch pairs when damage can only grow and no enemy gets to strike.
+			var a:int = first if d.priority != 1 else id
+			var b:int = first+1 if d.priority != 1 else id
+			var ca := maxf(B.WALK_TIME+s.delay,model.enemy(a).respawn/2.0)
+			var cb := maxf(B.WALK_TIME+s.delay,model.enemy(b).respawn/2.0)
+			var pairs := floori(left/(ca+cb))
+			model.loot(d,a,pairs)
+			model.loot(d,b,pairs)
+			count += pairs*2
+			left -= pairs*(ca+cb)
+			# Conserve mana against targets defeated with one ordinary strike.
+			d.mp = minf(100,d.mp + pairs*(ca+cb)*4.0)
+			continue
+		var spell:bool = d.auto_skill and d.mp >= 20 and cooldown <= 0.0
+		var bonus:float = (1.0 + d.skill*0.15) if spell else 0.0
+		var damage:float = s.atk * (1.0+0.75*s.crit) * s.hit
+		var swings := maxi(1,ceili(m.hp / damage - bonus))
+		var in_melee:bool = s.reach <= 60
+		var needs_followup:bool = s.atk * (1.0+bonus) < m.hp
+		if in_melee and needs_followup:
+			swings = maxi(swings,2)
+		var fight:float = swings * s.delay
+		var cycle := maxf(B.WALK_TIME + fight,m.respawn/2.0)
+		if left < cycle:
+			break
+		var attacks := floori(maxf(0.0,fight - (s.reach-m.reach)/70.0) / m.delay)
+		# First contact is faster than a full repeat interval.
+		if in_melee and needs_followup:
+			attacks = maxi(1,attacks)
+		var hp:float = d.hp
+		var pots:int = d.pots
+		for i in attacks:
+			hp -= maxi(1,m.atk-s.defense)
+			if hp <= 0:
+				stopped = true
+				break
+			if pots > 0 and hp*100 <= d.threshold*s.hp:
+				pots -= 1
+				hp = minf(s.hp,hp+roundi(s.hp*0.45))
+		if stopped:
+			break
+		d.hp = roundi(hp)
+		d.pots = pots
+		if spell:
+			cooldown = 4.0
+		cooldown -= cycle
+		d.mp = minf(100,d.mp - (20 if spell else 0) + cycle*4.0)
+		left -= cycle
+		count += 1
+		xp += model.kill(d,id)
+	var suffix := " · Rückzug" if stopped else ""
+	if d.level >= B.XP_CAP[first]:
+		suffix += " · EP-Limit %d" % B.XP_CAP[first]
+	if seconds > B.OFFLINE_LIMIT:
+		suffix += " · 72h-Limit"
+	return "%d Siege · %d EP · %d Gold · %d Erz · %d Tränke verbraucht%s" % [
+		count,xp,d.gold-start.gold,d.ore-start.ore,start.pots-d.pots,suffix]
+
+static func damage_free_pair(model,s:Dictionary,first:int) -> bool:
+	for id in [first,first+1]:
+		var m:Dictionary = model.enemy(id)
+		if s.atk * s.hit < m.hp or s.delay - (s.reach-m.reach)/70.0 >= m.delay:
+			return false
+	return true
