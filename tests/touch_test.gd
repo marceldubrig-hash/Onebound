@@ -50,7 +50,7 @@ func run():
 			await redraw()
 			var head=u.gather_timing_hit(u.field.pos+Vector2(-u.cam,u.h-78))
 			for b in u.buttons:
-				if b[1] in ["gather_stop","jump","professions","east","west","quest","forge","mine","pond"]:
+				if b[1].begins_with("live:") or b[1] in ["gather_stop","jump","professions","east","west","quest","forge","mine","pond"]:
 					check(not head.intersects(b[0]) and not b[0].has_point(hero_pos),"clear "+b[1])
 			tap(head.position+Vector2(7,8))
 			check(u.gathering.timed,"full panel accepts")

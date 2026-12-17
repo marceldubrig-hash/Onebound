@@ -60,7 +60,7 @@ func person(d:Dictionary,state:String,t:float):
 	var female := bool(d.get("female",false))
 	var skin:Color = SKIN[int(d.get("skin",0))]
 	var locks:Color = HAIR[int(d.get("color",0))]
-	var robe:Color = CLOTH[job]
+	var robe:Color = Color("686497") if d.get("night_robe",false) else CLOTH[job]
 	var lining:Color = robe.darkened(.4)
 	var metal:Color = [DEEP,JADE,GOLD][armor]
 	var patina:Color = [DEEP,Color("176066"),Color("963c35")][armor]

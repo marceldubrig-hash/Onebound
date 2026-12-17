@@ -99,6 +99,8 @@ func travel(zone,spawn=103):
 	d.zone=zone
 	d.visited=int(d.get("visited",1)) | (1<<zone)
 	field.setup(d,model,spawn)
+	if d.get("bell",false) and not d.has("echo"): d.echo=1
+	sync_village()
 	music.set_zone(zone)
 	cam=clampf(spawn-w*.42,0,maxi(0,1100-w))
 	fade=.24
@@ -124,6 +126,9 @@ func action(key):
 	ttl=0
 	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key.begins_with("live:"):
+		village.action(self,key.substr(5))
+		return
 	if key=="tech":
 		book.open(d)
 		panel="tech"
@@ -408,6 +413,8 @@ func action(key):
 		"bell":
 			if field.pos.distance_to(Vector2(600,-68))<54:
 				d.bell=true
+				d.echo=maxi(1,d.get("echo",0))
+				persist()
 				notice("… Der Ton war schneller als deine Hand.   /   Notiz 01")
 				music.sfx("loot")
 			else: field.tap(Vector2(600,-68))
@@ -424,6 +431,11 @@ func _unhandled_input(e):
 			if world_pos.x<=45 and Routes.next(d.zone,-1)>=0: walk_gate(-1)
 			elif world_pos.x>=1055 and Routes.next(d.zone,1)>=0: walk_gate(1)
 			else: field.tap(world_pos)
+func sync_village():
+	var clock:float=d.played+(admin.offset if lab else 0.0)
+	bg.sky.update(clock,d.zone,admin.forecast if lab else -1)
+	village.sync(clock,bg.sky)
+
 func _process(delta):
 	if paused: return
 	time+=delta
@@ -476,7 +488,7 @@ func _process(delta):
 		bg.eco=eco
 		if lab and admin.fast and panel=="":
 			admin.offset+=11.0*delta
-		bg.sky.update(d.played+(admin.offset if lab else 0.0),d.zone,admin.forecast if lab else -1)
+		sync_village()
 		bg.sky.wind+=delta*(bg.sky.weather.x*24+bg.sky.weather.y*8)
 		bg.queue_redraw()
 	queue_redraw()

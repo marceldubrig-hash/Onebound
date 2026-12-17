@@ -1,7 +1,7 @@
 # ONEBOUND
-Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. **0.2.0-dev.8 QA** baut auf der Morgenlande-Testfassung 0.1.2 Admin auf. Die QA-App nutzt ein separates Paket; die frühere App und ihre Spielstände bleiben unverändert.
+Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. Entwicklungsstand dev.9 mit weiteren Änderungen. Kein freigegebener Updatebuild.
 
-[Aktuelle QA und Installationshinweise](docs/QA-0.2.0-dev.8.md) · [Verbindliche Entscheidungen](docs/Designentscheidungen-0.2.md)
+[Entwicklungsstand](docs/DEVELOPMENT_STATUS.md) · [Masterplan](docs/MASTERPLAN.md)
 
 ## Spielen
 In Godot 4.8 die project.godot importieren und F5 drücken. Reise beginnen, einen von drei Plätzen wählen, Namen eintragen und die Klasse auswählen. Auf Yuna tippen oder direkt zum Pfad wechseln. Gegner antippen oder Auto aktivieren. Zum Westtor in die Sternmine oder nach Osten zum Bambuspfad laufen. Die Karte bleibt optional. Ein roter Warnbereich kündigt Kōs Schlag an.
@@ -10,7 +10,7 @@ In Godot 4.8 die project.godot importieren und F5 drücken. Reise beginnen, eine
 Im Aprikosenhain einen Baum antippen oder durch das Westtor in der Sternmine eine Ader wählen. Ein einmal gestarteter Auftrag wiederholt sich. Für einen freiwilligen Bonus auf Figur oder Balken tippen, wenn der Zeiger im goldenen Feld ist. Ein Tipp auf den Boden beendet den Auftrag. Unter Admin → Himmel lassen sich Tageszeit und Wetter mit einer Testfigur ausprobieren. Im Reisemenü zeigen **Berufsbuch** und **Bestiarium** die Fortschritte der aktuellen Figur.
 
 ## Admin
-Im Editor und im Admin-Export rechts oben **Admin** wählen. Das Labor arbeitet auf einer abgetrennten Kopie. Zurück schließt nur das Fenster. **Labor verlassen** stellt das Original wieder her. Unter Schmiede zuerst Vorrat + Waffen, dann +8 wählen und Bruch ohne Schutz, mit Siegel und mit Anker testen. Unter Zeit & Tests lässt sich der Zwischenstand sichern. Laborstände sind flüchtig. Unter **Berufe** stehen reproduzierbare Sammel- und Beuteszenarien in derselben Testkopie.
+Im Editor und im Admin-Export rechts oben **Admin** wählen. Das Labor arbeitet auf einer abgetrennten Kopie. Zurück schließt nur das Fenster. **Labor verlassen** stellt das Original wieder her. Unter Schmiede zuerst Vorrat, dann +8 wählen und Bruch ohne Schutz, mit Siegel und mit Anker testen. Unter Zeit & Tests lässt sich der Zwischenstand sichern. Laborstände sind flüchtig. Unter **Berufe** stehen reproduzierbare Sammel- und Beuteszenarien in derselben Testkopie.
 
 ## Architektur
 main.gd koordiniert Fenster, Eingaben, Pausen, Dialogaktionen und Szenenstatus. ui.gd zeichnet Oberfläche und Spielfeld. scenery.gd, actors.gd, icons.gd und battle_fx.gd enthalten die Pixelgrafik. music.gd erzeugt Musik und Effekte. Feldzustände und Pfade liegen in field.gd und path.gd. model.gd verwaltet Statistik, Beute und Schmiede. slot_store.gd schreibt SHA-256-geprüfte Dateien per temporärer Datei und Umbenennung. offline.gd berechnet Rückkehrerträge. admin.gd bedient die Testkopie. Die Tabellen in data enthalten Kampf- und Begegnungswerte. Inventar und Aufgaben sind noch Teil der Modell- und UI-Logik.
@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
