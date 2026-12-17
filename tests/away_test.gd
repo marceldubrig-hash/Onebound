@@ -40,6 +40,27 @@ func _initialize():
 		model.rng.seed=1234
 		model.offline(b,96*3600)
 		check(a==b,"cap")
+	var encounters=preload("res://data/encounters.gd")
+	for zone in [0,1,2,3,4,5,6,999]:
+		var expected:Array={1:[0,1],2:[2,3],3:[4,5]}.get(zone,[])
+		check(encounters.species(zone)==expected,"spawn rotation "+str(zone))
+		for priority in [0,1]:
+			for seconds in [60,7200]:
+				var fighter=model.fresh("Patrouille",1)
+				fighter.level=100
+				fighter.auto=true
+				fighter.zone=zone
+				fighter.priority=priority
+				var before=fighter.duplicate(true)
+				model.offline(fighter,seconds)
+				if expected.is_empty():
+					check(fighter==before,"no enemies "+str(zone))
+					continue
+				var targets=expected.duplicate()
+				if priority==1:
+					targets=[expected[0] if model.enemy(expected[0]).hp<model.enemy(expected[1]).hp else expected[1]]
+				for id in fighter.bestiary.size():
+					check((fighter.bestiary[id]>0)==targets.has(id),"regional credit "+str([zone,priority,seconds,id]))
 	var routes=preload("res://src/routes.gd")
 	for level in [1,3]:
 		for strength in [0,2]:

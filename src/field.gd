@@ -83,9 +83,7 @@ func setup(data: Dictionary, rules, start_x: float):
 	_shield = 0
 	_queued = false
 	_stats = model.stats(d)
-	if d.zone>=Rules.GROUPS.size() or d.zone==0:
-		return
-	for spec in Rules.GROUPS[d.zone]:
+	for spec in Rules.GROUPS.get(d.zone,[]):
 		_spawn(spec[0],Vector2(spec[1],spec[2]))
 
 

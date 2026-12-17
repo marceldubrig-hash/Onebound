@@ -2,12 +2,18 @@ extends RefCounted
 
 # Ordinary spawn list, independent from the persistent shrine guardian.
 # Each row contains monster id, x and surface y relative to the main road.
-const GROUPS = [
-	[],
-	[[0,192,0],[1,495,-68],[0,615,-68],[1,463,0],[0,722,0],[1,954,0]],
-	[[2,187,0],[3,290,0],[3,553,-68],[2,616,0],[2,795,0],[3,904,0]],
-	[[4,192,0],[5,454,-68],[4,615,-68],[5,490,0],[4,659,0]]
-]
+const GROUPS = {
+	1: [[0,192,0],[1,495,-68],[0,615,-68],[1,463,0],[0,722,0],[1,954,0]],
+	2: [[2,187,0],[3,290,0],[3,553,-68],[2,616,0],[2,795,0],[3,904,0]],
+	3: [[4,192,0],[5,454,-68],[4,615,-68],[5,490,0],[4,659,0]]
+}
+
+# First appearance determines the stable offline rotation, independent of spawn count.
+static func species(zone:int)->Array[int]:
+	var ids:Array[int]=[]
+	for spawn in GROUPS.get(zone,[]):
+		if not ids.has(spawn[0]): ids.append(spawn[0])
+	return ids
 
 const BOSS_HOME = Vector2(955,0)
 const BOSS_RADIUS = 102

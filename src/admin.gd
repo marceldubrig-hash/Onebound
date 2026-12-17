@@ -242,7 +242,7 @@ func action(u,key:String):
 				u.field.pos = Vector2(835,0)
 				d.avoid_boss = false
 			else:
-				if d.zone in [0,4,5,6]:
+				if not preload("res://data/encounters.gd").GROUPS.has(d.zone):
 					u.travel(1)
 				if u.field.mobs.size() < 24:
 					var x := clampf(u.field.pos.x+72,15,1084)

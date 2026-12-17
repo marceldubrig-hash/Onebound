@@ -315,7 +315,7 @@ func hud(o):
 		icon(right-98,h-53,"block","block",false,"",46)
 		book.bar(self)
 	icon(right-46,h-53,"jump","jump",false,"",46)
-	if d.zone in [1,2,3]: return
+	if preload("res://data/encounters.gd").GROUPS.has(d.zone): return
 	var posx=mid
 	G.paint(self,"gold",Vector2(posx-62,h-29))
 	txt(posx-48,h-25,str(d.gold),12,gold)

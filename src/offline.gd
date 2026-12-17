@@ -55,10 +55,19 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 						cycle.amount=1+result.tool_extra+int((result.start_visit+i)%3<result.yield_rank)
 						preload("res://src/fishing.gd").land(d,cycle,model.rng)
 					return "Angeln · %d Fische · %d Schätze"%[d.fish-count,d.get("treasure",0)-treasure]
-	if not d.auto or d.zone not in [1,2,3] or d.hp <= 0:
+	var roster:=preload("res://data/encounters.gd").species(d.zone)
+	if not d.auto or roster.is_empty() or d.hp <= 0:
 		return "Ruhezeit · kein Auto-Kampf"
 	var left := mini(seconds,B.OFFLINE_LIMIT) * B.EFFICIENCY
-	var first:int = (d.zone - 1) * 2
+	# Keep the original batch eligibility even when priority selects one target.
+	var region:=roster
+	if d.priority==1:
+		var weakest:int=roster[0]
+		for candidate in roster:
+			if model.enemy(candidate).hp<=model.enemy(weakest).hp: weakest=candidate
+		roster=[weakest]
+	var cap:int=0
+	for enemy in roster: cap=maxi(cap,B.XP_CAP[enemy])
 	var start := d.duplicate(true)
 	var xp := 0
 	var stopped := false
@@ -68,16 +77,14 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 	timers.resize(12)
 	timers.fill(0.0)
 	while left > 0:
-		var id:int = first + (count % 2)
-		if d.priority == 1:
-			id = first if model.enemy(first).hp < model.enemy(first+1).hp else first+1
+		var id:int = roster[count % roster.size()]
 		var m:Dictionary = model.enemy(id)
 		var s:Dictionary = model.stats(d)
 		# Average critical and miss rates. At most one spell per creature.
-		if count % 2 == 0 and left > 120 and d.level >= B.XP_CAP[first] and damage_free_pair(model,s,first):
+		if roster.size()<=2 and count % 2 == 0 and left > 120 and d.level >= cap and damage_free(model,s,region):
 			# Batch pairs when damage can only grow and no enemy gets to strike.
-			var a:int = first if d.priority != 1 else id
-			var b:int = first+1 if d.priority != 1 else id
+			var a:int = roster[0]
+			var b:int = roster[-1]
 			var ca := maxf(B.WALK_TIME+s.delay,model.enemy(a).respawn/2.0)
 			var cb := maxf(B.WALK_TIME+s.delay,model.enemy(b).respawn/2.0)
 			var pairs := floori(left/(ca+cb))
@@ -137,15 +144,15 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		count += 1
 		xp += model.kill(d,id)
 	var suffix := " · Rückzug" if stopped else ""
-	if d.level >= B.XP_CAP[first]:
-		suffix += " · EP-Limit %d" % B.XP_CAP[first]
+	if d.level >= cap:
+		suffix += " · EP-Limit %d" % cap
 	if seconds > B.OFFLINE_LIMIT:
 		suffix += " · 72h-Limit"
 	return "%d Siege · %d EP · %d Gold · %d Erz · %d Tränke verbraucht%s" % [
 		count,xp,d.gold-start.gold,d.ore-start.ore,start.pots-d.pots,suffix]
 
-static func damage_free_pair(model,s:Dictionary,first:int) -> bool:
-	for id in [first,first+1]:
+static func damage_free(model,s:Dictionary,roster:Array[int]) -> bool:
+	for id in roster:
 		var m:Dictionary = model.enemy(id)
 		if s.atk * s.hit < m.hp or s.delay - (s.reach-m.reach)/70.0 >= m.delay:
 			return false
