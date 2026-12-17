@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-12a IN ARBEIT – Attributgrenzen, Vorschau und Hilfe. Danach 11/48 Taschen, Verkauf und Filter, 13, Restprüfung 1–9, Welt/UI, 14–15 und weitere Systeme nach Abhängigkeiten.
+11/48 IN ARBEIT – sicherer Verkauf von Duplikaten, Filter und Taschen. Dann 13, Restprüfung 1–9, Welt/UI, 14–15 und weitere Systeme nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -75,3 +75,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 10a ABGESCHLOSSEN · d756cb6ab1561b910965d50119818b2afd3d13af · Schmiedemodell und Risikodialoge. Alle 100 Würfe je Stufe und vier Erfahrungsstände geprüft, +8→+9 exakt 5 %, keine Fehlversuchsgarantie. Schutzverbrauch, Werkzeugbestätigung, Ablehnung ohne Kosten oder Zufallsverbrauch, getrennte Töne, Labor „Siegel 0“. Keine Schemaänderung. Ausgangslauf und Änderung jeweils 18 Suites + play + lifecycle grün, artisan 1401 → 1595, workbench 41. Anschließende Laborergänzung separat admin 142 grün. Balancewerte vorläufig, Ton nicht abgehört.
 - 15a ABGESCHLOSSEN · 3be85bf40839d6e523eaceecf1fb1248d3217a52 · Lokalen dev.9-Code aus d4396fa integriert. Tagesabläufe, NPC-Besuche, Mio, Wetterfunde, Regenfähre, optionale Glockenspur. 19 Suites + play + lifecycle grün, davon village 600, admin 142. 711×320, 640×577 und 640×594 simuliert. Mio wechselt Standorte ohne Fußwegsimulation. Keine Änderung an alten APKs. Manueller Android-Workflow benennt Artefakt noch dev.8, vor Export korrigieren.
 - 11a/48a ABGESCHLOSSEN · 502a7aed863d4d55df498f15e8d022d95595dfdc · Seitenübergreifende Auswahl, Seite markieren, leeren, Material- und Ausrüstungsstapel in beide Richtungen mit einem Speichervorgang. Schutzprüfung erneut beim Transfer, Admin-Vorrat mit Favorit und Sperre. 19 Suites + play + lifecycle grün, inventory 1411 inklusive drei Layouts, Labor und Laden. Keine neuen Save-Felder. Verkauf und Erweiterungen separat offen.
+- 12a ABGESCHLOSSEN · 9cb9b7cf8b2fa6b153bfaf5d1e3b7ec4b207da04 · Vorschau aller sechs Werte, verständliche Effekte, kein Verbrauch am Tempolimit. Labor Figur → Tempo-Limit. 19 Suites + play + lifecycle grün, away 86, pond 264, admin 143. Bestehende Verteilungen unverändert, auch bei historischen Überpunkten. Keine Hardwareprüfung.
