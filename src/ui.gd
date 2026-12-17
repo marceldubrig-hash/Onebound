@@ -342,6 +342,8 @@ func draw_gather_timing(feet:Vector2):
 
 var artisan=preload("res://src/artisan.gd").new()
 
+var bench_confirm:=false
+
 func smith():
 	if artisan.choice(d).is_empty(): artisan.open(d)
 	artisan.draw(self)
@@ -508,10 +510,10 @@ func draw_tools():
 	else:
 		var cost:=Bench.cost(d,t,model)
 		if plus<9:
-			btn(194,29,336,38,"Auf +%d   ·   %d Gold + %d Erz   ·   %d %%"%[plus+1,cost.gold,cost.ore,roundi(cost.chance*100)],"bench_upgrade",true)
+			btn(194,29,336,38,"Bruchrisiko bestätigen" if bench_confirm else "Auf +%d   ·   %d Gold + %d Erz   ·   %d %%"%[plus+1,cost.gold,cost.ore,roundi(cost.chance*100)],"bench_upgrade",true)
 		else: center(360,54,"Maximalstufe +9",15,gold)
-		center(360,85,"Abstieg 20 %%  ·  Bruch %d %% inkl. Rune"%model.B.BREAK_RISK[plus] if plus in range(4,9) else "Kein Bruchrisiko",12,red if plus in range(4,9) else mint)
 		var guard=d.get("tool_guard","")
+		center(360,85,model.risk_text(plus,guard),12,red if plus in range(4,9) and guard!="anchor" else mint)
 		btn(194,95,164,35,"Siegel %d · Bruch → −1"%d.get("ward",0),"bench_ward",guard=="ward")
 		btn(364,95,166,35,"Anker %d · Stufe halten"%d.get("anchor",0),"bench_anchor",guard=="anchor")
 		if t.get("socket",0)==0:

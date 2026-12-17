@@ -200,13 +200,40 @@ func forge_cost(d:Dictionary) -> Dictionary:
 		chance+=mini(5,int(d.smith/12.0))*0.01
 	return {"gold":10*(d.plus+1),"ore":1+floori(d.plus/2.0),"chance":chance}
 
+func forge_outcome(plus:int,chance:float,roll:int) -> int:
+	if roll<roundi(chance*100): return 1
+	if roll>=100-B.BREAK_RISK[plus]: return -3
+	if plus>=4 and roll>=100-B.BREAK_RISK[plus]-20: return -2
+	return -1
+
+func risk_text(plus:int,guard:String) -> String:
+	if plus<4 or plus>=9: return "Kein Stufenverlust"
+	if guard=="anchor": return "Anker schützt vor Bruch und Abstufung"
+	var risk:int=B.BREAK_RISK[plus]
+	if guard=="ward": return "Mit Siegel · %d %% Abstufung · kein Bruch"%(20+risk)
+	return "20 %% Abstufung · %d %% Bruch"%risk
+
+func clear_spent_guard(d:Dictionary):
+	for field in ["guard","tool_guard"]:
+		var key:String=d.get(field,"")
+		if key in ["ward","anchor"] and d.get(key,0)==0: d[field]=""
+
 # Forced outcomes are selected by the isolated laboratory only.
 func forge(d:Dictionary,forced:int=0) -> String:
 	if not d.has("job"): return _roll(d,forced)
-	Gear.migrate(d)
+	if not d.has("gear"):
+		var trial:=d.duplicate(true)
+		Gear.migrate(trial)
+		var message:=forge(trial,forced)
+		if trial.smith!=d.smith: d.merge(trial,true)
+		return message
 	if Gear.current(d,"weapon").locked: return "Waffe gesperrt · im Beutel entsperren"
+	var before:int=d.smith
 	var result:=_roll(d,forced)
-	Gear.sync_weapon(d)
+	if d.smith!=before:
+		Gear.sync_weapon(d)
+		clear_spent_guard(d)
+		d.hp=mini(d.hp,stats(d).hp)
 	return result
 
 func _roll(d:Dictionary,forced:int) -> String:
@@ -222,11 +249,7 @@ func _roll(d:Dictionary,forced:int) -> String:
 	d.smith+=1
 	var outcome:=forced
 	if outcome==0:
-		var roll:=rng.randi_range(0,99)
-		if roll<roundi(cost.chance*100): outcome=1
-		elif roll>=100-B.BREAK_RISK[d.plus]: outcome=-3
-		elif d.plus>=4 and roll>=100-B.BREAK_RISK[d.plus]-20: outcome=-2
-		else: outcome=-1
+		outcome=forge_outcome(d.plus,cost.chance,rng.randi_range(0,99))
 	if outcome==1:
 		d.plus+=1
 		d.pity=0
@@ -263,6 +286,7 @@ func temper(d:Dictionary,t:Dictionary,forced:int=0) -> String:
 	var result:=_roll(trial,forced)
 	if trial.smith==d.smith: return result
 	for key in ["gold","ore","smith","pity","guard","anchor","ward"]: d[key]=trial[key]
+	clear_spent_guard(d)
 	if trial.weapons!=3:
 		Gear.separate(d,t)
 		Gear.broken(d,t)
@@ -271,4 +295,5 @@ func temper(d:Dictionary,t:Dictionary,forced:int=0) -> String:
 	if trial.plus!=t.plus:
 		Gear.separate(d,t)
 		t.plus=trial.plus
+		d.hp=mini(d.hp,stats(d).hp)
 	return result.replace("Waffe",Gear.LABEL[Gear.SLOTS.find(t.slot)])

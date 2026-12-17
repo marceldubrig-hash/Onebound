@@ -118,9 +118,11 @@ func leave():
 	panel=""
 	notice("Original wieder aktiv")
 func action(key):
+	var confirmed:=bench_confirm
+	bench_confirm=false
 	if key!="gather_beat": buttons.clear()
 	ttl=0
-	if key not in ["upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
+	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
 	if key=="tech":
 		book.open(d)
@@ -156,6 +158,11 @@ func action(key):
 	if key.begins_with("bench_") and panel=="tools":
 		var info:String=""
 		var old_plus:int=Bench.active(d,profession_tab).get("plus",0)
+		var before:int=d.smith
+		if key=="bench_upgrade" and old_plus in range(4,9) and d.get("tool_guard","")=="" and not confirmed:
+			bench_confirm=true
+			notice("Bei Bruch gehen Werkzeug und Rune verloren.")
+			return
 		match key:
 			"bench_craft": info=Bench.craft(d,profession_tab,model.rng)
 			"bench_wind","bench_yield": info=Bench.socket(d,profession_tab,1 if key=="bench_wind" else 2)
@@ -168,7 +175,7 @@ func action(key):
 		if info!="":
 			notice(info)
 			if key=="bench_upgrade":
-				music.sfx("forge_ok" if Bench.active(d,profession_tab).get("plus",0)>old_plus else "forge_fail")
+				music.sfx("denied" if before==d.smith else "forge_ok" if Bench.active(d,profession_tab).get("plus",0)>old_plus else "forge_fail")
 		if gathering.job==profession_tab: gathering.retime(d)
 		persist()
 		return

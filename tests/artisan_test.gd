@@ -47,6 +47,47 @@ func run():
 			check(odds>0.0 and odds<=1.0,"valid forge odds")
 			if plus<3: check(odds==1.0,"guaranteed early upgrade")
 			if plus==8: check(odds==0.05,"fixed final odds")
+			var counts:={1:0,-1:0,-2:0,-3:0}
+			for roll in 100: counts[m.forge_outcome(plus,odds,roll)]+=1
+			check(counts[1]==roundi(odds*100),"success distribution")
+			check(counts[-2]==(20 if plus>=4 else 0),"downgrade distribution")
+			check(counts[-3]==m.B.BREAK_RISK[plus],"break distribution")
+			if plus>=4: check(counts[-3]>m.B.BREAK_RISK[plus-1],"increasing risk")
+	for guard in ["","anchor","ward"]:
+		for outcome in [1,-1,-2,-3]:
+			var hero=m.fresh("Probe",0)
+			hero.plus=8
+			hero.gold=100
+			hero.ore=6
+			hero.guard=guard
+			hero.tool_guard=guard
+			hero.ward=1
+			hero.anchor=1
+			Gear.migrate(hero)
+			var uid=hero.worn.weapon
+			m.forge(hero,outcome)
+			var spent=guard=="anchor" and outcome<=-2 or guard=="ward" and outcome==-3
+			check(hero.gold==10 and hero.ore==1 and hero.smith==1,"one charge")
+			check(hero.anchor==1-int(spent and guard=="anchor") and hero.ward==1-int(spent and guard=="ward"),"only effective guard consumed")
+			check(hero.guard==hero.tool_guard and hero.guard==("" if spent else guard),"shared stock")
+			check((hero.worn.weapon!=uid)==(outcome==-3 and not spent),"identity")
+			var expected=9 if outcome==1 else 8
+			if outcome<=-2 and guard!="anchor": expected=0 if outcome==-3 and not spent else 7
+			check(hero.plus==expected and Gear.current(hero,"weapon").plus==expected,"projection")
+	for reason in ["gold","ore","ward","anchor","cap","locked"]:
+		var hero=m.fresh("Kosten",0)
+		hero.plus=9 if reason=="cap" else 8
+		hero.gold=100
+		hero.ore=6
+		if reason in ["gold","ore"]: hero[reason]=0
+		if reason in ["ward","anchor"]: hero.guard=reason
+		if reason=="locked":
+			Gear.migrate(hero)
+			Gear.current(hero,"weapon").locked=true
+		var copy=hero.duplicate(true)
+		var state=m.rng.state
+		m.forge(hero)
+		check(hero==copy and state==m.rng.state,"atomic rejection "+reason)
 	for plus in range(4):
 		for attempt in range(100):
 			var trial=m.fresh("Forge QA",0)

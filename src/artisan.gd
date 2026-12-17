@@ -100,14 +100,13 @@ func action(u,key:String):
 		message=u.model.temper(d,t)
 		if not d.gear.has(target): target=d.worn.weapon
 		elif t.plus>old: burst=u.time
-		if before!=d.smith and t.plus<=old: u.music.sfx("forge_fail")
-		if d.get("tool_guard","")!="" and d.get(d.tool_guard,0)==0: d.tool_guard=""
+		u.music.sfx("denied" if before==d.smith else ("forge_ok" if t.plus>old else "forge_fail"))
 	elif key.begins_with("word"):
 		var n:int=d.runes+d.get("ember",0)
 		message=socket(d,int(key.right(1)))
 		if d.runes+d.get("ember",0)<n: burst=u.time
 	else: return
-	if burst==u.time: u.music.sfx("forge_ok")
+	if key!="temper" and burst==u.time: u.music.sfx("forge_ok")
 	d.hp=mini(d.hp,u.model.stats(d).hp)
 	u.persist()
 
@@ -188,11 +187,8 @@ func draw(u):
 			u.center(367,56,"%d Gold   ·   %d Erz   ·   %d Glut"%[d.gold,d.ore,d.get("ember",0)],12,u.paper,320)
 			u.center(367,77,"Maximalstufe" if t.plus==9 else "%d Gold + %d Erz    ·    %d %% Erfolg"%[cost.gold,cost.ore,roundi(cost.chance*100)],13,u.gold)
 			var guard:String=d.get("guard","")
-			var risk:int=u.model.B.BREAK_RISK[mini(8,t.plus)]
-			var warning: String="Kein Stufenverlust"
-			if t.plus>=4 and t.plus<9 and guard!="anchor":
-				warning="Abstufung möglich · "+("Siegel gegen Bruch" if guard=="ward" else "%d %% Bruch"%risk)
-			u.center(367,96,warning,11,u.red if warning.contains("Abstufung") else u.mint,325)
+			var warning:String=u.model.risk_text(t.plus,guard)
+			u.center(367,96,warning,11,u.red if t.plus in range(4,9) and guard!="anchor" else u.mint,325)
 			if not worn and t.slot=="weapon": u.btn(203,104,329,41,"Waffe zuerst anlegen","art:equip")
 			elif t.locked: u.btn(203,104,329,41,"Gesperrt · Zum Beutel","bag")
 			elif t.plus<9: u.btn(203,104,329,41,"Risiko bestätigen" if confirm else "Aufwerten auf +%d"%(t.plus+1),"art:temper",not confirm)

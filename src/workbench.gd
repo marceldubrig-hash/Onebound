@@ -64,7 +64,7 @@ static func upgrade(d:Dictionary,job:String,model,forced:int=0) -> String:
 	for key in ["gold","ore","smith","anchor","ward"]:
 		d[key]=work[key]
 	d.tool_guard=work.guard
-	if d.get("guard","")!="" and d.get(d.guard,0)==0: d.guard=""
+	model.clear_spent_guard(d)
 	if int(tool.get("plus",0))>=4 and work.plus==0:
 		save_tool(d,job,{})
 		return "Bruch · Ersatzwerkzeug aktiv"

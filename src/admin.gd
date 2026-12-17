@@ -30,7 +30,7 @@ func draw(u):
 			_row(u,1,["+0","+1","+2","+3","+4","+5","+6","+7","+8","+9"],"plus",d.plus)
 			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg","Fehler","Abstieg","Bruch"],"forge")
 			_row(u,3,["Rüstung I","Rüstung II","Rüstung III","Runen +10","Sockel leeren"],"gear",d.armor)
-			_row(u,4,["Vorrat + Waffen","Gold 0","Erz 0","Ohne","Siegel","Anker"],"items")
+			_row(u,4,["Vorrat","Gold 0","Erz 0","Ohne","Siegel","Anker","Siegel 0"],"items")
 		2:
 			_row(u,1,u.zones,"zone",d.zone)
 			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
@@ -174,6 +174,10 @@ func action(u,key:String):
 				1: d.gold = 0
 				2: d.ore = 0
 				3: d.guard=""
+				6:
+					d.guard="ward"
+					d.ward=0
+					last="Siegel fehlt · Versuch muss kostenlos bleiben"
 				4,5:
 					d.guard="ward" if i==4 else "anchor"
 					d[d.guard]=1
