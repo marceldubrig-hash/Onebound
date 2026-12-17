@@ -58,14 +58,27 @@ func enemy(id:int) -> Dictionary:
 func stats(d:Dictionary) -> Dictionary:
 	var j:Dictionary = B.JOBS[d.job]
 	var n:int = d.level - 1
+	var a:Array=d.get("attributes",[0,0,0,0,0,0])
 	return {
-		"hp":j.hp + n*9,
-		"atk":3*d.get("weapon",0)+j.atk + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
-		"delay":j.delay,"reach":j.reach,
+		"hp":j.hp + n*9 + a[3]*4,
+		"atk":3*d.get("weapon",0)+j.atk + a[0] + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
+		"delay":j.delay/(1.0+minf(0.35,a[1]*.005)),"reach":j.reach,
 		"need":B.XP_BASE + n*B.XP_LINEAR + n*n*B.XP_QUADRATIC,
 		"defense":j.defense + floori(n/3.0) + 3*d.armor,
-		"crit":j.crit,"hit":0.95
+		"spell":1.0+a[2]*.02,"mana":4.0+a[4]*.1,"crit":minf(0.60,j.crit+a[5]*.004),"hit":0.95
 	}
+
+func free_attributes(d:Dictionary) -> int:
+	var left:int=mini(99,d.level-1)
+	for value in d.get("attributes",[]): left-=int(value)
+	return maxi(0,left)
+
+func assign(d:Dictionary,index:int) -> bool:
+	if index not in range(6) or free_attributes(d)==0: return false
+	if not d.has("attributes"): d.attributes=[0,0,0,0,0,0]
+	d.attributes[index]+=1
+	if index==3 and d.hp>0: d.hp=mini(stats(d).hp,d.hp+4)
+	return true
 
 func grant_xp(d:Dictionary,amount:int) -> void:
 	d.xp += maxi(0,amount)
@@ -93,52 +106,123 @@ func xp_reward(d:Dictionary,id:int) -> int:
 		amount = mini(amount,stats(d).need-d.xp)
 	return amount
 
-func kill(d:Dictionary,id:int) -> int:
+const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko"]
+const RESEARCH_STEPS := [5,20,75]
+const LOOT_KEYS := ["gold","ore","books","runes","armor"]
+
+func research_multiplier(d:Dictionary,id:int) -> float:
+	var bonus:=0
+	for step in RESEARCH_STEPS:
+		if d.bestiary[id]>=step: bonus+=2
+	return 1.0+bonus*0.01
+
+func bestiary_entry(d:Dictionary,id:int) -> Dictionary:
+	if id < 0 or id >= BESTIARY_IDS.size():
+		return {}
+	var key:String = BESTIARY_IDS[id]
+	var record:Dictionary = d.get("bestiary_ledger",{}).get(key,{})
+	var mob := enemy(id)
+	var kills:int = maxi(0,int(d.bestiary[id]))
+	var rank := 0
+	for step in RESEARCH_STEPS:
+		if kills >= step:
+			rank += 1
+	var counts := {}
+	for item in LOOT_KEYS:
+		counts[item] = int(record.get(item,0))
+	return {"id":key,"name":mob.name,"kills":kills,
+		"observed_kills":int(record.get("observed_kills",0)), "drops":counts,
+		"chances":{"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
+			"runes":1.0 if id == 6 else mob.rune,"armor":1.0 if id == 6 else mob.gear},
+		"research":rank,"next_research":RESEARCH_STEPS[rank] if rank < RESEARCH_STEPS.size() else 0}
+
+func kill(d:Dictionary,id:int,breakdown:Dictionary={}) -> int:
 	var earned := xp_reward(d,id)
-	loot(d,id,1)
+	breakdown.merge(loot(d,id,1),true)
 	if earned > 0:
 		grant_xp(d,earned)
 	return earned
 
-func loot(d:Dictionary,id:int,count:int) -> void:
+func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 	var mob := enemy(id)
+	var result := {"gold":mob.gold * count,"ore":0,"books":0,"runes":0,"armor":0}
+	if count <= 0:
+		result.gold = 0
+		return result
 	d.kills += count
 	d.bestiary[id] += count
 	d.mastery += count
 	if id == 6:
 		d.boss = true
-	d.gold += mob.gold * count
+	d.gold += result.gold
 	for i in count:
 		if rng.randf() < mob.ore:
 			d.ore += 1
+			result.ore += 1
 		if rng.randf() < mob.book or id == 6:
 			d.books += 1
+			result.books += 1
 		if rng.randf() < mob.rune or id == 6:
 			d.runes += 1
+			result.runes += 1
 		if rng.randf() < mob.gear or id == 6:
 			d.armors |= 1 << mob.armor
 			d.affix = maxi(d.affix,rng.randi_range(1,3))
+			result.armor += 1
+	var ledger:Dictionary = d.get("bestiary_ledger",{})
+	var key:String = BESTIARY_IDS[id]
+	var row:Dictionary = ledger.get(key,{})
+	row["observed_kills"] = int(row.get("observed_kills",0)) + count
+	for item in LOOT_KEYS:
+		row[item] = int(row.get(item,0)) + int(result[item])
+	ledger[key] = row
+	d["bestiary_ledger"] = ledger
+	return result
 
 func forge_cost(d:Dictionary) -> Dictionary:
 	if d.plus >= 9:
 		return {"gold":0,"ore":0,"chance":0.0}
 	var chance:float = B.FORGE[d.plus]
-	if d.pity >= B.MAX_FAILS:
-		chance = 1.0
+	if d.plus in range(3,8):
+		chance+=mini(5,int(d.smith/12.0))*0.01
 	return {"gold":10*(d.plus+1),"ore":1+floori(d.plus/2.0),"chance":chance}
 
+# Forced outcomes are selected by the isolated laboratory only.
 func forge(d:Dictionary,forced:int=0) -> String:
-	if d.plus >= 9:
-		return "Maximum +9"
+	if d.plus >= 9: return "Maximum +9"
 	var cost := forge_cost(d)
 	if d.gold < cost.gold or d.ore < cost.ore:
 		return "Fehlt noch · Preis %d Gold, %d Erz" % [cost.gold,cost.ore]
-	d.gold -= cost.gold
-	d.ore -= cost.ore
-	d.smith += 1
-	if forced > 0 or (forced == 0 and (cost.chance >= 1.0 or rng.randf() < cost.chance)):
-		d.plus += 1
-		d.pity = 0
-		return "Erfolg · Waffe +%d" % d.plus
-	d.pity += 1
-	return "Daneben · +%d bleibt · Schutz %d/%d" % [d.plus,mini(d.pity,B.MAX_FAILS),B.MAX_FAILS]
+	var guard:String=d.get("guard","")
+	if guard!="" and (guard not in ["anchor","ward"] or d.get(guard,0)<=0):
+		return "Schutz fehlt · Auswahl ändern"
+	d.gold-=cost.gold
+	d.ore-=cost.ore
+	d.smith+=1
+	var outcome:=forced
+	if outcome==0:
+		var roll:=rng.randi_range(0,99)
+		if roll<roundi(cost.chance*100): outcome=1
+		elif roll>=100-B.BREAK_RISK[d.plus]: outcome=-3
+		elif d.plus>=4 and roll>=100-B.BREAK_RISK[d.plus]-20: outcome=-2
+		else: outcome=-1
+	if outcome==1:
+		d.plus+=1
+		d.pity=0
+		return "Erfolg · Waffe +%d"%d.plus
+	d.pity+=1
+	if outcome==-1: return "Daneben · +%d bleibt"%d.plus
+	if guard=="anchor" or (guard=="ward" and outcome==-3):
+		d[guard]-=1
+		d.guard=""
+		if guard=="anchor": return "Anker verbraucht · +%d bleibt"%d.plus
+		d.plus=maxi(0,d.plus-1)
+		return "Siegel verbraucht · Bruch verhindert · +%d"%d.plus
+	if outcome==-2:
+		d.plus=maxi(0,d.plus-1)
+		return "Abgestuft auf +%d"%d.plus
+	# A broken starter is replaced by a bare starter, so combat remains possible.
+	d.weapons=(d.weapons & ~(1<<d.weapon)) | 1
+	d.weapon=0
+	d.plus=0
+	return "Waffe zerbrochen · Dorfwaffe +0 angelegt"

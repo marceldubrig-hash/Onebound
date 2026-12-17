@@ -1,5 +1,12 @@
 extends Node2D
 const Routes=preload("res://src/routes.gd")
+var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
+const Fish = preload("res://src/fishing.gd")
+const WOOD_NODES: Array[int] = [340,710,950]
+var gathering = preload("res://src/professions.gd").new()
+var attribute_pick: int = -1
+var profession_tab: String = "mining"
+var bestiary_index: int = 0
 const ink=Color("18182e")
 const slate=Color("323552")
 const paper=Color("fff0cc")
@@ -99,7 +106,7 @@ func title():
 	btn(mid-108,h-100,216,39,"Reise beginnen","slots",true)
 	btn(mid-88,h-54,176,32,"Einstellungen","settings")
 	card(w-pad-131,h-32,130,23)
-	center(w-pad-66,h-16,"0.1.2   /   ADMIN" if allow_lab else "0.1.2",11)
+	center(w-pad-66,h-16,build_name + ("   /   QA" if allow_lab else ""),11)
 func duration(s):
 	return "%dh %02dm"%[int(s/3600),int(s/60)%60]
 func select():
@@ -166,8 +173,45 @@ func world():
 			var tag_y=y-(43 if m.id!=6 else 28)
 			card(p.x-54,tag_y,108,19)
 			center(p.x,tag_y+13,m.spec.name,10,gold)
-	A.hero(self,o+field.pos,d,field.state,field.anim,field.dir)
+	if d.zone==0:
+		var pool=o+Vector2(450,3)
+		for j in 5:
+			var width_px=48-abs(2-j)*6
+			box(pool.x-width_px,pool.y+j*4-7,width_px*2,4,[ink,Color("337184"),Color("43a49c"),Color("36778c"),ink][j])
+		for j in 6:
+			box(pool.x-34+j*12+round(sin(time*3+j)*4),pool.y+j%3*3-2,7,2,mint)
+		var fx=pool.x+round(sin(time*1.7)*21)
+		box(fx-6,pool.y,11,5,gold)
+		box(fx-9,pool.y-1,4,7,gold)
+		box(fx+2,pool.y+1,2,2,ink)
+		if gathering.job!="fishing":
+			btn(pool.x-32,pool.y-54,64,33,"Angeln","pond")
+		buttons.append([Rect2(pool.x-41,pool.y-16,82,32),"pond"])
+		for i in WOOD_NODES.size():
+			var p=o+Vector2(WOOD_NODES[i],0)
+			if p.x < 20 or p.x > w-20: continue
+			box(p.x-5,p.y-48,11,47,ink)
+			box(p.x-3,p.y-45,7,43,Color("946052"))
+			box(p.x-13,p.y-47,28,12,Color("396a52"))
+			box(p.x-17,p.y-58,35,12,Color("53825d"))
+			box(p.x-9,p.y-64,21,9,Color("69a06d"))
+			icon(p.x-15,p.y-94,"wood","wood_node"+str(i),false,"",30)
+			buttons.append([Rect2(p.x-20,p.y-64,40,58),"wood_node"+str(i)])
+	var pv: Dictionary = gathering.view(d)
+	if pv.active:
+		A.hero(self,o+field.pos,d,pv.job,float(pv.progress),field.dir)
+	else:
+		A.hero(self,o+field.pos,d,field.state,field.anim,field.dir)
 	field.draw_vfx(self,o)
+	for drop: Dictionary in field.drops:
+		var loot_at: Vector2 = o+drop.pos
+		if loot_at.x<0 or loot_at.x>w: continue
+		var strength: int = clampi(int(drop.rarity),0,3)
+		var beam: Color = [paper,mint,Color("79baff"),Color("e991fc")][strength]
+		draw_line(loot_at-Vector2(0,8+strength*6),loot_at+Vector2(0,3),Color(beam,.72),1.0+strength)
+		G.paint(self,str({"gold":"gold","ore":"ore","books":"book","runes":"rune","armor":"armor"}.get(drop.item,"bag")),loot_at)
+		if int(drop.amount)>1:
+			center(loot_at.x,loot_at.y+17,str(drop.amount),9,beam)
 	for fx in field.effects:
 		var p=o+fx.pos
 		center(p.x+1,p.y+1,fx.text,12,ink)
@@ -228,8 +272,10 @@ func hud(o):
 	if d.zone==0:
 		icon(pad+52,h-53,"forge","forge",false,"",46)
 		icon(pad+104,h-53,"chest","mine",false,"",46)
+		icon(pad+156,h-53,"wood","professions",false,"",46)
 	elif d.zone==4:
 		icon(pad+52,h-53,"mine","dig",true,"",46)
+		icon(pad+104,h-112,"wood","professions",false,"",40)
 		G.paint(self,"rune",Vector2(pad+129,h-30))
 		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
 		for i in 3:
@@ -248,6 +294,36 @@ func hud(o):
 	txt(posx-48,h-25,str(d.gold),12,gold)
 	G.paint(self,"ore",Vector2(posx+20,h-29))
 	txt(posx+34,h-25,str(d.ore),12,paper)
+	if panel=="":
+		draw_gather_timing(o+field.pos)
+
+func gather_timing_hit(feet: Vector2) -> Rect2:
+	# Pixel art stays small; the invisible tap target is larger than the bar.
+	var x := clampf(roundf(feet.x)-41.0, pad, maxf(pad,w-pad-82))
+	var y := clampf(roundf(feet.y)-89.0, 62, maxf(62,h-96))
+	return Rect2(x,y,82,44)
+
+func draw_gather_timing(feet: Vector2) -> void:
+	var pv: Dictionary = gathering.view(d)
+	if not pv.active: return
+	var hit: Rect2 = gather_timing_hit(feet)
+	var start_x: int = int(hit.position.x)+8
+	var bar_y: int = int(hit.position.y)+22
+	var span: int = 66
+	var left: int = start_x+roundi(span*float(pv.window_from))
+	var right: int = start_x+roundi(span*float(pv.window_until))
+	var pos: int = start_x+roundi(span*float(pv.progress))
+	var hit_ok: bool = pv.timing_used
+	var lit: bool = pv.timing_open
+	box(start_x-2,bar_y-2,span+4,10,ink)
+	box(start_x,bar_y,span,6,slate)
+	box(start_x,bar_y,maxi(0,pos-start_x),6,mint if hit_ok else Color("#528b9f"))
+	box(left,bar_y,right-left,6,gold if lit else Color("#a97c4e"))
+	box(pos-1,bar_y-3,3,12,paper if not hit_ok else mint)
+	if hit_ok or lit:
+		center(hit.get_center().x,bar_y-6,"+1" if hit_ok else "JETZT",11,mint if hit_ok else gold)
+	buttons.append([hit,"gather_beat"])
+
 func inventory():
 	var s=model.stats(d)
 	card(3,0,204,217,Color("28253f"))
@@ -257,7 +333,7 @@ func inventory():
 		icon(11+146*(i%2),33+53*int(i/2),["helm","cape","armor","weapon"][i],"pick"+str([6,7,d.armor+3,d.weapon][i]),[d.helm,d.cape,true,true][i],["","",str(d.armor+1),"+"+str(d.plus)][i])
 	center(105,161,Routes.ARMS[d.job][d.weapon]+"  +"+str(d.plus),12,mint)
 	center(105,183,"ANG %d     DEF %d     LP %d"%[s.atk,s.defense,s.hp],11)
-	center(105,202,"EP  %d / %d    ·    MP %d"%[d.xp,s.need,d.mp],10,haze)
+	btn(9,188,192,32,"Attribute   ·   %d frei"%model.free_attributes(d),"attributes",model.free_attributes(d)>0)
 	var names=Routes.ARMS[d.job]+["Reisegewand","Jadepanzer","Sonnenwacht","Helm","Umhang","Rune","Buch","Trank","Technik"]
 	for i in 12:
 		var x=216+i%6*53
@@ -289,7 +365,11 @@ func smith():
 	portrait(Vector2(86,128),d,2.15)
 	center(92,151,Routes.ARMS[d.job][d.weapon]+" +"+str(d.plus),13,gold)
 	for i in 9: box(16+i*17,164,14,5,mint if i<d.plus else ink)
-	center(92,194,"Schutz  %d / 3"%mini(d.pity,3),12)
+	center(92,190,"Bruchrisiko %d %%"%model.B.BREAK_RISK[mini(8,d.plus)] if d.plus<9 else "Maximalstufe",12,red if d.plus>=4 and d.plus<9 else mint)
+	center(92,207,"Ab +4 auch Abstufung",10,haze)
+	var guard=d.get("guard","")
+	btn(199,186,162,34,"Siegel %d · Bruch → −1"%d.get("ward",0),"ward",guard=="ward")
+	btn(366,186,162,34,"Anker %d · Stufe halten"%d.get("anchor",0),"anchor",guard=="anchor")
 	for i in 3:
 		G.paint(self,["gold","ore","rune"][i],Vector2(214+109*i,13))
 		txt(230+109*i,17,str([d.gold,d.ore,d.crystals][i]),12,paper)
@@ -299,14 +379,13 @@ func smith():
 		var x=199+167*(i-1)
 		var own=d.weapons&(1<<i)
 		center(x+81,135,"Im Beutel" if own else ("Kō besiegen" if i==2 and not d.boss else "%d Erz + %d Splitter"%[3*i,3*i]),11,haze)
-		btn(x,148,162,39,Routes.ARMS[d.job][i],"make"+str(i),not own and (i==1 or d.boss))
-	center(363,209,"Sternsplitter findest du in der Mine.",11,mint)
+		btn(x,144,162,36,Routes.ARMS[d.job][i],"make"+str(i),not own and (i==1 or d.boss))
 func dialog():
 	shade()
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung"}
+	var headers={"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
@@ -318,7 +397,7 @@ func dialog():
 			center(268,102,"Auf den Weg tippen, um zu laufen. Gegner antippen, um anzugreifen.")
 			center(268,128,"Bei roter Bodenmarkierung springen oder blocken.",12,mint)
 			center(268,161,"Auto in einem Kampfgebiet aktivieren, um offline weiterzukämpfen.",12,haze)
-			center(268,202,"ONEBOUND     /     Marcel Ubrig     /     0.1.2",11,gold)
+			center(268,202,"ONEBOUND     /     Marcel Ubrig     /     "+build_name,11,gold)
 		"report":
 			var chunks=report.split(" · ")
 			for i in chunks.size():
@@ -328,7 +407,8 @@ func dialog():
 			for i in 6:
 				btn(5+i%2*267,6+int(i/2)*56,258,47,["Beutel","Reisekarte","Automatisierung","Einstellungen","Testkopie verlassen" if lab else "Speichern","Zur Auswahl"][i],["bag","map","automation","settings","leave_lab" if lab else "save","slots"][i])
 				G.paint(self,["bag","map","auto","settings","save","slots"][i],Vector2(31+i%2*267,29+int(i/2)*56))
-			center(268,200,"Siege %d   ·   Spielzeit %s   ·   Reise %d"%[d.kills,duration(d.played),slot],12,haze)
+			btn(5,174,258,42,"Berufsbuch","professions")
+			btn(272,174,258,42,"Bestiarium","bestiary")
 		"automation":
 			btn(4,6,258,43,"Auto-Kampf   "+("an" if d.auto else "aus"),"auto",d.auto)
 			btn(273,6,258,43,"Spezialangriff   "+("an" if d.auto_skill else "aus"),"auto_skill",d.auto_skill)
@@ -350,6 +430,81 @@ func dialog():
 			center(268,74,["Besiege 5 Gegner   ·   %d / 5"%mini(5,d.kills),"Verbessere deine Waffe   ·   +%d"%d.plus,"Besiege Kō   ·   "+("Erledigt" if d.boss else "Glockenschrein"),"Morgenlande   ·   3 Aufträge abgeschlossen"][d.quest],16,mint)
 			if d.quest<3: btn(100,104,336,38,"Belohnung abholen   ·   %d Gold"%((d.quest+1)*40),"claim",true)
 			center(268,185,"Notiz 01   /   Die kleine Glocke schlug, bevor ich sie berührte." if d.get("bell",false) else "Yuna zählt jeden Morgen die Glockenschläge.",12,haze)
+		"professions":
+			var pv: Dictionary = gathering.view(d,profession_tab)
+			btn(6,5,170,36,"Bergbau","gather_mine",profession_tab=="mining")
+			btn(182,5,170,36,"Holzfällen","gather_wood",profession_tab=="woodcutting")
+			btn(358,5,170,36,"Angeln","gather_fish",profession_tab=="fishing")
+			center(268,66,"Berufsstufe %d   ·   %d/%d EP   ·   %d Talentpunkte"%[pv.level,pv.xp,pv.next_xp,pv.points],14,mint)
+			center(268,89,"Werkzeug: "+{"mining":"Reisehacke","woodcutting":"Reiseaxt","fishing":"Bambusrute"}[profession_tab]+"   ·   Bruchholz: "+str(d.get("wood",0)),12,paper)
+			btn(6,105,254,42,"Tempo  %d/3"%pv.talents.tempo,"talent:"+profession_tab+":tempo")
+			btn(273,105,254,42,"Mehrertrag  %d/3"%pv.talents.yield,"talent:"+profession_tab+":yield")
+			center(133,167,"12 % höheres Tempo je Rang",10,haze)
+			center(400,167,"Regelmäßig 1 Material extra",10,haze)
+			if profession_tab=="fishing":
+				btn(6,174,522,40,"Fangbuch  ·  Köder & Tiefe  ·  %d Fische"%d.get("fish",0),"fish_book",true)
+			else: center(268,195,"Quelle antippen. Timing ist freiwillig: Extra-Ertrag, kein Verlust.",11,paper,510)
+		"attributes":
+			var values=d.get("attributes",[0,0,0,0,0,0])
+			var names=["Stärke","Geschick","Intelligenz","Vitalität","Weisheit","Glück"]
+			var free=model.free_attributes(d)
+			center(268,14,"%d frei   ·   Empfehlung: %s   ·   EP %d / %d"%[free,["Stärke & Vitalität","Geschick & Glück","Intelligenz & Weisheit","Weisheit & Vitalität"][d.job],d.xp,model.stats(d).need],12,gold)
+			for i in 6:
+				btn(4+177*(i%3),26+46*int(i/3),171,40,"%s   %d"%[names[i],values[i]],"stat_"+str(i),attribute_pick==i)
+			var s=model.stats(d)
+			var vals=[s.atk,1000*s.delay,s.spell*100,s.hp,s.mana,s.crit*100]
+			var units=["Angriff","Angriffsabstand in ms","Technik in %","Max. LP","MP pro Sekunde","Kritisch in %"]
+			var i=attribute_pick
+			if i>=0:
+				var copy=d.duplicate(true)
+				model.assign(copy,i)
+				var after=model.stats(copy)
+				var changes=[after.atk,1000*after.delay,after.spell*100,after.hp,after.mana,after.crit*100]
+				center(268,139,"%s    %.1f  →  %.1f"%[units[i],vals[i],changes[i]],14,mint)
+			else: center(268,139,"Wert wählen, Vorschau prüfen und dann bestätigen.",13,mint)
+			center(268,163,"Ein Punkt pro Stufe. Die Verteilung ist dauerhaft.",11,haze)
+			btn(5,178,180,39,"Beutel","bag")
+			if i>=0 and free>0: btn(191,178,338,39,"+1 "+names[i]+" bestätigen","assign",true)
+		"fish_book":
+			btn(5,0,258,37,"Köder · "+Fish.BAIT[d.get("bait",0)],"bait")
+			btn(273,0,255,37,"Tiefe · "+Fish.DEPTH[d.get("depth",0)],"depth")
+			center(268,56,"Art                         Anzahl              Längster           Schwerster",12,mint)
+			for i in 4:
+				var entry:Dictionary=d.get("catches",{}).get(i,{})
+				var ry=77+i*21
+				center(91,ry,Fish.NAMES[i] if entry else "???",13,gold if i==3 else paper)
+				center(215,ry,str(entry.get("count",0)),13,paper)
+				center(327,ry,"%d cm"%entry.get("cm",0),13,mint)
+				center(448,ry,"%d g"%entry.get("grams",0),13,mint)
+			center(268,162,"Schätze: %d   ·   Glanzfliege lockt Schätze. Mondwurm am Grund für Sternwale."%d.get("treasure",0),11,haze,526)
+			btn(5,176,178,38,"Berufe","professions")
+			if d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
+			else: center(360,201,"Teich im Aprikosenhain",13,gold)
+		"bestiary":
+			for i in 7:
+				var entry: Dictionary = model.bestiary_entry(d,i)
+				var ix: int = 7+75*i
+				btn(ix,2,70,42,"?" if int(entry.kills)==0 else str(i+1),"beast:"+str(i),i==bestiary_index)
+			var info: Dictionary = model.bestiary_entry(d,bestiary_index)
+			var seen: bool = int(info.kills)>0
+			if seen:
+				A.mob(self,Vector2(83,153)+offset,bestiary_index,time,1,false)
+				center(330,68,str(info.name),17,gold)
+				center(330,94,"Siege: %d  ·  Forschung: %d/3"%[info.kills,info.research],13,mint)
+				center(330,117,"Protokoll: %d   ·   Schaden +%d %%   ·   %s"%[info.observed_kills,2*info.research,zones[mini(3,1+int(bestiary_index/2))]],11,haze)
+				var drops: Dictionary = info.drops
+				var chances: Dictionary = info.chances
+				var names: Array[String] = ["Erz","Buch","Rune","Rüstung"]
+				var keys: Array[String] = ["ore","books","runes","armor"]
+				for i in 4:
+					var ax: int = 166+89*i
+					G.paint(self,["ore","book","rune","armor"][i],offset+Vector2(ax+26,141))
+					center(ax+26,168,names[i]+" "+str(drops.get(keys[i],0)),11,paper,84)
+					center(ax+26,186,"%.1f %%"%(100.0*float(chances.get(keys[i],0.0))),10,mint)
+				center(330,211,"Gold fällt garantiert. Zähler umfasst neue und erfasste Offline-Siege.",10,haze,390)
+			else:
+				center(268,110,"Unbekannte Spur",17,gold)
+				center(268,141,"Besiege dieses Wesen, um den Eintrag zu öffnen.",12,haze)
 		"bag": inventory()
 		"forge": smith()
 		"mine":

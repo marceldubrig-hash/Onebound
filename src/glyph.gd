@@ -711,6 +711,12 @@ const SPRITES = {
 static var _cache := {}
 
 static func paint(c: CanvasItem, key: String, p: Vector2, k: int = 1):
+	if key=="wood":
+		c.draw_rect(Rect2(p+Vector2(-7,-3)*k,Vector2(14,8)*k),Color("18182e"))
+		c.draw_rect(Rect2(p+Vector2(-6,-2)*k,Vector2(12,6)*k),Color("a8765a"))
+		c.draw_rect(Rect2(p+Vector2(-6,-1)*k,Vector2(5,4)*k),Color("ffcd8d"))
+		c.draw_rect(Rect2(p+Vector2(0,1)*k,Vector2(6,1)*k),Color("62443c"))
+		return
 	if not SPRITES.has(key):
 		return
 	if not _cache.has(key):

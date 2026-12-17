@@ -5,7 +5,7 @@ var page := 0
 var snapshot := {}
 var snapshot_slot := -1
 var last := "Nur Testkopie · Original bleibt unverändert"
-const TABS = ["Figur", "Schmiede", "Welt", "Zeit & Tests"]
+const TABS = ["Figur", "Schmiede", "Welt", "Zeit & Tests", "Berufe"]
 const SPEEDS = [0.25, 1.0, 2.0, 4.0, 8.0]
 
 func _row(u,row:int,labels:Array,prefix:String,selected:int=-1):
@@ -19,14 +19,14 @@ func draw(u):
 	match page:
 		0:
 			_row(u,1,u.jobs,"job",d.job)
-			_row(u,2,["Lv 1","−10","−1","Lv %d"%d.level,"+1","+10","Lv 99"],"lv",3)
+			_row(u,2,["Lv 1","−10","−1","Lv %d"%d.level,"+1","+10","Lv 105"],"lv",3)
 			_row(u,3,["LP & MP voll","1 LP","0 MP","Tod","Unverwundbar"],"vital",4 if u.field.invincible else -1)
 			_row(u,4,["EP bis kurz vor Aufstieg","+10 Punkte","+5 Bücher","Aussehen M / W"],"xp")
 		1:
 			_row(u,1,["+0","+1","+2","+3","+4","+5","+6","+7","+8","+9"],"plus",d.plus)
-			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg erzwingen","Fehler erzwingen"],"forge")
+			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg","Fehler","Abstieg","Bruch"],"forge")
 			_row(u,3,["Rüstung I","Rüstung II","Rüstung III","Runen +10","Sockel leeren"],"gear",d.armor)
-			_row(u,4,["Vorrat + Waffen","Gold 0","Erz 0","Schutz %d → 0"%d.pity],"items")
+			_row(u,4,["Vorrat + Waffen","Gold 0","Erz 0","Ohne","Siegel","Anker"],"items")
 		2:
 			_row(u,1,u.zones,"zone",d.zone)
 			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
@@ -37,6 +37,11 @@ func draw(u):
 			_row(u,2,["−1 h","5 min","1 h","24 h","72 h","96 h"],"afk")
 			_row(u,3,["Auto: "+("ein" if d.auto else "aus"),"Tränke 0","Tränke +99","Basiswerte"],"test")
 			_row(u,4,["Teststand merken","Wiederherstellen" if snapshot_slot==u.slot else "Noch kein Teststand"],"snap")
+		4:
+			_row(u,1,["Direkt zur Ader","Zum Baum","Berufsbuch","Bestiarium","Zum Teich"],"labor")
+			_row(u,2,["Berufs-EP zurücksetzen","Testpunkt pro Beruf","Gegnerbeute auslösen"],"prof")
+			u.center(268,129,"In Mine und Dorf läuft derselbe Sammelzyklus wie im Spiel.",12,Color("#b1bdd4"))
+			u.center(268,151,"Die Originalfigur bleibt unverändert.",11,Color("#ffdb91"))
 	u.txt(5,178,last.left(74),11,Color("#ffdb91"))
 	u.btn(2,189,260,32,"Mit Testfigur spielen","adm:play",true)
 	u.btn(266,189,266,32,"Labor verlassen · Original laden","leave_lab")
@@ -52,14 +57,48 @@ func action(u,key:String):
 	last = ""
 	match cmd:
 		"tab":
-			page = i
+			page = clampi(i,0,TABS.size()-1)
+		"labor":
+			match i:
+				0:
+					u.travel(4,310)
+					u.action("vein0")
+					u.panel=""
+				1:
+					u.travel(0,340)
+					u.action("wood_node0")
+					u.panel=""
+				2: u.panel="professions"
+				3: u.panel="bestiary"
+				4:
+					u.travel(0,394)
+					u.action("pond")
+		"prof":
+			match i:
+				0:
+					if u.has_method("stop_gather"): u.stop_gather()
+					d.erase("professions")
+					last="Berufsfortschritt der Testkopie zurückgesetzt"
+				1:
+					var skills: Dictionary = d.get("professions",{})
+					for skill: String in ["mining","woodcutting","fishing"]:
+						var record: Dictionary = skills.get(skill,{})
+						record.points=int(record.get("points",0))+1
+						skills[skill]=record
+					d.professions=skills
+					last="+1 Talentpunkt je Beruf, nur in der Testkopie"
+				2:
+					u.travel(1,386)
+					u.field._spawn(0,Vector2(420,0))
+					u.field._kill(u.field.mobs.back())
+					u.panel=""
 		"job":
 			d.job = i
 			d.hp = model.stats(d).hp
 			d.mp = 100
 		"lv":
 			if i != 3:
-				d.level = clampi(d.level + [-99,-10,-1,0,1,10,99][i],1,99)
+				d.level = clampi(d.level + [-105,-10,-1,0,1,10,105][i],1,105)
 				d.xp = 0
 				d.points = d.level-1
 				d.hp = model.stats(d).hp
@@ -77,7 +116,7 @@ func action(u,key:String):
 				4: u.field.invincible = not u.field.invincible
 		"xp":
 			match i:
-				0: d.xp = model.stats(d).need - 1 if d.level < 99 else 0
+				0: d.xp = model.stats(d).need - 1 if d.level < 100 else 0
 				1: d.points += 10
 				2: d.books += 5
 				3: d.female = not d.female
@@ -85,7 +124,7 @@ func action(u,key:String):
 			d.plus = i
 			d.pity = 0
 		"forge":
-			last = model.forge(d,[0,1,-1][i])
+			last = model.forge(d,[0,1,-1,-2,-3][i])
 		"items":
 			match i:
 				0:
@@ -99,7 +138,11 @@ func action(u,key:String):
 					d.weapons = 7
 				1: d.gold = 0
 				2: d.ore = 0
-				3: d.pity = 0
+				3: d.guard=""
+				4,5:
+					d.guard="ward" if i==4 else "anchor"
+					d[d.guard]=1
+					last="Aktiv: "+("Siegel" if i==4 else "Anker")
 		"gear":
 			if i < 3:
 				d.armors |= 1 << i
@@ -155,6 +198,7 @@ func action(u,key:String):
 			elif snapshot_slot == u.slot and not snapshot.is_empty():
 				d.clear()
 				d.merge(snapshot.duplicate(true))
+				if u.has_method("stop_gather"): u.stop_gather()
 				u.field.setup(d,model,54)
 				last = "Testfigur wiederhergestellt · Gebiet neu gestartet"
 			else:

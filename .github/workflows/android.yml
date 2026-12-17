@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           godot --headless --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           godot --headless --quit-after 10 2>&1 | tee "$RUNNER_TEMP/boot.log"
-          apk="$RUNNER_TEMP/ONEBOUND-0.1.2-admin.apk"
+          apk="$RUNNER_TEMP/ONEBOUND-0.2.0-dev.3-QA.apk"
           godot --headless --export-debug Android "$apk" 2>&1 | tee "$RUNNER_TEMP/export.log"
           if grep -E "SCRIPT ERROR:|^ERROR:" "$RUNNER_TEMP"/{import,boot,export}.log; then exit 1; fi
           tools="$ANDROID_HOME/build-tools/36.1.0"
@@ -57,6 +57,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ONEBOUND-Android-Admin
-          path: ${{ runner.temp }}/ONEBOUND-0.1.2-admin.apk
+          path: ${{ runner.temp }}/ONEBOUND-0.2.0-dev.3-QA.apk
           if-no-files-found: error
           retention-days: 7

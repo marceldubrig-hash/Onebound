@@ -23,6 +23,8 @@ var state := "idle"
 var anim := 0.0
 var mobs: Array = []
 var effects: Array = []
+var drops: Array[Dictionary] = []
+var rare_drop_serial: int = 0
 var message := ""
 var invincible := false
 var cooldown := 0.0
@@ -50,6 +52,7 @@ func setup(data: Dictionary, rules, start_x: float):
 	anim = 0
 	mobs.clear()
 	effects.clear()
+	drops.clear()
 	_waiting.clear()
 	target = {}
 	_victim = {}
@@ -208,6 +211,17 @@ func _step(dt: float):
 		fx.life -= dt
 		if fx.life <= 0:
 			effects.remove_at(i)
+	for i in range(drops.size()-1,-1,-1):
+		var drop:Dictionary = drops[i]
+		var velocity:Vector2 = drop.velocity
+		velocity.y += 230.0 * dt
+		drop.velocity = velocity
+		var point:Vector2 = drop.pos + velocity * dt
+		point.y = minf(point.y, float(drop.floor))
+		drop.pos = point
+		drop.life -= dt
+		if drop.life <= 0.0:
+			drops.remove_at(i)
 	for i in range(_waiting.size()-1, -1, -1):
 		var entry: Dictionary = _waiting[i]
 		entry.time -= dt
@@ -229,7 +243,7 @@ func _step(dt: float):
 		if anim < .65:
 			return
 		_pose("idle")
-	_mana += dt * Rules.MANA_PER_SECOND
+	_mana += dt * _stats.mana
 	if _mana >= 1:
 		d.mp = mini(100, d.mp + int(_mana))
 		_mana -= int(_mana)
@@ -275,7 +289,7 @@ func _impact():
 		return
 	var job := int(d.job)
 	var active := state == "skill"
-	var power: float = Rules.SPECIAL_MULTIPLIER + Rules.PER_RANK * d.skill if active else 1.0
+	var power: float = (Rules.SPECIAL_MULTIPLIER + Rules.PER_RANK * d.skill)*_stats.spell if active else 1.0
 	var center: Vector2 = _victim.pos
 	for m in mobs.duplicate():
 		var primary := is_same(m, _victim)
@@ -291,7 +305,7 @@ func _impact():
 			continue
 		var crit: bool = randf() < _stats.crit
 		var scale: float = power * (Rules.CRITICAL if crit else 1.0) * (Rules.BOW_FOCUS if job == 1 and active else 1.0)
-		var damage := maxi(1, roundi(_stats.atk * scale))
+		var damage := maxi(1, roundi(_stats.atk * scale * model.research_multiplier(d,m.id)))
 		m.hp -= damage
 		m.alert = true
 		m.flash = .16
@@ -306,7 +320,22 @@ func _impact():
 
 func _kill(m: Dictionary):
 	var level := int(d.level)
-	var earned:int = model.kill(d, m.id)
+	var breakdown:Dictionary = {}
+	var earned:int = model.kill(d, m.id, breakdown)
+	var rare := false
+	var spread := 0
+	for item in model.LOOT_KEYS:
+		var amount := int(breakdown.get(item,0))
+		if amount <= 0:
+			continue
+		var rarity:int = {"gold":0,"ore":1,"books":2,"runes":2,"armor":3}[item]
+		var offset:float = float([0,-19,19,-37,37][spread])
+		spread += 1
+		rare = rare or rarity >= 2
+		drops.append({"pos":m.pos + Vector2(0,-25), "item":item,"amount":amount,"rarity":rarity,
+			"life":.85, "velocity":Vector2(offset*2.7,-91.0-absf(offset)*.4), "floor":float(m.pos.y)-7.0})
+	if rare:
+		rare_drop_serial += 1
 	_stats = model.stats(d)
 	_note(m.pos - Vector2(0,14), ("+%d EP" % earned) if earned else ("+%d Gold" % m.spec.gold), JADE)
 	if level != d.level:

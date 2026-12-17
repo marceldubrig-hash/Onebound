@@ -7,6 +7,42 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		return "Geräteuhr zurückgestellt · keine Gutschrift"
 	if seconds < 5:
 		return ""
+	var order:Dictionary=d.get("order",{})
+	if not order.is_empty():
+		var p=preload("res://src/professions.gd").new()
+		var job:String=order.get("job","")
+		var node:String=order.get("node","")
+		if (job=="mining" and d.zone==4 and node in ["0","1","2"]) or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or (job=="fishing" and d.zone==0 and node=="pond"):
+			p.start(d,job,node)
+			var result:Dictionary=p.offline_cycles(d,mini(seconds,B.OFFLINE_LIMIT)*B.EFFICIENCY)
+			if result.is_empty(): return "Noch keine Ernte"
+			match job:
+				"woodcutting":
+					d.wood=int(d.get("wood",0))+result.amount
+					return "Holzfällen · %d Holz"%result.amount
+				"mining":
+					var ore:int=d.ore
+					var crystals:int=d.crystals
+					var runs:int=result.cycles
+					while runs>0 and d.mining<60:
+						preload("res://src/routes.gd").mine(d,int(node))
+						runs-=1
+					if runs>0:
+						preload("res://src/routes.gd").mine(d,int(node))
+						runs-=1
+						d.crystals+=floori((d.mining+runs)/3.0)-floori(d.mining/3.0)
+						d.mining+=runs
+						d.ore+=runs*4
+					d.ore+=result.extra
+					return "Bergbau · %d Erz · %d Sternsplitter"%[d.ore-ore,d.crystals-crystals]
+				"fishing":
+					var treasure:int=d.get("treasure",0)
+					var count:int=d.get("fish",0)
+					var cycle:Dictionary={"amount":1}
+					for i in result.cycles:
+						cycle.amount=1+floori(result.extra/float(result.cycles))+int(i<result.extra%result.cycles)
+						preload("res://src/fishing.gd").land(d,cycle,model.rng)
+					return "Angeln · %d Fische · %d Schätze"%[d.fish-count,d.get("treasure",0)-treasure]
 	if not d.auto or d.zone not in [1,2,3] or d.hp <= 0:
 		return "Ruhezeit · kein Auto-Kampf"
 	var left := mini(seconds,B.OFFLINE_LIMIT) * B.EFFICIENCY
@@ -35,11 +71,11 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 			count += pairs*2
 			left -= pairs*(ca+cb)
 			# Conserve mana against targets defeated with one ordinary strike.
-			d.mp = minf(100,d.mp + pairs*(ca+cb)*4.0)
+			d.mp = minf(100,d.mp + pairs*(ca+cb)*s.mana)
 			continue
 		var spell:bool = d.auto_skill and d.mp >= 20 and cooldown <= 0.0
-		var bonus:float = (1.0 + d.skill*0.15) if spell else 0.0
-		var damage:float = s.atk * (1.0+0.75*s.crit) * s.hit
+		var bonus:float = (1.0 + d.skill*0.15)*s.spell if spell else 0.0
+		var damage:float = s.atk * (1.0+0.75*s.crit) * s.hit * model.research_multiplier(d,id)
 		var swings := maxi(1,ceili(m.hp / damage - bonus))
 		var in_melee:bool = s.reach <= 60
 		var needs_followup:bool = s.atk * (1.0+bonus) < m.hp
@@ -70,7 +106,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		if spell:
 			cooldown = 4.0
 		cooldown -= cycle
-		d.mp = minf(100,d.mp - (20 if spell else 0) + cycle*4.0)
+		d.mp = minf(100,d.mp - (20 if spell else 0) + cycle*s.mana)
 		left -= cycle
 		count += 1
 		xp += model.kill(d,id)

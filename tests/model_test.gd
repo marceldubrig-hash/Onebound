@@ -30,7 +30,9 @@ func _initialize():
 	f.close()
 	expect(model.load_slot(1).gold == 10,"mirrored save")
 	var legacy := var_to_bytes({"slot":3,"version":1,"hero":{"nick":"Alt","job":1,"coins":103}})
+	# Inject both historical copies; a newer valid backup must win over an older primary.
 	model.store.replace(model.store.path(3),legacy,3)
+	model.store.replace(model.store.path(3)+".bak",legacy,3)
 	var old:Dictionary = model.load_slot(3)
 	expect(old.gold == 103 and old.skill == 0,"migration")
 	var a:Dictionary = model.fresh("Lu",3)
@@ -44,15 +46,15 @@ func _initialize():
 		expect(a.plus == i+1,"every upgrade tier")
 	for i in 3:
 		model.forge(a,-1)
-	expect(a.pity == 3 and a.plus == 8 and model.forge_cost(a).chance == 1,"pity")
-	model.forge(a)
+	expect(a.pity == 3 and a.plus == 8 and model.forge_cost(a).chance == 0.05,"no pity override")
+	model.forge(a,1)
 	var balance:int = a.gold
 	model.forge(a)
 	expect(a.plus == 9 and a.gold == balance and a.pity == 0,"cap")
 	model.kill(a,6)
 	expect(a.boss and a.books == 1 and a.runes == 1 and a.armors & 4,"boss loot")
 	model.grant_xp(a,99999999)
-	expect(a.level == 99 and a.xp == 0 and a.points == 98,"level cap")
+	expect(a.level == 100 and a.xp == 0 and a.points == 99,"level cap")
 	var b:Dictionary = model.fresh("Ba",0)
 	model.offline(b,4500)
 	expect(b.kills == 0,"no passive unlock")
@@ -103,10 +105,10 @@ func _initialize():
 	var endgame:Dictionary = model.fresh("Ko",3)
 	endgame.level = 25
 	expect(model.kill(endgame,6)==320,"boss XP beyond zone cap")
-	endgame.level = 98
+	endgame.level = 99
 	endgame.xp = model.stats(endgame).need-2
-	expect(model.kill(endgame,6)==2 and endgame.level==99,"boss into level 99")
-	expect(model.kill(endgame,6)==0,"level 99 XP")
+	expect(model.kill(endgame,6)==2 and endgame.level==100,"boss into level 100")
+	expect(model.kill(endgame,6)==0,"level 100 XP")
 	var close:Dictionary = model.fresh("Pao",0)
 	close.auto = true
 	close.zone = 1

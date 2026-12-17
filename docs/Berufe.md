@@ -1,0 +1,6 @@
+# Berufe: erster spielbarer Ausschnitt
+Bergbau und Holzfällen wiederholen nach einem Tipp ihre Arbeit am gewählten Ziel. Ein weiterer Tipp im angezeigten Zeitfenster (62–86 % der Dauer) gibt einmalig einen zusätzlichen Rohstoff. Ohne Tipp bleibt die Grundausbeute erhalten. Kein Pflicht-Minigame und keine Haltbarkeit.
+
+Die beiden Berufsfortschritte sind getrennt und pro Held gespeichert. Die erste Stufe kostet 24 Berufs-EP (Erz +8, Holz +10), spätere Stufen je zwölf mehr. Ein Rangaufstieg gibt einen Punkt. Tempo verkürzt die Laufzeit; Ertrag gibt beim ersten von drei Abschlüssen je Talentstufe eine zusätzliche Einheit (maximal drei je Talent). Diese Werte sind reversible Arbeitswerte, nicht Langzeitbalance.
+
+Die Sternmine behält ihre bisherige Ausbeute und die Sternsplitter-Regeln aus Routes.mine. Der Beruf kann nur zusätzliches Erz geben. Der Speichereintrag professions enthält Fortschritt, Talente, Abbauzähler und optionale Werkzeugwerte. Laufender Takt und Timingbonus sind flüchtig. Der Aufrufer stoppt die Tätigkeit bei Ziel-, Zonen- oder Slotwechsel und vergibt die Materialien genau einmal je Ergebnis. Kampf- und Offline-Abrechnung ändern sich nicht durch dieses Modul. Seltenheit, Affixe, Sockel, Runen und Werkzeugverbesserungen sind noch nicht spielbar.

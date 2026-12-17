@@ -1,0 +1,50 @@
+extends SceneTree
+const Store = preload("res://src/slot_store.gd")
+var failures := 0
+var checks := 0
+
+func check(ok:bool, label:String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		printerr("FAIL: ",label)
+
+func raw(file:String,bytes:PackedByteArray) -> void:
+	var f := FileAccess.open(file,FileAccess.WRITE)
+	f.store_buffer(bytes)
+	f.close()
+
+func _initialize() -> void:
+	var s = Store.new()
+	s.root = "user://save_v3_test_%s" % str(Time.get_ticks_usec())
+	DirAccess.make_dir_recursive_absolute(s.root)
+	var old := {"nick":"Alt","job":2,"level":99,"zone":3,"coins":33,"saved_at":100,"profession_data":{"ore":7}}
+	var v1 := var_to_bytes({"slot":1,"version":1,"hero":old})
+	check(s.replace(s.path(1),v1,1),"write legacy envelope")
+	var migrated:Dictionary = s.read(1)
+	check(migrated.get("gold")==33 and not migrated.has("coins") and migrated.get("profession_data")==old.profession_data,"deterministic lossless v1 migration")
+	check(s.read(1)==migrated,"read idempotent")
+	migrated.level=105
+	check(s.write(1,migrated) and s.read(1)==migrated,"105 round trip")
+	check(FileAccess.get_file_as_bytes(s.path(1)+".legacy")==s.checksum(v1)+v1,"original archive")
+	var v2:=var_to_bytes({"slot":2,"version":2,"hero":{"nick":"Zwei","job":0,"level":100,"zone":0,"gold":9}})
+	check(s.replace(s.path(2),v2,2) and s.read(2).get("level")==100,"100 and v2 supported")
+	migrated.saved_at=200
+	migrated.gold=40
+	var interrupted:=var_to_bytes({"slot":1,"version":3,"revision":2,"hero":migrated})
+	check(s.replace(s.path(1)+".bak",interrupted,1) and s.read(1).get("saved_at")==200,"new backup wins after interrupted mirror")
+	raw(s.path(1),PackedByteArray([0]))
+	check(s.read(1).get("gold")==40 and s.read(1).get("saved_at")==200,"corrupt primary does not replay claimed window")
+	var foreign:=FileAccess.get_file_as_bytes(s.path(1)+".bak")
+	raw(s.path(2)+".bak",foreign)
+	check(s.read(2).get("nick")=="Zwei","foreign backup cannot replace slot 2")
+	var future:=var_to_bytes({"slot":3,"version":500,"hero":migrated})
+	raw(s.path(3),s.checksum(future)+future)
+	check(s.read(3).is_empty() and not s.write(3,migrated) and FileAccess.get_file_as_bytes(s.path(3))==s.checksum(future)+future,"future primary never overwritten")
+	raw(s.path(1)+".bak",PackedByteArray([0]))
+	check(not s.write(1,migrated),"both corrupt copies protected")
+	print("SAVE V3 checks=",checks," failures=",failures)
+	for fn in DirAccess.get_files_at(s.root):
+		DirAccess.remove_absolute(s.root.path_join(fn))
+	DirAccess.remove_absolute(s.root)
+	quit(0 if failures==0 else 1)

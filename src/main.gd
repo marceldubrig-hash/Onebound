@@ -4,7 +4,8 @@ var bg=preload("res://src/scenery.gd").new()
 var music=preload("res://src/music.gd").new()
 var autosave=0.0
 var paused=false
-var mine_cd=0.0
+var to_pond := false
+var wood_target: int = -1
 var original={}
 var vein=-1
 var foot_time=0.0
@@ -57,6 +58,8 @@ func layout():
 func persist():
 	if screen!="world" or lab: return true
 	autosave=0
+	if gathering.job.is_empty(): d.erase("order")
+	else: d.order={"job":gathering.job,"node":gathering.node_id}
 	if not model.save(slot,d):
 		notice("Speicherfehler · Bitte freien Speicher prüfen")
 		return false
@@ -66,7 +69,8 @@ func _notification(what):
 	match what:
 		NOTIFICATION_APPLICATION_PAUSED:
 			if not paused:
-				paused=persist()
+				paused=true
+				persist()
 		NOTIFICATION_APPLICATION_RESUMED:
 			if paused and screen=="world" and not lab:
 				report=model.resume(slot,d)
@@ -86,7 +90,7 @@ func notice(s):
 	flash=s
 	ttl=2.7
 func travel(zone,spawn=103):
-	vein=-1
+	stop_gather()
 	pending_side=0
 	selection=-1
 	d.zone=zone
@@ -115,14 +119,57 @@ func action(key):
 	ttl=0
 	if key not in ["upgrade","skill","jump","block","heal","dig"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="attributes":
+		panel="attributes"
+		attribute_pick=-1
+		return
+	if key.begins_with("stat_"):
+		attribute_pick=int(key.right(1))
+		return
+	if key=="assign":
+		if model.assign(d,attribute_pick):
+			attribute_pick=-1
+			music.sfx("level")
+			persist()
+		return
+	if key=="pond" and screen=="world" and d.zone==0:
+		stop_gather()
+		to_pond=true
+		pending_side=0
+		panel=""
+		field.stop()
+		field.nav.walk(Vector2(394,0))
+		return
+	if key in ["bait","depth"]:
+		d[key]=(int(d.get(key,0))+1)%3
+		persist()
+		return
 	if key in ["west","east"]:
 		walk_gate(-1 if key=="west" else 1)
 		return
-	if key.begins_with("vein"):
-		vein=int(key.right(1))
+	if key.begins_with("vein") or key.begins_with("wood_node"):
+		var mining: bool = key.begins_with("vein")
+		var index: int = int(key.right(1))
+		if screen != "world" or (d.zone != 4 if mining else d.zone != 0): return
+		var nodes: Array = Routes.VEINS if mining else WOOD_NODES
+		if index < 0 or index >= nodes.size(): return
+		stop_gather()
+		vein = index if mining else -1
+		wood_target = index if not mining else -1
 		pending_side=0
 		field.stop()
-		field.nav.walk(Vector2(Routes.VEINS[vein],0))
+		field.nav.walk(Vector2(nodes[index],0))
+		return
+	if key.begins_with("talent:"):
+		var parts: PackedStringArray = key.split(":")
+		if parts.size() == 3 and gathering.spend_talent(d,parts[1],parts[2]):
+			notice("Berufstalent verbessert")
+			music.sfx("level")
+			persist()
+		else: notice("Kein Talentpunkt verfügbar oder Rang erreicht")
+		return
+	if key.begins_with("beast:"):
+		bestiary_index=clampi(int(key.substr(6)),0,6)
 		return
 	if key.begins_with("pick"):
 		selection=int(key.substr(4))
@@ -179,6 +226,7 @@ func action(key):
 		"slots":
 			if lab: leave()
 			if not persist(): return
+			stop_gather()
 			music.set_zone(-1)
 			panel=""
 			edit.hide()
@@ -198,6 +246,7 @@ func action(key):
 			if not lab:
 				if not persist(): return
 				original=d
+				stop_gather()
 				d=d.duplicate(true)
 				admin=preload("res://src/admin.gd").new()
 				lab=true
@@ -206,7 +255,15 @@ func action(key):
 		"leave_lab":
 			if lab: leave()
 		"close": panel=""
-		"menu","settings","bag","quest","forge","map","mine","automation": panel=key
+		"menu","settings","bag","quest","forge","map","mine","automation","professions","bestiary": panel=key
+		"gather_beat":
+			if gathering.attempt_timing():
+				music.sfx("catch" if gathering.job=="fishing" else "dig")
+		"gather_stop": stop_gather()
+		"gather_mine": profession_tab="mining"
+		"gather_fish": profession_tab="fishing"
+		"fish_book": panel="fish_book"
+		"gather_wood": profession_tab="woodcutting"
 		"mute": muted=not muted; options()
 		"eco": eco=not eco; options()
 		"save":
@@ -226,12 +283,17 @@ func action(key):
 			field.pos=Vector2(812,0)
 			panel=""
 		"jump":
+			stop_gather()
 			field.jump()
 			music.sfx("jump" if field.nav.airborne else "denied")
 		"block":
 			field.block()
 			music.sfx("block" if field.state=="block" else "denied")
 		"skill": field.special()
+		"ward","anchor":
+			if d.get("guard","")==key: d.guard=""
+			elif d.get(key,0)>0: d.guard=key
+			else: notice("Schutz findest du in Angelschätzen")
 		"upgrade":
 			var before=[d.plus,d.smith]
 			notice(model.forge(d))
@@ -280,7 +342,7 @@ func _unhandled_input(e):
 				return
 		if screen=="world" and panel=="":
 			var world_pos=e.position+Vector2(cam,78-h)
-			vein=-1
+			stop_gather()
 			pending_side=0
 			if world_pos.x<=45 and Routes.next(d.zone,-1)>=0: walk_gate(-1)
 			elif world_pos.x>=1055 and Routes.next(d.zone,1)>=0: walk_gate(1)
@@ -290,16 +352,19 @@ func _process(delta):
 	time+=delta
 	ttl-=delta
 	fade-=delta
-	mine_cd-=delta
 	bg.visible=screen=="world"
 	if bg.visible:
 		if panel=="":
 			var kills=d.kills
 			var state=field.state
 			var level=d.level
+			var rare: int = field.rare_drop_serial
 			var pots=d.pots
 			field.tick(delta*speed)
-			if level<d.level: music.sfx("level")
+			if level<d.level:
+				music.sfx("level")
+				if level==1: notice("Stufe 2 · Im Beutel kannst du deinen ersten Attributpunkt vergeben.")
+			if field.rare_drop_serial!=rare: music.sfx("loot_rare")
 			elif kills<d.kills: music.sfx("loot")
 			if pots>d.pots: music.sfx("heal")
 			if state!=field.state:
@@ -310,6 +375,8 @@ func _process(delta):
 				music.sfx("step" if field.state=="run" else "ladder")
 				foot_time=.28
 			check_path()
+			advance_gather(delta*speed)
+			music.combat(field.target.get("id",-1))
 			if field.message!="":
 				notice(field.message)
 				field.message=""
@@ -346,13 +413,14 @@ func _draw():
 
 func walk_gate(side):
 	if Routes.next(d.zone,side)<0 or field.state in ["dead","respawn"]: return
-	vein=-1
+	stop_gather()
 	pending_side=side
 	field.stop()
 	field.nav.walk(Vector2(12 if side<0 else 1088,0))
 
 func check_path():
 	if field.state in ["dead","respawn"]:
+		stop_gather()
 		pending_side=0
 		return
 	if field.pos.y!=0: return
@@ -365,14 +433,52 @@ func check_path():
 			music.sfx("gate")
 			persist()
 			return
-	if d.zone==4 and vein>=0 and abs(field.pos.x-Routes.VEINS[vein])<6:
-		if mine_cd<=0:
-			notice(Routes.mine(d,vein))
-			mine_cd=1.25
-			music.sfx("dig")
-			field.effects.append({"pos":field.pos-Vector2(0,54),"text":"+ Erz","color":mint,"life":.75})
-		else: notice("Noch %.1f s"%mine_cd)
+	if to_pond and d.zone==0 and not field.nav.walking and abs(field.pos.x-394)<6:
+		field.stop()
+		field.dir=1
+		gathering.start(d,"fishing","pond")
+		to_pond=false
+		music.sfx("cast")
+	if d.zone==4 and vein>=0 and not field.nav.walking and abs(field.pos.x-Routes.VEINS[vein])<6:
+		field.stop()
+		gathering.start(d,"mining",str(vein))
 		vein=-1
+	if d.zone==0 and wood_target>=0 and not field.nav.walking and abs(field.pos.x-WOOD_NODES[wood_target])<6:
+		field.stop()
+		gathering.start(d,"woodcutting",str(wood_target))
+		wood_target=-1
+
+func stop_gather() -> void:
+	gathering.stop()
+	to_pond=false
+	vein=-1
+	wood_target=-1
+
+func advance_gather(delta:float) -> void:
+	if gathering.job.is_empty(): return
+	if field.state in ["dead","respawn","run","jump","climb"]:
+		stop_gather()
+		return
+	var result: Dictionary = gathering.advance(d,delta)
+	if result.is_empty(): return
+	var say: String
+	if result.job=="fishing":
+		say=Fish.land(d,result,model.rng)
+		music.sfx("catch")
+		field.effects.append({"pos":field.pos+Vector2(45,-25),"text":say,"color":gold,"life":1.25})
+		return
+	if result.job=="mining":
+		var previous_ore: int = d.ore
+		var previous_crystals: int = d.crystals
+		Routes.mine(d,int(result.node_id))
+		d.ore+=int(result.extra)
+		say="+%d Erz"%(d.ore-previous_ore)
+		if d.crystals>previous_crystals: say+=" · Splitter"
+	else:
+		d.wood=int(d.get("wood",0))+int(result.amount)
+		say="+%d Holz"%result.amount
+	music.sfx("chop" if result.job=="woodcutting" else "dig")
+	field.effects.append({"pos":field.pos+Vector2(32,-19),"text":say,"color":mint,"life":.75})
 
 func forge_sound(before):
 	music.sfx("denied" if d.smith==before[1] else ("forge_ok" if d.plus>before[0] else "forge_fail"))

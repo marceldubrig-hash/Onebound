@@ -24,6 +24,8 @@ func run():
 	u.model.store.root="user://qa-flow-"+str(Time.get_ticks_usec())
 	DirAccess.make_dir_recursive_absolute(u.model.store.root)
 	u.music.mute(true)
+	await press("settings")
+	await press("close")
 	await press("slots")
 	for i in 3:
 		await press("slot"+str(i+1))

@@ -19,6 +19,12 @@ const RATE = 22050
 var bank := {}
 var voices: Array[AudioStreamPlayer] = []
 var rng := RandomNumberGenerator.new()
+var pressure := 0.0
+var wanted := 0.0
+
+func combat(id:int) -> void:
+	wanted=2.0 if id==6 else (1.0 if id>=0 else 0.0)
+
 var zone := -1
 var muted := false
 var beat := 0
@@ -83,6 +89,7 @@ func _make(id: String) -> AudioStreamWAV:
 	return wav
 
 func set_zone(next: int) -> void:
+	wanted=0.0
 	if next != zone:
 		zone = clampi(next,-1,4)
 		beat = 0
@@ -139,6 +146,10 @@ func sfx(kind: String) -> void:
 	if kind.begins_with("go"):
 		kind = "gate"
 	match kind:
+		"cast":
+			_note("rush",4,-21)
+			_later(.26,"drop",-5,-16)
+		"catch": _arp("drop",[2,9,14],-16,.065)
 		"step","ladder":
 			foot = 1-foot
 			_note("wood" if kind=="ladder" else "grit",rng.randf_range(-6,-4)+3*foot,-24 if kind=="ladder" else -19)
@@ -190,6 +201,8 @@ func sfx(kind: String) -> void:
 			_later(0.33,"silk",0,-13)
 		"heal":
 			_arp("drop",[-4,3,7],-14,0.1)
+		"chop": _arp("wood",[-9,-4],-15,0.07)
+		"loot_rare": _arp("bell",[7,12,16,19],-16,0.07)
 		"loot","buy","claim":
 			_arp("bell",[7,14],-20,0.06)
 		"chest":
@@ -236,6 +249,7 @@ func _process(delta: float) -> void:
 		if cue[0] <= 0:
 			_note(cue[1],cue[2],cue[3])
 			pending.remove_at(i)
+	pressure=move_toward(pressure,wanted,delta*1.35)
 	remaining -= delta
 	if remaining > 0:
 		return
@@ -246,6 +260,15 @@ func _process(delta: float) -> void:
 	var score: Array = NIGHT if shadow else SONG
 	var low: int = (DUSK if shadow else LOW)[bar]
 	var key: int = score[bar][sub]
+	if zone==1 and sub in [1,5]: _note("wood",low+7,-25)
+	if zone==2 and sub in [0,3,7]: _note("drop",low+sub,-26)
+	if zone==3 and sub==0: _note("bell",low-12,-19)
+	if zone==0 and sub==3: _note("air",low+12,-29)
+	if pressure>0.01 and sub in [0,3,4,6]:
+		_note("skin",-5 if sub==0 else 3,-36+22*minf(pressure,1))
+		if pressure>1:
+			_note("iron",low-7,-39+21*(pressure-1))
+			if sub==0: _note("air",low-12,-35+20*(pressure-1))
 	if zone == 4:
 		# Sparse, resonant answer from the far wall of the quarry.
 		if sub == 0:

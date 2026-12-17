@@ -4,3 +4,7 @@
 *.tmp
 *.log
 export_credentials.cfg
+*.jks
+*.p12
+.onebound-signing/
+dist/

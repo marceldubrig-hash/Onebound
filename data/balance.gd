@@ -16,9 +16,9 @@ const MOBS = [
 	{"name":"Glockenfuchs","hp":154,"atk":19,"xp":62,"gold":15,"ore":0.48,"delay":1.8,"reach":40,"respawn":4.8,"armor":2,"gear":0.04,"book":0.05,"rune":0.05},
 	{"name":"Torwächter Kō","hp":610,"atk":29,"xp":320,"gold":95,"ore":1.0,"delay":2.4,"reach":55,"respawn":20.0,"armor":2,"gear":1.0,"book":1.0,"rune":1.0}
 ]
-const FORGE = [1.0,1.0,0.95,0.85,0.75,0.65,0.55,0.45,0.35]
-const MAX_FAILS = 3
-const MAX_LEVEL = 99
+const FORGE = [1.0,1.0,1.0,0.80,0.65,0.50,0.35,0.20,0.05]
+const BREAK_RISK = [0,0,0,0,3,6,10,16,24]
+const MAX_LEVEL = 100
 const OFFLINE_LIMIT = 72 * 3600
 const EFFICIENCY = 0.85
 const WALK_TIME = 0.95

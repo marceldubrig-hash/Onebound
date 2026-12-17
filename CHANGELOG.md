@@ -7,3 +7,8 @@ Eigenes Godot-Projekt im zuvor leeren Repository. Neue Titelgrafik, drei Slots, 
 
 ## 0.1.0 M1
 Früherer separater APK-Stand. Kein Quellstand im ursprünglichen Repository, keine automatische Übernahme des App-Speichers.
+
+## 0.2.0-dev.2 QA
+- Timing sitzt als schmaler Balken über der Figur; größerer unsichtbarer Touchbereich mit Goldfenster und kleinem Trefferfeedback.
+- Sammelbeute erscheint neben der Figur statt als wiederkehrendes Banner. Regeln, Spielstandschema und Paket-ID bleiben gleich.
+- Prüfung mit Godot 4.8: bestehende Suites grün; 24 neue Geometrie-Prüfungen für Balken und Touchbereich, plus realer Sammelablauf im Spielskript. Kein Test auf einem physischen Fold7.
