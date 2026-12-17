@@ -146,7 +146,7 @@ func sfx(kind: String) -> void:
 	if kind.begins_with("go"):
 		kind = "gate"
 	match kind:
-		"timing_hit": _arp("bell",[7,14],-16,.06)
+		"timing_hit": _note("bell",12,-23)
 		"cast":
 			_note("rush",4,-21)
 			_later(.26,"drop",-5,-16)

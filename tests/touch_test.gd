@@ -42,33 +42,33 @@ func run():
 			for j in 65: u._process(1.0/60)
 			check(u.gathering.job=="woodcutting" and u.field.dir==1 and abs(u.field.pos.x-tree+33)<1,"stance")
 			var before=int(u.d.get("wood",0))
-			var thumb=u.thumb_hit()
+			var hero_pos=u.field.pos+Vector2(-u.cam,u.h-98)
 			await redraw()
-			tap(thumb.get_center())
+			tap(hero_pos)
 			check(u.gathering.view(u.d).early and not u.gathering.timed,"early")
 			u.gathering.elapsed=u.gathering.duration*.7
 			await redraw()
 			var head=u.gather_timing_hit(u.field.pos+Vector2(-u.cam,u.h-78))
 			for b in u.buttons:
 				if b[1] in ["gather_stop","jump","professions","east","west","quest","forge","mine","pond"]:
-					check(not head.intersects(b[0]) and not thumb.intersects(b[0]),"clear "+b[1])
+					check(not head.intersects(b[0]) and not b[0].has_point(hero_pos),"clear "+b[1])
 			tap(head.position+Vector2(7,8))
 			check(u.gathering.timed,"full panel accepts")
-			tap(thumb.get_center())
+			tap(hero_pos)
 			u.advance_gather(.65)
 			check(u.d.wood==before+2,"one bonus")
 			u.gathering.elapsed=u.gathering.duration*.95
 			await redraw()
-			tap(thumb.get_center())
+			tap(hero_pos)
 			check(not u.gathering.timed and u.gathering.job=="woodcutting","late")
 			u.advance_gather(.15)
 			check(u.d.wood==before+3,"normal payout after miss")
 			u.gathering.elapsed=u.gathering.duration*.74
 			await redraw()
-			tap(thumb.end-Vector2(6,7))
-			check(u.gathering.timed,"thumb accepts")
+			tap(u.field.pos+Vector2(-u.cam,u.h-99))
+			check(u.gathering.timed,"hero accepts")
 			await redraw()
-			tap(Vector2(u.mid,u.h-30))
+			tap(Vector2(u.mid,76))
 			check(u.gathering.job=="","stop")
 	for job in ["fishing","mining"]:
 		u.travel(0 if job=="fishing" else 4,394 if job=="fishing" else 310)
@@ -76,7 +76,7 @@ func run():
 		for i in 12: u._process(1.0/60)
 		u.gathering.elapsed=u.gathering.duration*.7
 		await redraw()
-		tap(u.thumb_hit().get_center())
+		tap(u.field.pos+Vector2(-u.cam,u.h-99))
 		check(u.gathering.timed and u.gathering.job==job,job)
 	u.music.shutdown()
 	await create_timer(.3).timeout

@@ -119,6 +119,11 @@ func command(u,key:String):
 				else: u.notice("Erst ablegen oder Stapel entsperren")
 	u.persist()
 
+static func compact(n:int) -> String:
+	if n>=1000000: return "%dM"%floori(n/1000000.0)
+	if n>=1000: return "%dk"%floori(n/1000.0)
+	return str(n)
+
 static func sprite(u,pos:Vector2,kind:String,color:Color,family:int=0):
 	if PIXELS.has(kind):
 		var brush=A.new(u,pos,1)
@@ -161,17 +166,18 @@ func draw(u):
 		var tint:Color=E.COLORS[t.rarity] if not t.is_empty() else u.haze
 		var active:bool=is_same(id,chosen)
 		u.card(xx,yy,49,47,tint.darkened(.64) if active else Color("26253f"),u.gold if active else tint.darkened(.26))
-		var pos:Vector2=u.offset+Vector2(xx+25,yy+22)
+		# The canvas is already translated. Only pointer bounds need the screen offset.
+		var pos:=Vector2(xx+24,yy+21)
 		if not t.is_empty():
 			sprite(u,pos,t.slot,tint,t.family)
 			if d.worn.get(t.slot)==t.id: u.txt(xx+4,yy+42,"AN",9,u.mint)
 			if t.fav: u.txt(xx+4,yy+12,"★",11,u.gold)
 			if t.locked: u.txt(xx+35,yy+12,"S",10,u.red)
-			if t.count>1: u.center(xx+34,yy+42,str(t.count),10,u.paper,26)
+			if t.count>1: u.center(xx+34,yy+42,compact(t.count),10,u.paper,26)
 			elif t.plus: u.txt(xx+30,yy+42,"+"+str(t.plus),10,u.gold)
 		else:
 			sprite(u,pos,E.ICONS[id],u.mint)
-			u.center(xx+24,yy+42,str((d.vault if tab==4 else d)[id]),10,u.paper,45)
+			u.center(xx+24,yy+42,compact((d.vault if tab==4 else d)[id]),10,u.paper,45)
 		u.box(xx+4,yy+2,41,2,tint)
 		if active: u.box(xx+5,yy+44,39,2,u.gold)
 		u.buttons.append([Rect2(u.offset+Vector2(xx,yy),Vector2(49,47)),"bag:select:"+str(id)])

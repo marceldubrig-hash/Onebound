@@ -284,6 +284,7 @@ func hud(o):
 		G.paint(self,"rune",Vector2(pad+129,h-30))
 		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
 		for i in 3:
+			if gathering.job=="mining" and gathering.node_id==str(i): continue
 			var p=o+Vector2(Routes.VEINS[i],-57)
 			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
 			if not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
@@ -294,70 +295,48 @@ func hud(o):
 		icon(right-98,h-53,"block","block",false,"",46)
 		icon(right-46,h-53,"skill"+str(d.job),"skill",field.cooldown<=0 and d.mp>=20,("%.1f"%field.cooldown if field.cooldown>0 else ""),46)
 	icon(right-(150 if d.zone in [1,2,3] else 46),h-53,"jump","jump",false,"",46)
+	var posx=mid if d.zone in [0,4] else mid-42
+	G.paint(self,"gold",Vector2(posx-62,h-29))
+	txt(posx-48,h-25,str(d.gold),12,gold)
+	G.paint(self,"ore",Vector2(posx+20,h-29))
+	txt(posx+34,h-25,str(d.ore),12,paper)
 	if gathering.job!="" and panel=="":
 		draw_gather_timing(o+field.pos)
-	else:
-		var posx=mid if d.zone in [0,4] else mid-42
-		G.paint(self,"gold",Vector2(posx-62,h-29))
-		txt(posx-48,h-25,str(d.gold),12,gold)
-		G.paint(self,"ore",Vector2(posx+20,h-29))
-		txt(posx+34,h-25,str(d.ore),12,paper)
 
 func gather_timing_hit(feet:Vector2) -> Rect2:
-	var x:=clampf(roundf(feet.x)-64,pad,maxf(pad,w-pad-128))
-	return Rect2(x,roundf(feet.y)-102,128,48)
-
-func thumb_hit() -> Rect2:
-	return Rect2(w-pad-178,h-55,124,48)
+	var x:=clampf(roundf(feet.x)-46,pad,maxf(pad,w-pad-92))
+	return Rect2(x,roundf(feet.y)-89,92,44)
 
 func draw_gather_timing(feet:Vector2):
 	var pv:Dictionary=gathering.view(d)
 	if not pv.active: return
 	var hit:=gather_timing_hit(feet)
-	var thumb:=thumb_hit()
 	var lit:bool=pv.timing_open
 	var done:bool=pv.timing_used
-	var early:bool=pv.early
-	var late:bool=pv.progress>pv.window_until
-	var accent:Color=mint if done else (gold if lit else haze)
-	var label: String="Bei Gold tippen"
-	if late: label="Nächste Runde"
-	elif early: label="Zu früh"
-	if lit: label="HIER TIPPEN"
-	if done: label="Treffer!  +1"
-	var x:=int(hit.position.x)
-	var y:=int(hit.position.y)
-	var cx:=int(hit.get_center().x)
-	var span:=108
-	var start:=x+10
-	var left:=start+roundi(span*pv.window_from)
-	var right:=start+roundi(span*pv.window_until)
-	var cursor:=start+roundi(span*pv.progress)
-	if lit:
-		var halo:=2+roundi(sin(time*16))
-		draw_rect(hit.grow(halo),Color(gold,.32))
-	card(x,y,128,48,Color("154642") if done else (Color("55331e") if lit else ink),accent)
-	center(cx,y+17,label,12,accent,119)
-	box(start-2,y+24,span+4,14,Color("100e22"))
-	box(start,y+26,span,10,slate)
-	box(start,y+26,cursor-start,10,Color("488492"))
-	box(left,y+26,right-left,10,mint if done else gold)
-	for j in range(left+3,right-2,6): box(j,y+26,2,3,Color("855338"))
-	box(cursor-3,y+22,7,18,ink)
-	box(cursor-1,y+22,3,18,paper)
-	box(cursor-4,y+21,9,3,paper)
-	box(cx-4,y+48,8,2,accent)
-	box(cx-2,y+50,4,2,accent)
+	var x:=int(hit.get_center().x)-36
+	var y:=int(hit.get_center().y)-4
+	var left:=x+roundi(72*pv.window_from)
+	var right:=x+roundi(72*pv.window_until)
+	var cursor:=x+roundi(72*pv.progress)
+	box(x-3,y-1,78,10,ink)
+	box(x-1,y-3,74,14,ink)
+	box(x,y,72,8,slate)
+	box(x,y,cursor-x,8,Color("487c91"))
+	box(left,y,right-left,8,gold if lit else Color("be8b49"))
+	if done:
+		box(x,y,72,8,mint)
+		center(x+36,y-6,"+1",11,paper)
+	else:
+		box(cursor-2,y-2,5,12,ink)
+		box(cursor-1,y-2,3,12,paper)
+		if lit:
+			box(x-2,y-3,76,1,gold)
+			box(x-2,y+10,76,1,gold)
+			box(x+33,y+12,7,2,gold)
+			box(x+35,y+14,3,2,gold)
+	# Either the bar or the hero accepts the same optional bonus.
 	buttons.append([hit,"gather_beat"])
-	# Second target stays fixed under the thumb, even as the camera moves.
-	var tx:=int(thumb.position.x)
-	var ty:=int(thumb.position.y)
-	card(tx,ty,124,48,mint if done else (gold if lit else slate),paper if lit else accent)
-	var fg:Color=ink if lit or done else paper
-	center(tx+62,ty+20,"+1 SICHER" if done else ("TIPPEN!" if lit else "BONUS"),15,fg)
-	center(tx+62,ty+36,"Treffer" if done else ("Jetzt" if lit else ("Zu spät" if late else ("Zu früh" if early else "Bei Gold tippen"))),11,fg)
-	buttons.append([thumb,"gather_beat"])
-	btn(mid-46,h-52,92,42,"Beenden","gather_stop")
+	buttons.append([Rect2(roundf(feet.x)-23,hit.end.y,46,48),"gather_beat"])
 
 func smith():
 	var cost=model.forge_cost(d)
@@ -402,6 +381,7 @@ func dialog():
 			center(268,102,"Auf den Weg tippen, um zu laufen. Gegner antippen, um anzugreifen.")
 			center(268,128,"Bei roter Bodenmarkierung springen oder blocken.",12,mint)
 			center(268,161,"Auto in einem Kampfgebiet aktivieren, um offline weiterzukämpfen.",12,haze)
+			center(268,182,"Sammeln: Bei Gold auf Figur oder Balken tippen. Zum Aufhören weglaufen.",11,paper)
 			center(268,202,"ONEBOUND     /     Marcel Ubrig     /     "+build_name,11,gold)
 		"report":
 			var chunks=report.split(" · ")
@@ -495,7 +475,7 @@ func dialog():
 			var info: Dictionary = model.bestiary_entry(d,bestiary_index)
 			var seen: bool = int(info.kills)>0
 			if seen:
-				A.mob(self,Vector2(83,153)+offset,bestiary_index,time,1,false)
+				A.mob(self,Vector2(83,153),bestiary_index,time,1,false)
 				center(330,68,str(info.name),17,gold)
 				center(330,94,"Siege: %d  ·  Forschung: %d/3"%[info.kills,info.research],13,mint)
 				center(330,117,"Protokoll: %d   ·   Schaden +%d %%   ·   %s"%[info.observed_kills,2*info.research,zones[mini(3,1+int(bestiary_index/2))]],11,haze)
@@ -505,7 +485,7 @@ func dialog():
 				var keys: Array[String] = ["ore","books","runes","armor"]
 				for i in 4:
 					var ax: int = 166+89*i
-					G.paint(self,["ore","book","rune","armor"][i],offset+Vector2(ax+26,141))
+					G.paint(self,["ore","book","rune","armor"][i],Vector2(ax+26,141))
 					center(ax+26,168,names[i]+" "+str(drops.get(keys[i],0)),11,paper,84)
 					center(ax+26,186,"%.1f %%"%(100.0*float(chances.get(keys[i],0.0))),10,mint)
 				center(330,211,"Gold fällt garantiert. Zähler umfasst neue und erfasste Offline-Siege.",10,haze,390)

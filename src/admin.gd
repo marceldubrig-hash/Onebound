@@ -1,12 +1,15 @@
 extends RefCounted
 
 # A lab session only mutates the caller's detached hero copy. No save API here.
+var offset:=0.0
+var forecast:=-1
+var fast:=false
 var page := 0
 var snapshot := {}
 var snapshot_slot := -1
 var last := "Nur Testkopie · Original bleibt unverändert"
 const Gear=preload("res://src/equipment.gd")
-const TABS = ["Figur", "Schmiede", "Welt", "Zeit & Tests", "Berufe"]
+const TABS = ["Figur", "Schmiede", "Welt", "Zeit", "Berufe", "Himmel"]
 const SPEEDS = [0.25, 1.0, 2.0, 4.0, 8.0]
 
 func _row(u,row:int,labels:Array,prefix:String,selected:int=-1):
@@ -43,6 +46,11 @@ func draw(u):
 			_row(u,2,["Berufs-EP zurücksetzen","Testpunkt pro Beruf","Gegnerbeute auslösen"],"prof")
 			_row(u,3,["Material + Runen","Hacke","Axt","Angel"],"bench")
 			u.center(268,151,"Die Originalfigur bleibt unverändert.",11,Color("#ffdb91"))
+		5:
+			_row(u,1,["Morgen","Mittag","Abend","Nacht"],"hour")
+			_row(u,2,["Auto","Klar","Wind","Regen","Nebel"],"weather",forecast+1)
+			_row(u,3,["12 Minuten","60 Sekunden","Zurücksetzen"],"cycle",int(fast))
+			u.center(268,151,"Nur im Freien sichtbar · Vorschau mit Testfigur starten",11,Color("#ffdb91"))
 	u.txt(5,178,last.left(74),11,Color("#ffdb91"))
 	u.btn(2,189,260,32,"Mit Testfigur spielen","adm:play",true)
 	u.btn(266,189,266,32,"Labor verlassen · Original laden","leave_lab")
@@ -59,6 +67,16 @@ func action(u,key:String):
 	match cmd:
 		"tab":
 			page = clampi(i,0,TABS.size()-1)
+		"hour":
+			offset=([7,12,17,0][i]-9)*30.0-d.played
+			last="Himmel auf %02d Uhr gestellt."%[7,12,17,0][i]
+		"weather":
+			forecast=i-1
+		"cycle":
+			fast=i==1
+			if i==2:
+				offset=0
+				forecast=-1
 		"labor":
 			match i:
 				0:

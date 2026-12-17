@@ -1,13 +1,13 @@
 # ONEBOUND
-Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. **0.2.0-dev.5 QA** baut auf der Morgenlande-Testfassung 0.1.2 Admin auf. Die QA-App nutzt ein separates Paket; die frühere App und ihre Spielstände bleiben unverändert.
+Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. **0.2.0-dev.6 QA** baut auf der Morgenlande-Testfassung 0.1.2 Admin auf. Die QA-App nutzt ein separates Paket; die frühere App und ihre Spielstände bleiben unverändert.
 
-[Aktuelle QA und Installationshinweise](docs/QA-0.2.0-dev.5.md) · [Verbindliche Entscheidungen](docs/Designentscheidungen-0.2.md)
+[Aktuelle QA und Installationshinweise](docs/QA-0.2.0-dev.6.md) · [Verbindliche Entscheidungen](docs/Designentscheidungen-0.2.md)
 
 ## Spielen
 In Godot 4.8 die project.godot importieren und F5 drücken. Reise beginnen, einen von drei Plätzen wählen, Namen eintragen und die Klasse auswählen. Auf Yuna tippen oder direkt zum Pfad wechseln. Gegner antippen oder Auto aktivieren. Zum Westtor in die Sternmine oder nach Osten zum Bambuspfad laufen. Die Karte bleibt optional. Ein roter Warnbereich kündigt Kōs Schlag an.
 
 ## Neuer Rundgang
-Im Aprikosenhain einen Baum antippen oder durch das Westtor in der Sternmine eine Ader wählen. Ein einmal gestarteter Auftrag wiederholt sich. Den Timingknopf im goldenen Fenster zu treffen bringt zusätzlich Material, ist aber völlig freiwillig. Im Reisemenü zeigen **Berufsbuch** und **Bestiarium** die Fortschritte der aktuellen Figur.
+Im Aprikosenhain einen Baum antippen oder durch das Westtor in der Sternmine eine Ader wählen. Ein einmal gestarteter Auftrag wiederholt sich. Für einen freiwilligen Bonus auf Figur oder Balken tippen, wenn der Zeiger im goldenen Feld ist. Ein Tipp auf den Boden beendet den Auftrag. Unter Admin → Himmel lassen sich Tageszeit und Wetter mit einer Testfigur ausprobieren. Im Reisemenü zeigen **Berufsbuch** und **Bestiarium** die Fortschritte der aktuellen Figur.
 
 ## Admin
 Im Editor und im Admin-Export rechts oben **Admin** wählen. Das Labor arbeitet auf einer abgetrennten Kopie. Zurück schließt nur das Fenster. **Labor verlassen** stellt das Original wieder her. Unter Schmiede zuerst Vorrat + Waffen, dann +8 wählen und Bruch ohne Schutz, mit Siegel und mit Anker testen. Unter Zeit & Tests lässt sich der Zwischenstand sichern. Laborstände sind flüchtig. Unter **Berufe** stehen reproduzierbare Sammel- und Beuteszenarien in derselben Testkopie.

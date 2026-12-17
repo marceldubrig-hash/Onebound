@@ -19,6 +19,9 @@ var _town: ImageTexture
 var _canvas: Image
 var _rng := RandomNumberGenerator.new()
 var _floor_y: int
+var sky=preload("res://src/sky.gd").new()
+var eco:=false
+var _windows:=PackedVector2Array()
 var _lamps := PackedVector2Array()
 
 func _r(x:int, y:int, dx:int, dy:int, shade:int):
@@ -249,25 +252,7 @@ func _horizon():
 	if zone==MINE:
 		_cavern()
 		return
-	var top := Color.hex([0x6bbbcfff,0x6cabacff,0x659bc6ff,0x373761ff][zone])
 	var low := Color.hex([0xffdb9eff,0xffe6adff,0xffbe94ff,0xf38992ff][zone])
-	for i in range(32):
-		var c := top.lerp(low, smoothstep(0,22,i))
-		_canvas.fill_rect(Rect2i(0,int(h*i/32.0),w,ceili(h/32.0)+1),c)
-	var sx := roundi(w*0.65)
-	var sy := roundi(h*0.22)
-	var radius := clampi(roundi(h*0.062),12,38)
-	for i in range(5,0,-1):
-		_oval(sx,sy,radius+i*4,radius+i*4,top.lerp(low,0.42).lerp(Color("ffebad"),0.18*(6-i)).to_rgba32()>>8)
-	_oval(sx,sy,radius,radius,0xfffadd)
-	for i in range(12+int(w/50.0)):
-		var x := _dice(0,w)
-		var y := _dice(10,maxi(14,int(h*0.44)))
-		var c := 0xffe8bc if zone!=3 else 0xc3798f
-		for j in range(6):
-			_r(x+_dice(-28,18),y+_dice(-2,3),_dice(7,46),_dice(1,3),c)
-		_r(x-37,y+7,49,1,c)
-		_r(x-44,y+7,4,1,c)
 	# Serrated peaks and snow streaks, separated from nearer ridges by mist.
 	var tint := [0x95afb2,0x80afa5,0x999db3,0x835575][zone] as int
 	var base := int(_floor_y*0.68)
@@ -360,6 +345,7 @@ func _house(x:int,y:int,b:int,floors:int):
 		_r(x-a+6,z-46,a*2-12,36,0xf3c382)
 		_r(x-a+6,z-46,a*2-12,9,0xd78e58)
 		for j in range(-a+10,a-21,24):
+			_windows.append(Vector2(x+j+11,z-24))
 			_r(x+j,z-40,22,32,INK)
 			_r(x+j+2,z-38,18,24,0xffb64f)
 			_r(x+j+3,z-35,15,20,0xffda80)
@@ -564,6 +550,7 @@ func _casks(x:int,y:int):
 func _foreground():
 	_canvas = Image.create(maxi(1100,w),h,false,Image.FORMAT_RGBA8)
 	_lamps.clear()
+	_windows.clear()
 	var y := _floor_y
 	if zone==MINE:
 		_timbers(y)
@@ -676,8 +663,10 @@ func _draw():
 		_town = ImageTexture.create_from_image(_canvas)
 		_canvas = null
 	var pan := roundi(cam)
-	draw_texture(_sky,Vector2.ZERO)
-	draw_texture(_ridge,Vector2(-roundi(cam*0.42),0))
+	if zone!=MINE:
+		sky.draw_sky(self,w,h,t)
+	draw_texture(_sky,Vector2.ZERO,sky.light)
+	draw_texture(_ridge,Vector2(-roundi(cam*0.42),0),sky.light)
 	if zone==2:
 		for i in range(65):
 			var px := int(fposmod(i*77+t*13,w))
@@ -691,18 +680,28 @@ func _draw():
 			draw_rect(Rect2(x-1,y,3,1),c)
 			draw_rect(Rect2(x-3,y+wing,2,1),c)
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
-	draw_texture(_town,Vector2(-pan,0))
+	draw_texture(_town,Vector2(-pan,0),sky.light)
+	if zone!=MINE:
+		sky.atmosphere(self,w,_floor_y,t,eco)
+		if sky.night>0:
+			for window in _windows:
+				var p:Vector2=window-Vector2(pan,0)
+				if p.x< -26 or p.x>w+26: continue
+				draw_circle(p,24,Color(1,0.6,0.2,sky.night*0.12))
+				for j in [-8,-3,2,7]:
+					draw_rect(Rect2(p.x+j,p.y-12,3,23),Color(1,0.73,0.29,sky.night*(0.48+0.05*sin(t*3+p.x))))
+
 	_sparkles(pan)
 	for lamp in _lamps:
 		if zone==0 and (lamp.x<65 or lamp.x>1036) and lamp.y>_floor_y-58:
 			continue
 		var x := lamp.x-pan
 		if x > -12 and x < w+12:
-			var power := 0.075+0.023*sin(lamp.x+t*4)+0.014*cos(t*6)
+			var power:float = 0.075+sky.night*0.14+0.023*sin(lamp.x+t*4)+0.014*cos(t*6)
 			for rad in [13,9,5]:
 				draw_circle(Vector2(x,lamp.y),rad,Color(1.0,0.73,0.23,power))
-	for i in range(34):
-		var x := floorf(fposmod(i*101+12*sin(i+t*1.1)+t*(6+i%10)-cam*1.12,w))
+	for i in range(17 if eco else 34):
+		var x := floorf(fposmod(i*101+(sky.wind if zone!=MINE else 0.0)+12*sin(i+t*1.1)+t*(6+i%10)-cam*1.12,w))
 		var y := floorf(fposmod(i*157+t*(8+i%17),_floor_y+15))
 		if zone==3 or zone==MINE:
 			y = _floor_y-y

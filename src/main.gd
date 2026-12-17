@@ -3,6 +3,7 @@ extends "res://src/ui.gd"
 var bg=preload("res://src/scenery.gd").new()
 var music=preload("res://src/music.gd").new()
 var autosave=0.0
+var hinted:=false
 var paused=false
 var to_pond := false
 var wood_target: int = -1
@@ -412,6 +413,12 @@ func _process(delta):
 				music.sfx("step" if field.state=="run" else "ladder")
 				foot_time=.28
 			check_path()
+			if not gathering.job.is_empty() and not hinted and not lab:
+				hinted=true
+				if not config.get_value("display","timing_hint",false):
+					config.set_value("display","timing_hint",true)
+					config.save("user://options.cfg")
+					notice("Bei Gold auf Figur oder Balken tippen · Weglaufen beendet")
 			advance_gather(delta*speed)
 			music.combat(field.target.get("id",-1))
 			if field.message!="":
@@ -427,6 +434,11 @@ func _process(delta):
 		bg.h=h
 		bg.cam=round(cam)
 		bg.t=time
+		bg.eco=eco
+		if lab and admin.fast and panel=="":
+			admin.offset+=11.0*delta
+		bg.sky.update(d.played+(admin.offset if lab else 0.0),d.zone,admin.forecast if lab else -1)
+		bg.sky.wind+=delta*(bg.sky.weather.x*24+bg.sky.weather.y*8)
 		bg.queue_redraw()
 	queue_redraw()
 func _draw():
