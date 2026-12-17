@@ -1,0 +1,8 @@
+# Morgenlande – Welt 1
+Verbindlich mindestens 32 eigenständige verbundene Karten. Bestehende Orte Aprikosenhain, Sternmine, Bambuspfad, Nebelsteg, Glockenschrein und Kō erhalten. Übergänge durch Hineinlaufen, sichtbare Zielhinweise, sichere Ankunft außerhalb des Triggers. Karte optional.
+
+Vorgeschlagene Verteilung (keine endgültigen Namen): Startdorf/Umgebung 3, Grasland 5, Flüsse/Seen 4, Birkenwald 3, Urwald 4, begehbarer Baum 3, Gebirge/Minen 4, Ruinen 3, Bossvorraum/Arena 2, Geheimgebiet 1. Summe 32. Bestehende Karten einrechnen. Jede Karte mit eigener Silhouette, Plattformen, Höhen, Ressourcen, Begegnungen und Zweck. Verzweigungen und Rückwege statt linearer Kette. Ressourcen regional verteilen; Rückkehr in frühere Karten sinnvoll. Berufsgesperrte Zugänge klar erklären. Keine erfundenen endgültigen Erzwerte.
+
+Große Bosse nur bewusst über Boss-Tore: Leicht, Normal, Schwer, Hardcore, Albtraum. Je Stufe Mechaniken, Phasen, Belohnungen und Werte differenzieren; Mini-Bosse dürfen frei auftreten. Dies überschreibt drei Schwierigkeitsgrade. Weltbosse aus 22 als besondere Begegnungen mit bewusstem Eintritt für große Bosskämpfe gestalten. Optionale Geheimnisse und subtile Anomalien, keine Auflösung in Hauptquest.
+
+Abnahme: 32 tatsächlich begehbare unterschiedliche Karten, alle Übergänge und Sperren getestet, keine Sackgassen ohne Rückweg, Ressourcen und Bossstufen erreichbar, Save/Load je Kartentyp.
