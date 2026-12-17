@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-W1e OFFEN – Gebiet 8 am Ostufer der Weidenfurt (Arbeitstitel Schilfbogen). Zuerst Kampfgruppen und Offline-Gegner von der Gebietsnummer entkoppeln, dann Flussroute, regionale Beute, Rückweg, Labor, Speicher- und UI-Prüfung.
+W1e.2 OFFEN – Gebiet 8 Schilfbogen (Arbeitstitel) östlich der Weidenfurt. Neue ID 7 mit eigener Brücke, regionalen Gegnern und Beute in data/encounters.gd und Modell eintragen. Rückweg zur Furt ohne erneute Berufssperre absichern, Karte, Wetterfund, Musik, Labor, Migration und Offline-Prüfung ergänzen. QA 13 enthält W1d, nächste Paketprüfung einschließlich W1e.1 vorsehen.
 
 ## Aktive Arbeit
 
@@ -86,3 +86,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 14a ABGESCHLOSSEN · a7601500f6a32b904fa878dbb808aabf521346b6 · Bewusster Eintritt, drei mögliche Phasen, fünf Varianten, Siegprämien, Bossleiste, Labor Welt → Boss-Tor. Bestehende boss-Markierung erhalten, optionale v6-Felder ko_wins und at_gate. 20 Suites + play + lifecycle grün, Gate 153, 1.200 Vergleichsläufe. ARM64 QA 12 paketgeprüft, kein physischer Test. Siehe QA-0.2.0-qa.12.md. Klassenbalance separat offen.
 - 14b ABGESCHLOSSEN · c719a1accc2bee2bd6876115e43efc8c583ffe2d · 240 Vergleichskämpfe zu Treffern, Schutz, LP, Ausrüstung, Attributen und Tränken. Gefährliche Schwelle am Tor sichtbar, Wahl nur für diesen Versuch. Keine Änderung der Bosswerte oder Saves. 20 Suites + play + lifecycle grün, Gate 185. Details in [QA-Windlaeufer](QA-Windlaeufer.md).
 - W1d ABGESCHLOSSEN · 835315a39c4487cfa65643fb9e489dc28f0c6c68 · Weidenfurt ab Fischerei 2, Rückweg, Weidensilber, Frau Rei, Labor und v7 mit v6-Archiv. Bonusfänge offline korrigiert, Konflikt mit Mios Stand behoben. 21 Suites + play + lifecycle grün, ford 72, village 666. [QA 13](QA-0.2.0-qa.13.md) ARM64 paketgeprüft, Geräteprüfung und Grafikabnahme offen.
+- W1e.1 ABGESCHLOSSEN · 4fe0920cf30f49e4f6d93b04311971b6c6f8b438 · Gemeinsame Gebietstabelle für Kampf, HUD und Labor. Offline-Rotation nach erstem Vorkommen, keine Ableitung aus Karten-ID. 21 Suites + play + lifecycle grün, away 208. Vergleich gegen 835315a mit Seed 321, Gebieten 1–3, vier Klassen, Level 1/12/18/25/40/100, Prioritäten 0/1, 100/7200 Sekunden. Zwei Abweichungen durch verfrühte Sammelabrechnung behoben. Danach 288/288 identische Spielstände, Berichte und RNG-Zustände. Headless geprüft, Änderung nach QA 13.
