@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-W1f.1 OFFEN – Vor weiteren Karten die Orts- und Gegnerauswahl im Labor für mehrstellige IDs und mehrere Seiten auslegen. Anschließend Gebiet 9 als regionalen Bergbauabzweig an die Kupferklamm anschließen.
+W1f.2 OFFEN – Gebiet 9 Zinngewölbe westlich der Kupferklamm. Bergbaulevel für Zugang und separate Abbaukraft, regionale Adern, Bronzeverarbeitung mit Kupfer, Rückweg und Offline-Schutz prüfen.
 
 ## Aktive Arbeit
 
@@ -88,3 +88,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1d ABGESCHLOSSEN · 835315a39c4487cfa65643fb9e489dc28f0c6c68 · Weidenfurt ab Fischerei 2, Rückweg, Weidensilber, Frau Rei, Labor und v7 mit v6-Archiv. Bonusfänge offline korrigiert, Konflikt mit Mios Stand behoben. 21 Suites + play + lifecycle grün, ford 72, village 666. [QA 13](QA-0.2.0-qa.13.md) ARM64 paketgeprüft, Geräteprüfung und Grafikabnahme offen.
 - W1e.1 ABGESCHLOSSEN · 4fe0920cf30f49e4f6d93b04311971b6c6f8b438 · Gemeinsame Gebietstabelle für Kampf, HUD und Labor. Offline-Rotation nach erstem Vorkommen, keine Ableitung aus Karten-ID. 21 Suites + play + lifecycle grün, away 208. Vergleich gegen 835315a mit Seed 321, Gebieten 1–3, vier Klassen, Level 1/12/18/25/40/100, Prioritäten 0/1, 100/7200 Sekunden. Zwei Abweichungen durch verfrühte Sammelabrechnung behoben. Danach 288/288 identische Spielstände, Berichte und RNG-Zustände. Headless geprüft, Änderung nach QA 13.
 - W1e.2 ABGESCHLOSSEN · 2a4ac15751ae65010f6b4cc39d144380029c1beb · Gebiet 8, drei Leitern, Rückweg, Wetter, Musik, zwei animierte Gegner, Bestiarium, regionale Schilfseide und Schutzsiegel bei Frau Rei. v8 archiviert v7, Kō bleibt ID 6. 22 Suites + play + lifecycle grün, reeds 469, away 269, save 21. [QA 14](QA-0.2.0-qa.14.md) enthält auch W1e.1. ARM64 paketgeprüft, endgültige Balance und Geräteabnahme offen.
+- W1f.1 ABGESCHLOSSEN · c1c57d1a34d74d9d610dfb4d35e26ded2468fde8 · Labor zeigt unabhängig blätterbare Orts- und Gegnerlisten mit fünf Einträgen je Seite. 32 synthetische Ortsnamen nur im Test, mehrstellige Auswahl und ungültige IDs geprüft. 22 Suites + play + lifecycle grün, admin 388, reeds 469. Headless nach QA 14.
