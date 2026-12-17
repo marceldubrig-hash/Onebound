@@ -1,0 +1,8 @@
+# Entwicklungsstatus
+Basis: dev.8, neuer Arbeitsbranch dev.9. QA-0.2.0-dev.8.md dokumentiert 18 Suites und 2503 Prüfungen der Fähigkeitensuite; nicht erneut ausgeführt. Commit 693ee1d16fcacde34f5ab848b55737ef6fd28e6f ergänzt Schmiedetests, ungetestet. Keine neue APK. Keine Entscheidung vollständig abgenommen.
+
+Teilimplementierungen laut README/QA und eingesehenem Code: 1–11 (Sammeln, Berufe, Beute, Bestiarium, Angeln, Audio, Ausrüstung, Werkbank, Schmiede, Inventar), 12–13 (Attribute, Fähigkeiten), 14–15 (Boss und Himmel), 19 (Editor), 29 (Offline), 30 (Sockel), 34–35 (Wege/Kampf), 38–40 (Audio/UI/Grafik), 47–49 (Berufe/Inventar/Saves). Umfang jeweils gegen Master prüfen. Alle übrigen Entscheidungen offen oder nicht nachgewiesen. 50 ist eine verbindliche Geschäftsmodell-Leitplanke.
+
+Nächster Schritt: Punkt 10 gegen src/model.gd, data/balance.gd, src/equipment.gd und tests/artisan_test.gd prüfen; dev.9 Tests ausführen, Fehler korrigieren, Schutz und Kosten atomar testen. Danach 11–13 vertiefen, Welt/UI-Grundlagen und 14–15, anschließend übrige Punkte nach Abhängigkeiten. Auch 1–9 vollständig nachprüfen. Pro Entscheidung Status offen/teilweise/implementiert/getestet/abgenommen mit Commit und Testbeleg führen.
+
+Dev.8 separates Paket com.onebound.arena und Zertifikat; kein automatischer Transfer aus dev.7. Kein physischer Fold7-Test. Signierschlüssel nicht verfügbar laut QA. Nicht als kompatibles Update ausgeben.
