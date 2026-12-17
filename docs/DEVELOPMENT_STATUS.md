@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-13a IN ARBEIT – optionale Rotation gleichrangiger Techniken, online und offline prüfen. Dann 1–9, Restpunkte 11–13, Welt/UI, 14–15 und weitere Systeme nach Abhängigkeiten.
+1–3/W1 IN ARBEIT – neue Erzader mit getrennter Prüfung von Bergbaulevel und Abbaukraft, identische Offline-Regeln. Danach verbleibende Punkte 1–9, 11–13, Welt/UI, 14–15 und weitere Systeme nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -79,3 +79,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 48b ABGESCHLOSSEN · 7b9ff728dfc379edb6456f6d35c80f24a238e1e3 · Mehrfachwahl → Verkauf. Nur unveränderte Beutestapel bis Selten, ein Exemplar bleibt, optional nur zukünftige identische Duplikate verkaufen. Aktivierung pro Stapel, Ausrüstung, Sperre, Favorit oder Einlagern deaktivieren die Regel. Preise 2 + 2 × Seltenheitsindex + Familie vorläufig. Admin-Vorrat mit vier Exemplaren. Save v5 optionales autosell am Stapel, aus v4 standardmäßig aus, bytegenaues .v4-Archiv. 19 Suites + play + lifecycle grün, inventory 1424, Save 14. Langzeittest siehe 48c.
 - 48c ABGESCHLOSSEN · d3b2b394dbdb3ad3195556417f72f126a452fdd1 · 72h-Verkaufsvergleich erfolgreich, 19 Suites + play + lifecycle grün, Modell 206. Android-Paket GETESTET hinsichtlich V2-Signatur, Zertifikat, Manifest, CRC und Ausrichtung. Details in QA-0.2.0-qa.10.md. Installation offen.
 - 11b ABGESCHLOSSEN · 6bf058b3954e431f66a09fbdfeccfe5cf9fccce0 · Beuteansicht nach Typ, Mindestseltenheit und Duplikaten. Eine Filtertasche frei, drei weitere für vorläufig 10/20/30 Holz. Bestehende unbegrenzte Lagerung bleibt erhalten. Slotfeld pockets mit Format v1 optional im v5-Spielstand. Admin Berufe → Taschen. 19 Suites + play + lifecycle grün, inventory 1662. Nach dem internen APK-Build. Nummerierung der aktiven Liste erneut mit den 50 Originalentscheidungen abgeglichen und korrigiert.
+- 13a ABGESCHLOSSEN · 3ede370b01386357a6f9c8ab06ac0bd37e21d40c · Automatisierung → Rotation, standardmäßig aus. Regeln, Mana, Abklingzeiten und Prioritäten bleiben maßgeblich. Manuelle Techniken verschieben die Folge nicht. Optionale v5-Felder rotate_skills/next_skill. Labor Berufe → Rotation. Nach Korrektur eines Typfehlers 19 Suites + play + lifecycle grün. Ergänzter Test wartet auf Ingame-Ausführung statt einer zu kurzen festen Zeit, skills 2561 grün. Offline weiterhin vereinfachtes Modell.
