@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-W1c OFFEN – Kupferklamm um eine eigenständige interaktive Begegnung ergänzen. Danach Boss-Tor am Glockenschrein einführen. src/field.gd spawnt Kō noch automatisch, src/village.gd und src/main.gd enthalten den alten Aufruf. Fünf bewusste Stufen, eigene Phasen und Belohnungen, Schutz gegen Auto- und Offline-Eintritt, alte boss-Markierung und Admin-Spawns erhalten. Anschließend Karten 7–32 und weitere offene Systeme nach Abhängigkeiten.
+14a IN ARBEIT – bewusster Eintritt zu Kō, fünf Stufen mit eigenen Phasen und Belohnungen. Danach Karten 7–32 und weitere Systeme nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -82,3 +82,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 13a ABGESCHLOSSEN · 3ede370b01386357a6f9c8ab06ac0bd37e21d40c · Automatisierung → Rotation, standardmäßig aus. Regeln, Mana, Abklingzeiten und Prioritäten bleiben maßgeblich. Manuelle Techniken verschieben die Folge nicht. Optionale v5-Felder rotate_skills/next_skill. Labor Berufe → Rotation. Nach Korrektur eines Typfehlers 19 Suites + play + lifecycle grün. Ergänzter Test wartet auf Ingame-Ausführung statt einer zu kurzen festen Zeit, skills 2561 grün. Offline weiterhin vereinfachtes Modell.
 - W1a ABGESCHLOSSEN · 48b28d96839f9676c851185f3394d9d0a21d2170 · Vierte Ader bei x=697, Kupfergrafik und Glühen, Bergbau 3 und Kraft 3 getrennt, Werkzeuge, Rüstung und Talent, Abbruch nach Kraftverlust. Verarbeitung von 2 Kupfer zu 10 Erz, Lager, optionales Feld copper in v5. Vorläufige Werte siehe README. Admin → Berufe → Kupfer. 19 Suites + play + lifecycle grün, away 96, gather_route 24, inventory 1662, skills 2561. Hardware offen.
 - W1b ABGESCHLOSSEN · 3fc51ba6beb1a61444834c6a479b7a8080cfd7ac · Register für Wege und gültige Zonen, Klamm über obere Plattform mit Bergbau 5, Rückweg ohne Sperre, Abbaukraft 4 für zwei ergiebige Adern. Save v6, .v5-Archiv und ortsgebundene Offline-Aufträge. 19 Suites + play + lifecycle grün, routes 49, Save 16, sky 124. ARM64 QA 11 technisch paketgeprüft, keine Installation. Siehe QA-0.2.0-qa.11.md. Begegnung und visuelle Abnahme der Klamm separat offen.
+- W1c ABGESCHLOSSEN · e7fedc2bfa304c915939f1a2f042b8770a28348a · Puk auf der oberen Brücke, animierter Lampenwart, logisches Riegelrätsel ohne Zeitdruck, Fehleingaben kostenlos. Einmalig ein Schutzsiegel, optionales Slotfeld puk_saved (v6, fehlt = ungelöst). Labor Welt → Puk. 19 Suites + play + lifecycle grün, village 606 und admin 144. Headless, Hardware und Art-Finish offen.
