@@ -1,5 +1,6 @@
 extends RefCounted
 
+const T=preload("res://src/techniques.gd")
 const B = preload("res://data/balance.gd")
 
 static func simulate(model,d:Dictionary,seconds:int) -> String:
@@ -51,7 +52,10 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 	var xp := 0
 	var stopped := false
 	var count := 0
-	var cooldown := 0.0
+	T.setup(d)
+	var timers:Array=[]
+	timers.resize(12)
+	timers.fill(0.0)
 	while left > 0:
 		var id:int = first + (count % 2)
 		if d.priority == 1:
@@ -73,8 +77,9 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 			# Conserve mana against targets defeated with one ordinary strike.
 			d.mp = minf(100,d.mp + pairs*(ca+cb)*s.mana)
 			continue
-		var spell:bool = d.auto_skill and d.mp >= 20 and cooldown <= 0.0
-		var bonus:float = (1.0 + d.skill*0.15)*s.spell if spell else 0.0
+		var chosen:=T.pick(d,timers,false,false,float(d.hp)/s.hp,false)
+		var spell:=chosen>=0
+		var bonus:float=T.power(d,chosen,false)*s.spell-1.0 if spell else 0.0
 		var damage:float = s.atk * (1.0+0.75*s.crit) * s.hit * model.research_multiplier(d,id)
 		var swings := maxi(1,ceili(m.hp / damage - bonus))
 		var in_melee:bool = s.reach <= 60
@@ -90,6 +95,12 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		if in_melee and needs_followup:
 			attacks = maxi(1,attacks)
 		var hp:float = d.hp
+		# A lethal first contact must resolve before crediting an on-hit heal.
+		if in_melee and attacks>0 and hp<=maxi(1,m.atk-s.defense):
+			stopped=true
+			break
+		if spell: hp=minf(s.hp,hp+roundi(T.heal(d.job,chosen)*.01*s.hp))
+		if spell: attacks=maxi(0,attacks-floori(T.shield(d.job,chosen)/m.delay))
 		var pots:int = d.pots
 		for i in attacks:
 			hp -= maxi(1,m.atk-s.defense)
@@ -104,9 +115,12 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		d.hp = roundi(hp)
 		d.pots = pots
 		if spell:
-			cooldown = 4.0
-		cooldown -= cycle
-		d.mp = minf(100,d.mp - (20 if spell else 0) + cycle*s.mana)
+			timers[chosen]=T.CD[chosen]
+			d.mp-=T.MP[chosen]
+			if chosen in [5,9]: d.mp+=24 if chosen==5 else 12
+		for i in 12:
+			if timers[i]>0: timers[i]=maxf(0,timers[i]-cycle)
+		d.mp = minf(100,d.mp + cycle*s.mana)
 		left -= cycle
 		count += 1
 		xp += model.kill(d,id)

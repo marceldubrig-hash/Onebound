@@ -38,12 +38,25 @@ var _swing_wait := 0.0
 var _guard_wait := 0.0
 var _mana := 0.0
 var _clock := 0.0
+const Tech=preload("res://src/techniques.gd")
+var timers:Array=[]
+var queued:=-1
+var cast:=0
+var ripple:=0.0
+var hit_point:=Vector2.ZERO
+var last_cast:=0
 var _queued := false
 var _leisure := 0.0
 var _shield := 0.0
 
 func setup(data: Dictionary, rules, start_x: float):
 	d = data
+	Tech.setup(d)
+	timers.resize(12)
+	timers.fill(0.0)
+	ripple=0
+	queued=-1
+	cast=0
 	model = rules
 	nav = Path.new()
 	nav.configure(data.zone)
@@ -142,20 +155,22 @@ func _choose(auto_mode: bool) -> Dictionary:
 			result = m
 	return result
 
-func special():
+func special(i:int=0):
+	if i<0 or i>=12: return
 	if state in ["dead","respawn"]:
 		return
-	if cooldown > 0:
-		message = "Noch %.1f s Abklingzeit" % cooldown
+	if timers[i] > 0:
+		message = "Noch %.1f s Abklingzeit" % timers[i]
 		return
-	if d.mp < MANA:
-		message = "Du brauchst 20 MP."
+	if d.mp < Tech.MP[i]:
+		message = "Du brauchst %d MP."%Tech.MP[i]
 		return
 	if target.is_empty():
 		target = _choose(false)
 	if target.is_empty():
 		message = "Kein Ziel in Sicht."
 		return
+	queued=i
 	_queued = true
 
 func block():
@@ -200,7 +215,10 @@ func tick(delta: float):
 func _step(dt: float):
 	_clock += dt
 	anim += dt
-	cooldown = maxf(0, cooldown - dt)
+	for i in 12:
+		if timers[i]>0: timers[i]=maxf(0,timers[i]-dt)
+	cooldown=timers[0]
+	ripple=maxf(0,ripple-dt)
 	_swing_wait -= dt
 	_guard_wait -= dt
 	_leisure -= dt
@@ -272,10 +290,20 @@ func _step(dt: float):
 			if _swing_wait <= 0:
 				_victim = target
 				_swing_wait = _stats.delay
-				if (d.auto and d.get("auto_skill",true) or _queued) and cooldown <= 0 and d.mp >= MANA:
-					_queued = false
-					d.mp -= MANA
-					cooldown = Rules.SPECIAL_DELAY
+				var chosen:=queued if _queued else -1
+				if chosen<0 and d.auto and d.auto_skill:
+					var group:=false
+					for m in mobs:
+						if not is_same(m,target) and m.pos.y==target.pos.y and absf(m.pos.x-target.pos.x)<=100:
+							group=true
+							break
+					chosen=Tech.pick(d,timers,target.id==6,group,float(d.hp)/_stats.hp,target.hp<.4*target.spec.hp)
+				_queued=false
+				if chosen>=0 and timers[chosen]<=0 and d.mp>=Tech.MP[chosen]:
+					cast=chosen
+					d.mp-=Tech.MP[cast]
+					timers[cast]=float(Tech.CD[cast])
+					cooldown=timers[0]
 					_pose("skill")
 				else:
 					_pose("attack")
@@ -289,31 +317,40 @@ func _impact():
 		return
 	var job := int(d.job)
 	var active := state == "skill"
-	var power: float = (Rules.SPECIAL_MULTIPLIER + Rules.PER_RANK * d.skill)*_stats.spell if active else 1.0
+	var power: float = Tech.power(d,cast,_victim.hp<.4*_victim.spec.hp)*_stats.spell if active else 1.0
 	var center: Vector2 = _victim.pos
+	if active:
+		last_cast=cast
+		ripple=.52
+		hit_point=pos if cast in [1,3,5,7,9] else center
+		var healing:=Tech.heal(job,cast)
+		if healing: _restore(roundi(healing*.01*_stats.hp))
+		if cast in [5,9]: d.mp=mini(100,d.mp+(24 if cast==5 else 12))
+		_shield=maxf(_shield,Tech.shield(job,cast))
+		var key:=job*12+cast
+		var old:=Tech.rank(d,cast)
+		d.uses[key]=Tech.uses(d,cast)+1
+		if Tech.rank(d,cast)>old: message=Tech.TITLES[job][cast]+" · "+Tech.LABELS[old+1]
 	for m in mobs.duplicate():
 		var primary := is_same(m, _victim)
 		if not primary:
-			if not active or job == 1 or m.pos.y != center.y:
-				continue
-			if job == 0 and absf(m.pos.x - pos.x) > 68:
-				continue
-			if job != 0 and absf(m.pos.x - center.x) > 100:
-				continue
+			if not active or not Tech.area(job,cast) or m.pos.y!=center.y: continue
+			if d.auto and d.avoid_boss and m.id==6: continue
+			if cast==0 and job==0:
+				if absf(m.pos.x-pos.x)>68: continue
+			elif absf(m.pos.x-center.x)>(145 if cast==11 else 100): continue
 		if not active and randf() > _stats.hit:
 			_note(m.pos, "Daneben", Color.WHITE)
 			continue
-		var crit: bool = randf() < _stats.crit
-		var scale: float = power * (Rules.CRITICAL if crit else 1.0) * (Rules.BOW_FOCUS if job == 1 and active else 1.0)
+		var crit: bool = randf() < _stats.crit+(.45 if active and cast==6 else 0.0)
+		var scale: float = power * (Rules.CRITICAL if crit else 1.0)
 		var damage := maxi(1, roundi(_stats.atk * scale * model.research_multiplier(d,m.id)))
 		m.hp -= damage
 		m.alert = true
 		m.flash = .16
 		m.hurt = true
-		if active and job == 2:
-			m.slow = Rules.SIGIL_SLOW_SECONDS
-		if active and job == 3 and primary:
-			_restore(roundi(Rules.LANTERN_HEAL * _stats.hp))
+		if active and (cast==4 or (job==2 and cast in [0,2,11])):
+			m.slow=4.0 if cast==4 else Rules.SIGIL_SLOW_SECONDS
 		_note(m.pos, str(damage) + ("!" if crit else ""), MAGIC[job] if active else SUN)
 		if m.hp <= 0:
 			_kill(m)
@@ -424,6 +461,8 @@ func draw_vfx(c: CanvasItem, origin: Vector2):
 	if d.is_empty():
 		return
 	var tint: Color = MAGIC[int(d.job)]
+	if ripple>0: Tech.fx(c,origin+hit_point-Vector2(0,21),last_cast,d.job,1-ripple/.52)
+	if _shield>0: c.draw_arc(origin+pos-Vector2(0,20),26,0,TAU,18,Color(tint,.65),2)
 	for m in mobs:
 		var p: Vector2 = origin + m.pos
 		if m.charge > 0:

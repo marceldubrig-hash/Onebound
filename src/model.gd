@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Tech=preload("res://src/techniques.gd")
 const Gear=preload("res://src/equipment.gd")
 var last_gear:Dictionary={}
 const B = preload("res://data/balance.gd")
@@ -64,6 +65,9 @@ func stats(d:Dictionary) -> Dictionary:
 	var j:Dictionary = B.JOBS[d.job]
 	var n:int = d.level - 1
 	var bonus:=Gear.bonus(d)
+	var trained:=Tech.passive(d)
+	if trained and d.job==0: bonus.y+=1
+	if trained and d.job==3: bonus.z+=12
 	var a:Array=d.get("attributes",[0,0,0,0,0,0])
 	return {
 		"hp":j.hp + bonus.z + n*9 + a[3]*4,
@@ -71,7 +75,7 @@ func stats(d:Dictionary) -> Dictionary:
 		"delay":j.delay/(1.0+minf(0.35,a[1]*.005)),"reach":j.reach,
 		"need":B.XP_BASE + n*B.XP_LINEAR + n*n*B.XP_QUADRATIC,
 		"defense":j.defense + bonus.y + floori(n/3.0) + 3*d.armor,
-		"spell":1.0+a[2]*.02,"mana":4.0+a[4]*.1,"crit":minf(0.60,j.crit+a[5]*.004),"hit":0.95
+		"spell":1.0+a[2]*.02,"mana":4.0+a[4]*.1+(1 if trained and d.job==2 else 0),"crit":minf(0.60,j.crit+a[5]*.004+(.03 if trained and d.job==1 else 0)),"hit":0.95
 	}
 
 func free_attributes(d:Dictionary) -> int:

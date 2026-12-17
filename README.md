@@ -1,7 +1,7 @@
 # ONEBOUND
-Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. **0.2.0-dev.7 QA** baut auf der Morgenlande-Testfassung 0.1.2 Admin auf. Die QA-App nutzt ein separates Paket; die frühere App und ihre Spielstände bleiben unverändert.
+Ein deutschsprachiges Offline-Idle-RPG von Marcel Ubrig. **0.2.0-dev.8 QA** baut auf der Morgenlande-Testfassung 0.1.2 Admin auf. Die QA-App nutzt ein separates Paket; die frühere App und ihre Spielstände bleiben unverändert.
 
-[Aktuelle QA und Installationshinweise](docs/QA-0.2.0-dev.7.md) · [Verbindliche Entscheidungen](docs/Designentscheidungen-0.2.md)
+[Aktuelle QA und Installationshinweise](docs/QA-0.2.0-dev.8.md) · [Verbindliche Entscheidungen](docs/Designentscheidungen-0.2.md)
 
 ## Spielen
 In Godot 4.8 die project.godot importieren und F5 drücken. Reise beginnen, einen von drei Plätzen wählen, Namen eintragen und die Klasse auswählen. Auf Yuna tippen oder direkt zum Pfad wechseln. Gegner antippen oder Auto aktivieren. Zum Westtor in die Sternmine oder nach Osten zum Bambuspfad laufen. Die Karte bleibt optional. Ein roter Warnbereich kündigt Kōs Schlag an.
@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```

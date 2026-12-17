@@ -225,6 +225,7 @@ const G=preload("res://src/glyph.gd")
 const Gear=preload("res://src/equipment.gd")
 const BagUI=preload("res://src/bag.gd")
 var pack=BagUI.new()
+var book=preload("res://src/skill_book.gd").new()
 func icon(x,y,key,cmd,active=false,badge="",size=42,caption=""):
 	var q=int(size/2)
 	card(x,y,size,size,Color("15534e") if active else Color("222138"),mint if active else Color("c4995f"))
@@ -291,10 +292,11 @@ func hud(o):
 			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
 	else:
 		icon(pad+52,h-53,"auto","auto",d.auto,"",46,"Auto")
-		icon(right-202,h-53,"heal","heal",false,str(d.pots),46)
+		icon(right-150,h-53,"heal","heal",false,str(d.pots),46)
 		icon(right-98,h-53,"block","block",false,"",46)
-		icon(right-46,h-53,"skill"+str(d.job),"skill",field.cooldown<=0 and d.mp>=20,("%.1f"%field.cooldown if field.cooldown>0 else ""),46)
-	icon(right-(150 if d.zone in [1,2,3] else 46),h-53,"jump","jump",false,"",46)
+		book.bar(self)
+	icon(right-46,h-53,"jump","jump",false,"",46)
+	if d.zone in [1,2,3]: return
 	var posx=mid if d.zone in [0,4] else mid-42
 	G.paint(self,"gold",Vector2(posx-62,h-29))
 	txt(posx-48,h-25,str(d.gold),12,gold)
@@ -352,11 +354,12 @@ func dialog():
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
+	var headers={"tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
 	match panel:
+		"tech": book.draw(self)
 		"admin": admin.draw(self)
 		"settings":
 			btn(14,9,248,43,"Ton   "+("Aus" if muted else "Ein"),"mute",not muted)
@@ -379,12 +382,12 @@ func dialog():
 			btn(272,174,258,42,"Bestiarium","bestiary")
 		"automation":
 			btn(4,6,258,43,"Auto-Kampf   "+("an" if d.auto else "aus"),"auto",d.auto)
-			btn(273,6,258,43,"Spezialangriff   "+("an" if d.auto_skill else "aus"),"auto_skill",d.auto_skill)
+			btn(273,6,258,43, "Fähigkeiten   "+("an" if d.auto_skill else "aus"),"auto_skill",d.auto_skill)
 			btn(4,57,258,43,"Heiltrank unter %d %%"%d.threshold,"threshold")
 			btn(273,57,258,43,"Boss meiden","avoid_boss",d.avoid_boss)
 			btn(4,109,527,43,"Zielwahl   ·   "+["Nächster Gegner","Wenig Leben","Boss zuerst"][d.priority],"priority")
 			center(268,180,"Offline bis zu 72 h bei 85 % Effizienz. Keine Bosskämpfe.",12,mint)
-			center(268,202,"Beute wird automatisch eingesammelt.",12,haze)
+			btn(5,188,525,34,"Fähigkeiten und Auto-Regeln","tech")
 		"map":
 			box(40,70,451,3,slate)
 			for i in 5:

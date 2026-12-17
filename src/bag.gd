@@ -223,5 +223,5 @@ func draw(u):
 		u.btn(512,198,37,40,"★" if t.fav else "☆","bag:fav",t.fav)
 	u.btn(287,246,83,40,"Attribute","attributes")
 	u.btn(375,246,83,40,"Schmiede","forge")
-	u.btn(463,246,85,40,"Skill %d · %d P."%[d.skill,d.points],"train")
+	u.btn(463,246,85,40,"Fähigkeiten","tech")
 	u.move(0,0)

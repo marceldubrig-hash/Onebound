@@ -122,6 +122,17 @@ func action(key):
 	ttl=0
 	if key not in ["upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="tech":
+		book.open(d)
+		panel="tech"
+		return
+	if panel=="tech" and key.begins_with("tech:"):
+		book.handle(self,key.substr(5))
+		return
+	if key.begins_with("cast:") and panel=="":
+		var id:=int(key.substr(5))
+		if id in d.bar: field.special(id)
+		return
 	if key=="forge":
 		artisan.open(d,pack.chosen if panel=="bag" and pack.chosen is int else 0)
 		var known:bool=d.get("moon_pattern",false)
