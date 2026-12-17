@@ -17,6 +17,23 @@ func _row(u,row:int,labels:Array,prefix:String,selected:int=-1):
 	for i in labels.size():
 		u.btn(2+i*stride,2+row*32,stride-4,29,str(labels[i]),"adm:"+prefix+str(i),i==selected)
 
+const PAGE_SIZE=5
+var zone_page:=0
+var spawn_page:=0
+
+func _picker(u,row:int,labels:Array,prefix:String,index:int,selected:int=-1):
+	var pages:=maxi(1,ceili(labels.size()/float(PAGE_SIZE)))
+	var current:=posmod(index,pages)
+	var start:=current*PAGE_SIZE
+	var y:=2+row*32
+	var stride:=88 if pages>1 else 107
+	var left:=48 if pages>1 else 2
+	if pages>1:
+		u.btn(2,y,42,29,"‹","adm:"+prefix+"Page"+str(posmod(current-1,pages)))
+		u.btn(490,y,44,29,"%d/%d ›"%[current+1,pages],"adm:"+prefix+"Page"+str((current+1)%pages))
+	for i in range(start,mini(start+PAGE_SIZE,labels.size())):
+		u.btn(left+(i-start)*stride,y,stride-4,29,labels[i],"adm:"+prefix+str(i),i==selected)
+
 func draw(u):
 	var d:Dictionary = u.d
 	_row(u,0,TABS,"tab",page)
@@ -32,9 +49,11 @@ func draw(u):
 			_row(u,3,["Rüstung I","Rüstung II","Rüstung III","Runen +10","Sockel leeren"],"gear",d.armor)
 			_row(u,4,["Vorrat","Gold 0","Erz 0","Ohne","Siegel","Anker","Siegel 0"],"items")
 		2:
-			_row(u,1,u.zones,"zone",d.zone)
+			_picker(u,1,u.zones,"zone",zone_page,d.zone)
 			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
-			_row(u,3,["Blattmops","Glutspatz","Krabbe","Karpfen","Geist","Fuchs","Kō","Hüpfer","Motte"],"spawn")
+			var names:=[]
+			for spec in u.model.B.MOBS: names.append(spec.name)
+			_picker(u,3,names,"spawn",spawn_page)
 			_row(u,4,["Boss neu","Alle Gegner neu","Siege 0","+10 Siege","Puk","Boss-Tor","Weben"],"mob")
 		3:
 			_row(u,1,["×0,25","×1","×2","×4","×8"],"speed",SPEEDS.find(u.speed))
@@ -60,8 +79,12 @@ func action(u,key:String):
 	if key=="play":
 		u.panel = ""
 		return
-	var i := int(key.right(1))
-	var cmd := key.left(-1)
+	var cut:=key.length()
+	while cut>0 and key.unicode_at(cut-1) in range(48,58): cut-=1
+	if cut==0 or cut==key.length(): return
+	var i:=int(key.substr(cut))
+	var cmd:=key.left(cut)
+	if i<0 or (cmd not in ["zone","spawn","zonePage","spawnPage"] and i>9): return
 	var model = u.model
 	last = ""
 	match cmd:
@@ -226,7 +249,10 @@ func action(u,key:String):
 			else:
 				d.rune = 0
 				Gear.sync_weapon(d)
+		"zonePage": zone_page=i
+		"spawnPage": spawn_page=i
 		"zone":
+			if i>=u.zones.size(): return
 			if i in [6,7]:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("fishing"): d.professions.fishing={}
@@ -235,6 +261,7 @@ func action(u,key:String):
 			u.panel = ""
 		"quest": d.quest = i
 		"spawn":
+			if i>=model.B.MOBS.size(): return
 			if i == 6:
 				d.boss = false
 				u.travel(3)

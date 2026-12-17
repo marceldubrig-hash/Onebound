@@ -107,10 +107,12 @@ func run():
 	await tap("close")
 	u.action("admin")
 	u.action("adm:tab2")
+	await tap("adm:zonePage1")
 	await tap("adm:zone7")
 	check(u.d.zone==7 and u.d.professions.fishing.level==2,"admin visit")
 	for id in [7,8]:
 		u.action("admin")
+		if id==7: await tap("adm:spawnPage1")
 		await tap("adm:spawn"+str(id))
 		check(u.field.mobs.back().id==id,"admin spawn")
 	u.action("admin")

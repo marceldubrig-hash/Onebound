@@ -99,6 +99,7 @@ func run():
 	await tap("adm:tab0")
 	await tap("adm:lv5")
 	await tap("adm:tab2")
+	await tap("adm:spawnPage1")
 	await tap("adm:spawn6")
 	await create_timer(.55).timeout
 	await snap("Schrein")
