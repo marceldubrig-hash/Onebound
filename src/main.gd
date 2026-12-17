@@ -132,12 +132,14 @@ func action(key):
 		if screen!="world" or d.zone!=3 or not field.guardian.is_empty() or field.state in ["dead","respawn"]: return
 		if key=="gate:open" and panel=="":
 			gate.choice=-1
+			gate.potion_limit=-1
 			panel="gate"
 		elif panel=="gate":
 			var choice:String=key.substr(5)
 			if choice in ["0","1","2","3","4"]: gate.choice=int(choice)
+			elif choice=="potion" and d.auto and d.pots>0 and gate.choice in range(5): gate.cycle_limit(d)
 			elif choice=="enter" and gate.choice in range(5):
-				field.challenge(gate.choice)
+				field.challenge(gate.choice,gate.potion_limit)
 				persist()
 				pending_side=0
 				panel=""

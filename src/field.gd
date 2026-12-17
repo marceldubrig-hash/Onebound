@@ -113,12 +113,13 @@ func boss_spawn(tier:int=1):
 	guardian.spec.gold=Gate.GOLD[tier]
 	guardian.challenge=false
 
-func challenge(tier:int):
+func challenge(tier:int,limit:int=-1):
 	if d.zone!=3 or not guardian.is_empty() or tier not in range(5): return
 	setup(d,model,812)
 	mobs.clear()
 	boss_spawn(tier)
 	guardian.challenge=true
+	if limit in Gate.LIMITS: guardian.potion_limit=limit
 	target=guardian
 
 
@@ -290,7 +291,7 @@ func _step(dt: float):
 	if _mana >= 1:
 		d.mp = mini(100, d.mp + int(_mana))
 		_mana -= int(_mana)
-	if d.auto and d.pots > 0 and d.hp * 100 <= _stats.hp * d.get("threshold", 35):
+	if d.auto and d.pots > 0 and d.hp * 100 <= _stats.hp * guardian.get("potion_limit",d.get("threshold",35)):
 		heal()
 	for m in mobs:
 		_ai(m,dt)

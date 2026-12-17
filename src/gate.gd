@@ -15,6 +15,21 @@ const HINT=[
 	"Ab 70 % LP trifft das Echo deinen letzten Standort.",
 	"Ab 75 % LP folgt dein Echo. Ab 35 % ein dritter Schlag."]
 var choice:=-1
+var potion_limit:=-1
+const LIMITS=[0,20,35,50,75]
+
+func cycle_limit(d:Dictionary):
+	var current:int=d.threshold if potion_limit<0 else potion_limit
+	potion_limit=LIMITS[(LIMITS.find(current)+1)%LIMITS.size()]
+
+static func danger(stats:Dictionary,tier:int,limit:int)->String:
+	var damage:=maxi(1,ATK[tier]*2-stats.defense)
+	if damage>=stats.hp: return "Ein Volltreffer ist tödlich. Spring oder blocke!"
+	if limit==0: return "Automatische Heiltränke aus."
+	if damage*100>stats.hp*limit:
+		return "Volltreffer −%d LP · Trank greift erst bei %d LP"%[damage,floori(stats.hp*limit/100.0)]
+	return ""
+
 
 static func phase(b:Dictionary)->int:
 	var fraction:float=float(b.hp)/b.spec.hp
@@ -56,8 +71,16 @@ func draw(u):
 	u.center(357,52,"%d LP   ·   %d Angriff"%[HP[choice],ATK[choice]],13,u.paper)
 	u.center(357,79,HINT[choice],12,u.mint,340)
 	u.center(357,108,"%d Gold   ·   %d Sternenglut"%[GOLD[choice],EMBERS[choice]],13,u.gold)
-	u.center(357,134,"Verlassen beendet den Versuch.",11,u.haze)
-	u.btn(182,167,350,49,"Tor öffnen · "+NAMES[choice],"gate:enter",true)
+	var limit:int=u.d.threshold if potion_limit<0 else potion_limit
+	var warning:=danger(u.model.stats(u.d),choice,limit)
+	if not u.d.auto: warning="Auto-Kampf aus · Tränke manuell einsetzen."
+	elif u.d.pots==0: warning="Keine Heiltränke im Beutel."
+	u.center(357,135,warning if warning!="" else "Trankwahl gilt nur für diesen Versuch.",11,u.red if warning!="" else u.haze,338)
+	if u.d.auto and u.d.pots>0:
+		u.btn(182,167,158,49,"Trank · %d %%"%limit if limit else "Trank · aus","gate:potion",potion_limit>=0)
+		u.btn(347,167,185,49,"Tor öffnen · "+NAMES[choice],"gate:enter",true)
+	else:
+		u.btn(182,167,350,49,"Tor öffnen · "+NAMES[choice],"gate:enter",true)
 
 func world(u,o:Vector2):
 	if u.field.guardian.is_empty():

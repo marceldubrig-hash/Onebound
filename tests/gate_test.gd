@@ -47,7 +47,8 @@ func run():
 	u.action("gate:enter")
 	f.tick(.5)
 	check(f.guardian.is_empty() and d.boss,"old flag and auto cannot summon")
-	d.auto=false
+	check(Gate.danger({"hp":238,"defense":9},4,35).contains("119"),"lethal threshold warning")
+	check(Gate.danger({"hp":238,"defense":9},4,50)=="","threshold covers full hit")
 	for dim in [Vector2i(711,320),Vector2i(640,577),Vector2i(640,594)]:
 		u.w=dim.x
 		u.h=dim.y
@@ -57,6 +58,8 @@ func run():
 		u.action("gate:enter")
 		check(f.guardian.is_empty() and u.panel=="gate","explicit choice required")
 		await tap("gate:4")
+		await tap("gate:potion")
+		check(u.gate.potion_limit==50 and d.threshold==35,"attempt preview")
 		await redraw()
 		for i in u.buttons.size():
 			var rect:Rect2=u.buttons[i][0]
@@ -64,6 +67,19 @@ func run():
 			for j in i: check(not rect.intersects(u.buttons[j][0]),"overlap")
 		await tap("close")
 		check(f.guardian.is_empty(),"cancel")
+	await tap("gate:open")
+	check(u.gate.potion_limit==-1,"cancel forgets limit")
+	await tap("gate:3")
+	await tap("gate:potion")
+	await tap("gate:enter")
+	d.hp=48
+	f.tick(.04)
+	check(d.pots==4 and d.hp>48 and m.load_slot(1).threshold==35,"early drink without global change")
+	u.travel(3,840)
+	d.hp=48
+	f.tick(.04)
+	check(d.pots==4 and d.hp==48,"original threshold after travel")
+	d.auto=false
 	for tier in 5:
 		u.travel(3,840)
 		await tap("gate:open")
