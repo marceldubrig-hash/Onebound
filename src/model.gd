@@ -20,7 +20,7 @@ func fresh(nick:String,job:int) -> Dictionary:
 		"auto":false,"auto_skill":true,"threshold":35,"priority":0,"avoid_boss":true,
 		"played":0.0,"stamp":now(),"skill":0,"books":0,"rune":0,"runes":0,
 		"points":0,"mastery":0,"pity":0,"smith":0,"mining":0,"workshop":0,
-		"bestiary":[0,0,0,0,0,0,0],"affix":0,"revision":0
+		"bestiary":[0,0,0,0,0,0,0,0,0],"affix":0,"revision":0
 	}
 
 func save(slot:int,d:Dictionary) -> bool:
@@ -39,6 +39,7 @@ func load_slot(slot:int) -> Dictionary:
 	var d := store.read(slot)
 	if not d.is_empty():
 		d.merge(fresh(d.nick,d.job),false)
+		while d.bestiary.size()<BESTIARY_IDS.size(): d.bestiary.append(0)
 		Gear.migrate(d)
 	return d
 
@@ -130,9 +131,10 @@ func xp_reward(d:Dictionary,id:int) -> int:
 		amount = mini(amount,stats(d).need-d.xp)
 	return amount
 
-const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko"]
+const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko","halmhuepfer","dochtmotte"]
+const HABITATS=[1,1,2,2,3,3,3,7,7]
 const RESEARCH_STEPS := [5,20,75]
-const LOOT_KEYS := ["gold","ore","books","runes","armor"]
+const LOOT_KEYS := ["gold","ore","books","runes","armor","silk"]
 
 func research_multiplier(d:Dictionary,id:int) -> float:
 	var bonus:=0
@@ -153,10 +155,11 @@ func bestiary_entry(d:Dictionary,id:int) -> Dictionary:
 			rank += 1
 	var counts := {}
 	for item in LOOT_KEYS:
+		if item=="silk" and not mob.has(item): continue
 		counts[item] = int(record.get(item,0))
 	return {"id":key,"name":mob.name,"kills":kills,
 		"observed_kills":int(record.get("observed_kills",0)), "drops":counts,
-		"chances":{"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
+		"chances":{"silk":mob.get("silk",0.0),"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
 			"runes":1.0 if id == 6 else mob.rune,"armor":1.0 if id == 6 else mob.gear},
 		"research":rank,"next_research":RESEARCH_STEPS[rank] if rank < RESEARCH_STEPS.size() else 0}
 
@@ -175,6 +178,7 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 	if count <= 0:
 		result.gold = 0
 		return result
+	if mob.has("silk"): result.silk=0
 	d.kills += count
 	d.bestiary[id] += count
 	d.mastery += count
@@ -183,6 +187,9 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 		d.ember=d.get("ember",0)+count
 	d.gold += result.gold
 	for i in count:
+		if mob.has("silk") and rng.randf()<mob.silk:
+			result.silk+=1
+			d.silk=d.get("silk",0)+1
 		if rng.randf() < mob.ore:
 			d.ore += 1
 			result.ore += 1
@@ -206,6 +213,7 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 	var row:Dictionary = ledger.get(key,{})
 	row["observed_kills"] = int(row.get("observed_kills",0)) + count
 	for item in LOOT_KEYS:
+		if not result.has(item): continue
 		row[item] = int(row.get(item,0)) + int(result[item])
 	ledger[key] = row
 	d["bestiary_ledger"] = ledger

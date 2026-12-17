@@ -65,17 +65,24 @@ static func claim(d:Dictionary)->bool:
 	d.runes+=2
 	return true
 
+static func weave(d:Dictionary)->bool:
+	if d.zone!=R.FORD or not d.get("rei",false) or d.get("silk",0)<24: return false
+	d.silk-=24
+	d.ward=d.get("ward",0)+1
+	return true
+
 static func draw(u):
 	var done:bool=u.d.get("rei",false)
 	u.center(268,23,"Frau Rei · Amt für nasse Angelegenheiten",16,u.gold)
 	if done:
 		u.center(268,63,"„Dein Fangbuch ist in Ordnung. Bis auf den Eintrag von morgen.“",13,u.paper,520)
 		u.center(268,96,"Die Tinte auf der letzten Seite ist noch nass.",12,u.haze)
-		u.center(268,133,"Forschung abgeschlossen · 2 Runen erhalten",13,u.mint)
+		u.center(268,133,"Schilfseide %d / 24   ·   Schutzsiegel %d"%[u.d.get("silk",0),u.d.get("ward",0)],13,u.mint)
 	else:
 		u.center(268,59,"„Drei Weidensilber muss ich zählen. Die schwimmen ständig weg.“",13,u.paper,520)
 		u.center(268,91,"Glanzfliege am Ufer · Die Fische darfst du behalten.",12,u.haze)
 		u.center(268,128,"Weidensilber im Fangbuch   %d / 3"%mini(3,caught(u.d)),15,u.mint)
 	u.btn(6,168,250,45,"Fangbuch","fish_book")
 	if not done and caught(u.d)>=3: u.btn(267,168,261,45,"Fänge zeigen · 2 Runen","show_fish",true)
+	elif done: u.btn(267,168,261,45,"Schutzsiegel weben","weave",u.d.get("silk",0)>=24)
 	else: u.btn(267,168,261,45,"Zurück zum Fluss","close",true)

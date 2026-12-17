@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -46,3 +46,8 @@ Auf der oberen Brücke der Kupferklamm hat Lampenwart Puk ein kleines Problem mi
 Mit Fischerei 2 am Bambuspfad die obere Abzweigung nehmen. In der Weidenfurt am Ufer die Glanzfliege ausprobieren. Frau Rei interessiert sich für drei Weidensilber im Fangbuch. Über das Westtor geht es zurück. Im Testlabor unter Welt ist der Ort direkt erreichbar.
 
 Am Tor von Kō kann die Trankschwelle für einen einzelnen Versuch angepasst werden. [Vergleichskämpfe](docs/QA-Windlaeufer.md) · [Prüfbericht Weidenfurt](docs/QA-0.2.0-qa.13.md)
+
+## QA 14 · Schilfbogen
+Am Ostufer der Weidenfurt führt der Weg unter die drei Steinbögen. Halmhüpfer und Dochtmotten hinterlassen gelegentlich Schilfseide. Nach der Fischzählung webt Frau Rei in der Furt aus 24 Einheiten ein Schutzsiegel für die Schmiede. Das Bestiarium zeigt die Fundchancen und die bisherige Ausbeute. Im Labor unter Welt öffnet **Weben** die Testkopie direkt bei Frau Rei.
+
+[Migration, Tests und Ertragsmessung](docs/QA-0.2.0-qa.14.md)

@@ -131,6 +131,12 @@ func action(key):
 	if key=="heron" and d.zone==Routes.FORD and panel=="":
 		panel="heron"
 		return
+	if key=="weave" and panel=="heron":
+		if Ford.weave(d):
+			music.sfx("loot_rare")
+			persist()
+		else: notice("24 Schilfseide aus dem Schilfbogen nötig")
+		return
 	if key=="show_fish" and panel=="heron":
 		if Ford.claim(d):
 			music.sfx("loot_rare")
@@ -301,7 +307,7 @@ func action(key):
 		else: notice("Kein Talentpunkt verfügbar oder Rang erreicht")
 		return
 	if key.begins_with("beast:"):
-		bestiary_index=clampi(int(key.substr(6)),0,6)
+		bestiary_index=clampi(int(key.substr(6)),0,model.BESTIARY_IDS.size()-1)
 		return
 	if key=="bag":
 		pack.open(d)
@@ -621,7 +627,9 @@ func check_path():
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
-			var arrival:int={Routes.FORD:363,Routes.GORGE:566}.get(d.zone,1000 if side<0 else 100)
+			var arrival:int=1000 if side<0 else 100
+			if d.zone==Routes.FORD and dest==1: arrival=363
+			if d.zone==Routes.GORGE: arrival=566
 			travel(dest,arrival)
 			field.dir=side
 			music.sfx("gate")

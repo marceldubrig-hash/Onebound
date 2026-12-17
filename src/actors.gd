@@ -661,6 +661,8 @@ func creature(id:int,t:float):
 				".......000000......."
 			],fox)
 			stamp(-3,-14+bob,["055555555550",".0003333000.","...033330...","...033030...","....0000...."],fox)
+		7,8:
+			preload("res://src/reeds.gd").creature(self,id,t)
 		6:
 			guardian(bob,beat,t)
 

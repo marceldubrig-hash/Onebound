@@ -1,5 +1,6 @@
 extends Node2D
 ## Aprikosenlicht • pixel landscapes. Bake scenery once per viewport and biome.
+const Reeds=preload("res://src/reeds.gd")
 var area:=-1
 var zone := 0
 var cam := 0.0
@@ -223,7 +224,7 @@ func _portal(x:int,y:int):
 
 func _portals() -> Array:
 	if zone==MINE: return [1064]
-	if zone==3 or area==RouteData.FORD: return [36]
+	if zone==3 or area==RouteData.REEDS: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -618,7 +619,8 @@ func _foreground():
 				_r(x-6,y-45,18,4,INK)
 				_lamp(x+3,y-40)
 		2:
-			if area==RouteData.FORD: Ford.banks(self,y)
+			if area==RouteData.REEDS: Reeds.banks(self,y)
+			elif area==RouteData.FORD: Ford.banks(self,y)
 			else:
 				_maple(29,y,135)
 				_house(145,y,52,1)
@@ -704,6 +706,7 @@ func _draw():
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0),sky.light)
 	if area==RouteData.FORD: Ford.sway(self,pan,_floor_y)
+	if area==RouteData.REEDS: Reeds.wind(self,pan,_floor_y)
 	if zone!=MINE:
 		sky.atmosphere(self,w,_floor_y,t,eco)
 		if sky.night>0:

@@ -16,7 +16,7 @@ const FIND=["","Windpost","Regenblüte","Irrlicht"]
 const GIFTS=["","wood","pots","crystals"]
 const AMOUNT=[0,3,2,1]
 const HINTS=["","Eine Nachricht hängt am roten Drachen.","Eine Blüte sammelt den Regen.","Zwischen den Bäumen schwebt ein Licht."]
-const SITES={0:638,1:285,2:361,3:318,6:382}
+const SITES={0:638,1:285,2:361,3:318,6:382,7:710}
 const GOODS=["ore","wood","fish","runes"]
 const LOCAL_PRICE=[6,4,7,24]
 const STALL=[478,397,414,517]
@@ -278,7 +278,7 @@ func map_info(u):
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
 	var links:Array=[]
 	if ferry(d): links.append(["Fähre → "+R.NAMES[2-d.zone],"live:ferry"])
-	for dest in [R.GORGE,R.FORD]:
+	for dest in [R.GORGE,R.FORD,R.REEDS]:
 		if d.get("visited",1)&(1<<dest): links.append([R.NAMES[dest],"go"+str(dest)])
 	if links.is_empty(): u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
 	for i in links.size():

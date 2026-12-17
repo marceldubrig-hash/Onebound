@@ -3,6 +3,7 @@ extends RefCounted
 # Stable IDs. Edges are explicit, independent of atlas display order.
 const GORGE=5
 const FORD=6
+const REEDS=7
 const FORD_GATE=Vector2(350,-68)
 const SHAFT=Vector2(628,-68)
 const AREAS={
@@ -12,7 +13,8 @@ const AREAS={
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
 	GORGE:{"east":4,"nodes":[4,5],"mining":5},
-	FORD:{"west":1,"fish":"ford","pier":510,"fishing":2,"style":2}
+	REEDS:{"west":FORD,"style":2},
+	FORD:{"east":REEDS,"west":1,"fish":"ford","pier":510,"fishing":2,"style":2}
 }
 
 static func style(zone:int)->int:
@@ -38,6 +40,7 @@ static func entry(d:Dictionary,dest:int)->String:
 	return ""
 
 static func map_allowed(d:Dictionary,dest:int)->bool:
+	if d.zone==REEDS and dest==FORD: return true
 	if entry(d,dest)!="": return false
 	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
 
@@ -79,7 +82,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

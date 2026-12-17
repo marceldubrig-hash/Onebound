@@ -1,4 +1,5 @@
 extends Node2D
+const Reeds=preload("res://src/reeds.gd")
 const Ford=preload("res://src/ford.gd")
 const Routes=preload("res://src/routes.gd")
 var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
@@ -222,6 +223,8 @@ func world():
 		draw_line(loot_at-Vector2(0,8+strength*6),loot_at+Vector2(0,3),Color(beam,.72),1.0+strength)
 		if drop.get("gear",{}):
 			BagUI.sprite(self,loot_at,drop.gear.slot,beam,drop.gear.family)
+		elif drop.item=="silk":
+			Reeds.spool(self,loot_at)
 		else: G.paint(self,str({"gold":"gold","ore":"ore","books":"book","runes":"rune","armor":"armor"}.get(drop.item,"bag")),loot_at)
 		if int(drop.amount)>1:
 			center(loot_at.x,loot_at.y+17,str(drop.amount),9,beam)
@@ -486,17 +489,17 @@ func dialog():
 			elif d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
 			else: center(360,201,"Teich im Aprikosenhain",13,gold)
 		"bestiary":
-			for i in 7:
+			for i in model.BESTIARY_IDS.size():
 				var entry: Dictionary = model.bestiary_entry(d,i)
-				var ix: int = 7+75*i
-				btn(ix,2,70,42,"?" if int(entry.kills)==0 else str(i+1),"beast:"+str(i),i==bestiary_index)
+				var ix: int = 7+58*i
+				btn(ix,2,54,42,"?" if int(entry.kills)==0 else str(i+1),"beast:"+str(i),i==bestiary_index)
 			var info: Dictionary = model.bestiary_entry(d,bestiary_index)
 			var seen: bool = int(info.kills)>0
 			if seen:
 				A.mob(self,Vector2(83,153),bestiary_index,time,1,false)
 				center(330,68,str(info.name),17,gold)
 				center(330,94,"Siege: %d  ·  Forschung: %d/3"%[info.kills,info.research],13,mint)
-				center(330,117,"Protokoll: %d   ·   Schaden +%d %%   ·   %s"%[info.observed_kills,2*info.research,zones[mini(3,1+int(bestiary_index/2))]],11,haze)
+				center(330,117,"Protokoll: %d   ·   Schaden +%d %%   ·   %s"%[info.observed_kills,2*info.research,zones[model.HABITATS[bestiary_index]]],11,haze)
 				var drops: Dictionary = info.drops
 				var chances: Dictionary = info.chances
 				var names: Array[String] = ["Erz","Buch","Rune","Ausrüstung"]
@@ -506,7 +509,9 @@ func dialog():
 					G.paint(self,["ore","book","rune","armor"][i],Vector2(ax+26,141))
 					center(ax+26,168,names[i]+" "+str(drops.get(keys[i],0)),11,paper,84)
 					center(ax+26,186,"%.1f %%"%(100.0*float(chances.get(keys[i],0.0))),10,mint)
-				center(330,211,"Gold fällt garantiert. Zähler umfasst neue und erfasste Offline-Siege.",10,haze,390)
+				if chances.silk>0:
+					center(330,211,"Schilfseide ×%d · %.1f %% · Bei Frau Rei weben"%[drops.silk,chances.silk*100],11,gold,390)
+				else: center(330,211,"Gold fällt garantiert. Zähler umfasst neue und erfasste Offline-Siege.",10,haze,390)
 			else:
 				center(268,110,"Unbekannte Spur",17,gold)
 				center(268,141,"Besiege dieses Wesen, um den Eintrag zu öffnen.",12,haze)

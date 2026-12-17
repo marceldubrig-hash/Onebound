@@ -91,7 +91,7 @@ func _make(id: String) -> AudioStreamWAV:
 func set_zone(next: int) -> void:
 	wanted=0.0
 	if next != zone:
-		zone = clampi(next,-1,6)
+		zone = clampi(next,-1,7)
 		beat = 0
 		remaining = 0.0
 
@@ -254,7 +254,7 @@ func _process(delta: float) -> void:
 	remaining -= delta
 	if remaining > 0:
 		return
-	remaining = maxf(remaining,-0.05)+30.0/[66,80,94,99,110,72,61,83][zone+1]
+	remaining = maxf(remaining,-0.05)+30.0/[66,80,94,99,110,72,61,83,104][zone+1]
 	var bar := (beat >> 3) % 8
 	var sub := beat % 8
 	var shadow := zone >= 3 or (zone > 0 and beat >= 64)
@@ -270,6 +270,14 @@ func _process(delta: float) -> void:
 		if pressure>1:
 			_note("iron",low-7,-39+21*(pressure-1))
 			if sub==0: _note("air",low-12,-35+20*(pressure-1))
+	if zone==7:
+		if sub in [0,3,6]: _note("wood",low+7,-25)
+		if sub in [1,4,5,7]:
+			var pitch:int=LOW[bar]+[12,19,17,14][[1,4,5,7].find(sub)]
+			_note("air",pitch,-21)
+			if sub==7: _later(.16,"silk",pitch-7,-27)
+		beat=(beat+1)%128
+		return
 	if zone==6:
 		if sub==0: _note("silk",LOW[bar],-22)
 		if sub in [2,5,7]:
