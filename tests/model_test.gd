@@ -88,6 +88,23 @@ func _initialize():
 	model.rng.seed = 44
 	model.offline(other,900000)
 	expect(other.kills == c.kills and other.ore == c.ore,"72h limit")
+	# Identical drops with and without automatic sales must balance exactly.
+	var seller=c.duplicate(true)
+	var control=c.duplicate(true)
+	for piece in seller.gear.values():
+		if model.Gear.sale_price(seller,piece)>0: piece.autosell=true
+	model.rng.seed=123
+	model.offline(seller,72*3600)
+	model.rng.seed=123
+	model.offline(control,72*3600)
+	var proceeds:=0
+	for piece in seller.gear.values():
+		if not piece.get("autosell",false): continue
+		var units:int=control.gear[piece.id].count-piece.count
+		expect(piece.count==c.gear[piece.id].count and units>=0,"only new duplicates sold")
+		proceeds+=units*model.Gear.sale_price(seller,piece)
+	expect(proceeds>0 and seller.gold==control.gold+proceeds,"offline sales exact")
+	expect(seller.kills==control.kills and seller.bestiary_ledger==control.bestiary_ledger,"drops still counted")
 	for id in range(6):
 		var cap:int = [12,12,18,18,25,25][id]
 		var test:Dictionary = model.fresh("Jin",1)
