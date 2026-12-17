@@ -19,7 +19,7 @@ func _initialize() -> void:
 		var hit: Rect2 = ui.gather_timing_hit(feet)
 		expect(is_equal_approx(hit.get_center().x,roundf(feet.x)), "centered over projected player")
 		expect(hit.end.y<=feet.y-44.0, "bar and touch zone clear of head")
-		expect(hit.size==Vector2(82,44), "consistent touch size")
+		expect(hit.size==Vector2(128,48), "consistent touch size")
 		var moved: Rect2 = ui.gather_timing_hit(feet+Vector2(29,0))
 		expect(is_equal_approx(moved.position.x-hit.position.x,29.0),"follows movement/camera projection")
 		for x: float in [0.0, float(dim.x)-1]:

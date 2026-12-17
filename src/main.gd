@@ -115,10 +115,32 @@ func leave():
 	panel=""
 	notice("Original wieder aktiv")
 func action(key):
-	buttons.clear()
+	if key!="gather_beat": buttons.clear()
 	ttl=0
-	if key not in ["upgrade","skill","jump","block","heal","dig"] and not key.begins_with("adm:forge"):
+	if key not in ["upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="tools":
+		panel="tools"
+		return
+	if key.begins_with("bench_") and panel=="tools":
+		var info:String=""
+		var old_plus:int=Bench.active(d,profession_tab).get("plus",0)
+		match key:
+			"bench_craft": info=Bench.craft(d,profession_tab,model.rng)
+			"bench_wind","bench_yield": info=Bench.socket(d,profession_tab,1 if key=="bench_wind" else 2)
+			"bench_upgrade": info=Bench.upgrade(d,profession_tab,model)
+			"bench_ward","bench_anchor":
+				var guard:String=key.trim_prefix("bench_")
+				if d.get("tool_guard","")==guard: d.tool_guard=""
+				elif d.get(guard,0)>0: d.tool_guard=guard
+				else: info="Schutz gibt es in Angelschätzen"
+		if info!="":
+			notice(info)
+			if key=="bench_upgrade":
+				music.sfx("forge_ok" if Bench.active(d,profession_tab).get("plus",0)>old_plus else "forge_fail")
+		if gathering.job==profession_tab: gathering.retime(d)
+		persist()
+		return
 	if key=="attributes":
 		panel="attributes"
 		attribute_pick=-1
@@ -158,7 +180,7 @@ func action(key):
 		wood_target = index if not mining else -1
 		pending_side=0
 		field.stop()
-		field.nav.walk(Vector2(nodes[index],0))
+		field.nav.walk(Vector2(nodes[index]-(0 if mining else CHOP_DISTANCE),0))
 		return
 	if key.begins_with("talent:"):
 		var parts: PackedStringArray = key.split(":")
@@ -258,7 +280,7 @@ func action(key):
 		"menu","settings","bag","quest","forge","map","mine","automation","professions","bestiary": panel=key
 		"gather_beat":
 			if gathering.attempt_timing():
-				music.sfx("catch" if gathering.job=="fishing" else "dig")
+				music.sfx("timing_hit")
 		"gather_stop": stop_gather()
 		"gather_mine": profession_tab="mining"
 		"gather_fish": profession_tab="fishing"
@@ -297,6 +319,7 @@ func action(key):
 		"upgrade":
 			var before=[d.plus,d.smith]
 			notice(model.forge(d))
+			if d.get("tool_guard","")!="" and d.get(d.tool_guard,0)==0: d.tool_guard=""
 			forge_sound(before)
 			persist()
 		"buy":
@@ -443,8 +466,9 @@ func check_path():
 		field.stop()
 		gathering.start(d,"mining",str(vein))
 		vein=-1
-	if d.zone==0 and wood_target>=0 and not field.nav.walking and abs(field.pos.x-WOOD_NODES[wood_target])<6:
+	if d.zone==0 and wood_target>=0 and not field.nav.walking and abs(field.pos.x-(WOOD_NODES[wood_target]-CHOP_DISTANCE))<6:
 		field.stop()
+		field.dir=1
 		gathering.start(d,"woodcutting",str(wood_target))
 		wood_target=-1
 

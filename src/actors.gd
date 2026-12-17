@@ -192,26 +192,34 @@ func person(d:Dictionary,state:String,t:float):
 		box(x+4,y-20,2,1,WHITE)
 		box(hx-3,hy-2,2,4,metal)
 	if not d.get("npc",false) and state!="climb":
+		var tool_color:=JADE
+		var tool_plus:=0
+		if harvesting:
+			var tool:Dictionary=preload("res://src/workbench.gd").active(d,state)
+			if not tool.is_empty():
+				tool_color=preload("res://src/workbench.gd").COLORS[tool.get("tier",0)]
+				tool_plus=tool.get("plus",0)
 		if state=="fishing":
 			var tip := hy-23+roundi(6*sin(t*TAU))
 			var fy := y+2+roundi(sin(t*TAU*3)*2)
 			stroke(hx,hy,hx+24,tip,3,INK)
-			stroke(hx,hy,hx+24,tip,1,GOLD)
+			stroke(hx,hy,hx+24,tip,1,tool_color)
+			tool_glow(hx+24,tip,tool_plus,t,tool_color)
 			stroke(hx+24,tip,x+54,fy,1,WHITE)
 			box(x+52,fy-4,5,5,INK)
 			box(x+53,fy-3,3,3,GOLD if phase<5 else JADE)
 		elif harvesting:
-			var high: bool = phase < 4
-			var ex: int = hx+(5 if high else 17)
-			var ey: int = hy+(-17 if high else 4)
+			var ex:int=hx+[13,7,2,10,16,15,14,13,13][phase]
+			var ey:int=hy+[-9,-15,-17,-12,1,4,0,-5,-9][phase]
+			if state=="woodcutting" and phase in [4,5]: ex=30
+			tool_glow(ex,ey,tool_plus,t,tool_color)
 			stroke(hx,hy,ex,ey,4,INK)
 			stroke(hx,hy,ex,ey,2,GOLD.darkened(.36))
 			if state=="mining":
 				stroke(ex-6,ey-2,ex+7,ey+2,4,INK)
-				stroke(ex-6,ey-3,ex+6,ey+1,2,JADE)
+				stroke(ex-6,ey-3,ex+6,ey+1,2,tool_color)
 			else:
-				box(ex-3,ey-5,10,9,INK)
-				box(ex,ey-4,6,7,JADE)
+				stamp(ex-4,ey-6,["....00000.","0000233400","0122233340","0122223340","0000223340","....023340","....02340.","....0000.."],[INK,GOLD,tool_color.darkened(.32),tool_color,WHITE])
 		else:
 			weapon(hx,hy,job,plus,phase,state=="skill",weapon_id,t)
 		if (job==0 or state=="block") and not harvesting:
@@ -689,3 +697,9 @@ func guardian(bob:int,beat:int,t:float):
 	for i in 7:
 		var y := int(fposmod(t*22+i*23,68))
 		box(roundi(sin(i*2.7+t*.8)*50),-y-10,2,4,JADE)
+
+
+func tool_glow(x:int,y:int,plus:int,t:float,tint:Color):
+	for i in plus:
+		var angle:=t*TAU+i*2.4
+		box(x+roundi(8*cos(angle)),y+roundi(7*sin(angle)),2,2,WHITE if i%3==0 else tint)

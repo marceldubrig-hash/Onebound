@@ -584,7 +584,7 @@ func _foreground():
 			_maple(23,y,167)
 			_house(105,y,61,2)
 			_house(237,y,66,1)
-			_maple(350,y,145)
+			_maple(274,y,145)
 			_house(540,y-68,87,1)
 			_curtain(105,y-49,31,0xb13847)
 			_curtain(237,y-49,35,0x1e6d74)
@@ -592,12 +592,12 @@ func _foreground():
 			_casks(186,y)
 			_casks(292,y)
 			_casks(471,y-68)
-			_maple(730,y,128)
+			_maple(798,y,128)
 			_house(842,y,74,2)
 			_house(997,y,65,1)
 			_curtain(842,y-49,31,0x277671)
 			_curtain(997,y-49,39,0xa34556)
-			_casks(925,y)
+			_casks(892,y)
 			_maple(1080,y,171)
 			for pair in [[163,315,77],[634,769,126],[910,1071,78]]:
 				var span:int = pair[1]-pair[0]

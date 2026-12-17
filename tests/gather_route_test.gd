@@ -41,7 +41,7 @@ func _run() -> void:
 		app._process(1.0/60)
 	app.action("gather_beat")
 	expect(app.gathering.view(app.d).timing_used,"Timing input reaches real gathering session")
-	frames(.55)
+	frames(app.gathering.duration-app.gathering.elapsed+.01)
 	expect(app.d.ore>=before_timing+2,"Timing gives extra material without second payout")
 	app.action("professions")
 	var previous: int = app.d.ore

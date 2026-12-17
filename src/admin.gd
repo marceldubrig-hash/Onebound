@@ -40,7 +40,7 @@ func draw(u):
 		4:
 			_row(u,1,["Direkt zur Ader","Zum Baum","Berufsbuch","Bestiarium","Zum Teich"],"labor")
 			_row(u,2,["Berufs-EP zurücksetzen","Testpunkt pro Beruf","Gegnerbeute auslösen"],"prof")
-			u.center(268,129,"In Mine und Dorf läuft derselbe Sammelzyklus wie im Spiel.",12,Color("#b1bdd4"))
+			_row(u,3,["Material + Runen","Hacke","Axt","Angel"],"bench")
 			u.center(268,151,"Die Originalfigur bleibt unverändert.",11,Color("#ffdb91"))
 	u.txt(5,178,last.left(74),11,Color("#ffdb91"))
 	u.btn(2,189,260,32,"Mit Testfigur spielen","adm:play",true)
@@ -65,7 +65,7 @@ func action(u,key:String):
 					u.action("vein0")
 					u.panel=""
 				1:
-					u.travel(0,340)
+					u.travel(0,u.WOOD_NODES[0]-u.CHOP_DISTANCE)
 					u.action("wood_node0")
 					u.panel=""
 				2: u.panel="professions"
@@ -73,6 +73,18 @@ func action(u,key:String):
 				4:
 					u.travel(0,394)
 					u.action("pond")
+		"bench":
+			if i==0:
+				d.wood=999
+				d.ore=9999
+				d.gold=99999
+				d.runes=99
+				d.ward=99
+				d.anchor=99
+				last="Vorrat für alle Werkzeuge aufgefüllt"
+			else:
+				u.profession_tab=["mining","woodcutting","fishing"][i-1]
+				u.panel="tools"
 		"prof":
 			match i:
 				0:

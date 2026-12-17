@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="ONEBOUND"
-config/version="0.2.0-dev.3"
+config/version="0.2.0-dev.4"
 config/icon="res://art/icon.svg"
 run/main_scene="res://main.tscn"
 config/quit_on_go_back=false

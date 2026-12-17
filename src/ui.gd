@@ -2,7 +2,10 @@ extends Node2D
 const Routes=preload("res://src/routes.gd")
 var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
 const Fish = preload("res://src/fishing.gd")
-const WOOD_NODES: Array[int] = [340,710,950]
+const WOOD_NODES: Array[int] = [322,738,956]
+const CHOP_DISTANCE:=33
+const Bench=preload("res://src/workbench.gd")
+const Orchard=preload("res://src/orchard.gd")
 var gathering = preload("res://src/professions.gd").new()
 var attribute_pick: int = -1
 var profession_tab: String = "mining"
@@ -153,7 +156,7 @@ func world():
 	var o=Vector2(-cam,h-78)
 	if d.zone==0:
 		for i in 3:
-			var p=o+Vector2([210,510,840][i],0)
+			var p=o+Vector2([196,510,840][i],0)
 			var npc={"job":[3,0,2][i],"female":i!=1,"npc":true,"hair":i+1,"skin":i,"color":2-i,"eyes":0,"face":i}
 			A.hero(self,p,npc,"idle",time+i,-1)
 			icon(p.x-18,p.y-92,["quest","forge","chest"][i],["quest","forge","mine"][i],false,"",36)
@@ -189,14 +192,12 @@ func world():
 		buttons.append([Rect2(pool.x-41,pool.y-16,82,32),"pond"])
 		for i in WOOD_NODES.size():
 			var p=o+Vector2(WOOD_NODES[i],0)
-			if p.x < 20 or p.x > w-20: continue
-			box(p.x-5,p.y-48,11,47,ink)
-			box(p.x-3,p.y-45,7,43,Color("946052"))
-			box(p.x-13,p.y-47,28,12,Color("396a52"))
-			box(p.x-17,p.y-58,35,12,Color("53825d"))
-			box(p.x-9,p.y-64,21,9,Color("69a06d"))
-			icon(p.x-15,p.y-94,"wood","wood_node"+str(i),false,"",30)
-			buttons.append([Rect2(p.x-20,p.y-64,40,58),"wood_node"+str(i)])
+			if p.x < -36 or p.x > w+36: continue
+			var working:bool=gathering.job=="woodcutting" and gathering.node_id==str(i)
+			Orchard.draw_tree(self,p,i,time,gathering.elapsed/gathering.duration if working else -1.0)
+			if not working:
+				icon(p.x-16,p.y-102,"wood","wood_node"+str(i),false,"",32)
+				buttons.append([Rect2(p.x-30,p.y-72,60,74),"wood_node"+str(i)])
 	var pv: Dictionary = gathering.view(d)
 	if pv.active:
 		A.hero(self,o+field.pos,d,pv.job,float(pv.progress),field.dir)
@@ -289,40 +290,70 @@ func hud(o):
 		icon(right-98,h-53,"block","block",false,"",46)
 		icon(right-46,h-53,"skill"+str(d.job),"skill",field.cooldown<=0 and d.mp>=20,("%.1f"%field.cooldown if field.cooldown>0 else ""),46)
 	icon(right-(150 if d.zone in [1,2,3] else 46),h-53,"jump","jump",false,"",46)
-	var posx=mid if d.zone in [0,4] else mid-42
-	G.paint(self,"gold",Vector2(posx-62,h-29))
-	txt(posx-48,h-25,str(d.gold),12,gold)
-	G.paint(self,"ore",Vector2(posx+20,h-29))
-	txt(posx+34,h-25,str(d.ore),12,paper)
-	if panel=="":
+	if gathering.job!="" and panel=="":
 		draw_gather_timing(o+field.pos)
+	else:
+		var posx=mid if d.zone in [0,4] else mid-42
+		G.paint(self,"gold",Vector2(posx-62,h-29))
+		txt(posx-48,h-25,str(d.gold),12,gold)
+		G.paint(self,"ore",Vector2(posx+20,h-29))
+		txt(posx+34,h-25,str(d.ore),12,paper)
 
-func gather_timing_hit(feet: Vector2) -> Rect2:
-	# Pixel art stays small; the invisible tap target is larger than the bar.
-	var x := clampf(roundf(feet.x)-41.0, pad, maxf(pad,w-pad-82))
-	var y := clampf(roundf(feet.y)-89.0, 62, maxf(62,h-96))
-	return Rect2(x,y,82,44)
+func gather_timing_hit(feet:Vector2) -> Rect2:
+	var x:=clampf(roundf(feet.x)-64,pad,maxf(pad,w-pad-128))
+	return Rect2(x,roundf(feet.y)-102,128,48)
 
-func draw_gather_timing(feet: Vector2) -> void:
-	var pv: Dictionary = gathering.view(d)
+func thumb_hit() -> Rect2:
+	return Rect2(w-pad-178,h-55,124,48)
+
+func draw_gather_timing(feet:Vector2):
+	var pv:Dictionary=gathering.view(d)
 	if not pv.active: return
-	var hit: Rect2 = gather_timing_hit(feet)
-	var start_x: int = int(hit.position.x)+8
-	var bar_y: int = int(hit.position.y)+22
-	var span: int = 66
-	var left: int = start_x+roundi(span*float(pv.window_from))
-	var right: int = start_x+roundi(span*float(pv.window_until))
-	var pos: int = start_x+roundi(span*float(pv.progress))
-	var hit_ok: bool = pv.timing_used
-	var lit: bool = pv.timing_open
-	box(start_x-2,bar_y-2,span+4,10,ink)
-	box(start_x,bar_y,span,6,slate)
-	box(start_x,bar_y,maxi(0,pos-start_x),6,mint if hit_ok else Color("#528b9f"))
-	box(left,bar_y,right-left,6,gold if lit else Color("#a97c4e"))
-	box(pos-1,bar_y-3,3,12,paper if not hit_ok else mint)
-	if hit_ok or lit:
-		center(hit.get_center().x,bar_y-6,"+1" if hit_ok else "JETZT",11,mint if hit_ok else gold)
+	var hit:=gather_timing_hit(feet)
+	var thumb:=thumb_hit()
+	var lit:bool=pv.timing_open
+	var done:bool=pv.timing_used
+	var early:bool=pv.early
+	var late:bool=pv.progress>pv.window_until
+	var accent:Color=mint if done else (gold if lit else haze)
+	var label: String="Bei Gold tippen"
+	if late: label="Nächste Runde"
+	elif early: label="Zu früh"
+	if lit: label="HIER TIPPEN"
+	if done: label="Treffer!  +1"
+	var x:=int(hit.position.x)
+	var y:=int(hit.position.y)
+	var cx:=int(hit.get_center().x)
+	var span:=108
+	var start:=x+10
+	var left:=start+roundi(span*pv.window_from)
+	var right:=start+roundi(span*pv.window_until)
+	var cursor:=start+roundi(span*pv.progress)
+	if lit:
+		var halo:=2+roundi(sin(time*16))
+		draw_rect(hit.grow(halo),Color(gold,.32))
+	card(x,y,128,48,Color("154642") if done else (Color("55331e") if lit else ink),accent)
+	center(cx,y+17,label,12,accent,119)
+	box(start-2,y+24,span+4,14,Color("100e22"))
+	box(start,y+26,span,10,slate)
+	box(start,y+26,cursor-start,10,Color("488492"))
+	box(left,y+26,right-left,10,mint if done else gold)
+	for j in range(left+3,right-2,6): box(j,y+26,2,3,Color("855338"))
+	box(cursor-3,y+22,7,18,ink)
+	box(cursor-1,y+22,3,18,paper)
+	box(cursor-4,y+21,9,3,paper)
+	box(cx-4,y+48,8,2,accent)
+	box(cx-2,y+50,4,2,accent)
 	buttons.append([hit,"gather_beat"])
+	# Second target stays fixed under the thumb, even as the camera moves.
+	var tx:=int(thumb.position.x)
+	var ty:=int(thumb.position.y)
+	card(tx,ty,124,48,mint if done else (gold if lit else slate),paper if lit else accent)
+	var fg:Color=ink if lit or done else paper
+	center(tx+62,ty+20,"+1 SICHER" if done else ("TIPPEN!" if lit else "BONUS"),15,fg)
+	center(tx+62,ty+36,"Treffer" if done else ("Jetzt" if lit else ("Zu spät" if late else ("Zu früh" if early else "Bei Gold tippen"))),11,fg)
+	buttons.append([thumb,"gather_beat"])
+	btn(mid-46,h-52,92,42,"Beenden","gather_stop")
 
 func inventory():
 	var s=model.stats(d)
@@ -385,7 +416,7 @@ func dialog():
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
+	var headers={"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
@@ -436,14 +467,16 @@ func dialog():
 			btn(182,5,170,36,"Holzfällen","gather_wood",profession_tab=="woodcutting")
 			btn(358,5,170,36,"Angeln","gather_fish",profession_tab=="fishing")
 			center(268,66,"Berufsstufe %d   ·   %d/%d EP   ·   %d Talentpunkte"%[pv.level,pv.xp,pv.next_xp,pv.points],14,mint)
-			center(268,89,"Werkzeug: "+{"mining":"Reisehacke","woodcutting":"Reiseaxt","fishing":"Bambusrute"}[profession_tab]+"   ·   Bruchholz: "+str(d.get("wood",0)),12,paper)
+			var tool=Bench.active(d,profession_tab)
+			center(268,89,"%s +%d   ·   %s   ·   Holz %d   ·   Erz %d"%[Bench.NAMES[profession_tab],tool.get("plus",0),Bench.TIERS[tool.get("tier",0)],d.get("wood",0),d.ore],12,paper)
 			btn(6,105,254,42,"Tempo  %d/3"%pv.talents.tempo,"talent:"+profession_tab+":tempo")
 			btn(273,105,254,42,"Mehrertrag  %d/3"%pv.talents.yield,"talent:"+profession_tab+":yield")
 			center(133,167,"12 % höheres Tempo je Rang",10,haze)
 			center(400,167,"Regelmäßig 1 Material extra",10,haze)
 			if profession_tab=="fishing":
-				btn(6,174,522,40,"Fangbuch  ·  Köder & Tiefe  ·  %d Fische"%d.get("fish",0),"fish_book",true)
-			else: center(268,195,"Quelle antippen. Timing ist freiwillig: Extra-Ertrag, kein Verlust.",11,paper,510)
+				btn(273,174,254,40,"Fangbuch  ·  %d Fische"%d.get("fish",0),"fish_book",true)
+			btn(6,174,254 if profession_tab=="fishing" else 521,40,"Werkbank","tools",true)
+		"tools": draw_tools()
 		"attributes":
 			var values=d.get("attributes",[0,0,0,0,0,0])
 			var names=["Stärke","Geschick","Intelligenz","Vitalität","Weisheit","Glück"]
@@ -514,3 +547,39 @@ func dialog():
 			btn(273,101,250,42,"+1 Erz / Minute" if d.workshop else "Werkstatt  ·  60 Gold","workshop",d.workshop)
 			center(268,184,"Zum Bergbau durch das Westtor gehen.",12,mint)
 	move(0,0)
+
+func draw_tools():
+	var t:=Bench.active(d,profession_tab)
+	var tier:int=t.get("tier",0)
+	var plus:int=t.get("plus",0)
+	var tint:Color=Bench.COLORS[tier]
+	card(4,0,180,167,Color("28253f"),tint)
+	draw_set_transform(offset+Vector2(70,102),0,Vector2(1.7,1.7))
+	A.hero(self,Vector2.ZERO,d,profession_tab,fposmod(time*.58,1.0),1)
+	draw_set_transform(offset)
+	center(94,121,"%s +%d"%[Bench.NAMES[profession_tab],plus],14,tint)
+	center(94,140,Bench.TIERS[tier],12,paper)
+	center(94,157,"Tempo +%d %%   ·   Ertrag +%d"%[roundi(t.get("speed_bonus",0)*100),t.get("yield_bonus",0)],11,mint,172)
+	center(360,17,"%d Holz    %d Erz    %d Gold    %d Runen"%[d.get("wood",0),d.ore,d.gold,d.runes],12,paper,332)
+	if t.is_empty():
+		center(360,53,"Das Reisewerkzeug bleibt als Ersatz.",12,haze)
+		center(360,77,"Neues Werkzeug mit zufälligem Tempo",12,paper)
+		center(360,95,"und einem freien Runensockel.",12,paper)
+		btn(194,118,336,43,"Herstellen   ·   5 Holz + 4 Erz","bench_craft",true)
+	else:
+		var cost:=Bench.cost(d,t,model)
+		if plus<9:
+			btn(194,29,336,38,"Auf +%d   ·   %d Gold + %d Erz   ·   %d %%"%[plus+1,cost.gold,cost.ore,roundi(cost.chance*100)],"bench_upgrade",true)
+		else: center(360,54,"Maximalstufe +9",15,gold)
+		center(360,85,"Abstieg 20 %%  ·  Bruch %d %% inkl. Rune"%model.B.BREAK_RISK[plus] if plus in range(4,9) else "Kein Bruchrisiko",12,red if plus in range(4,9) else mint)
+		var guard=d.get("tool_guard","")
+		btn(194,95,164,35,"Siegel %d · Bruch → −1"%d.get("ward",0),"bench_ward",guard=="ward")
+		btn(364,95,166,35,"Anker %d · Stufe halten"%d.get("anchor",0),"bench_anchor",guard=="anchor")
+		if t.get("socket",0)==0:
+			center(360,154,"1 Rune dauerhaft einsetzen",12,haze)
+			btn(194,174,164,40,"Wind · +10 % Tempo","bench_wind")
+			btn(364,174,166,40,"Ernte · +1 Ertrag","bench_yield")
+		else:
+			center(360,172,"Sockel   ·   "+Bench.RUNES[t.socket],14,tint)
+			center(360,199,"+10 % Tempo" if t.socket==1 else "+1 Ertrag je Runde",12,mint)
+	btn(4,174,180,40,"Berufsbuch","professions")

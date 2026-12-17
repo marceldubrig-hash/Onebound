@@ -15,6 +15,11 @@ var node_id := ""
 var elapsed := 0.0
 var duration := 1.0
 var timed := false
+var early_until := 0.0
+
+func window_start() -> float:
+	# Leave enough reaction time even with speed talents and a fast tool.
+	return clampf(WINDOW_UNTIL-0.42/duration,0.34,WINDOW_FROM)
 
 func _record(hero:Dictionary, id:String) -> Dictionary:
 	var all:Variant = hero.get("professions",{})
@@ -53,20 +58,32 @@ func start(hero:Dictionary,id:String,target:String) -> bool:
 		return true
 	job = id
 	node_id = target
+	early_until = 0.0
 	elapsed = 0.0
 	timed = false
 	duration = _seconds(_record(hero,job))
 	return true
 
+func retime(hero:Dictionary) -> void:
+	if job.is_empty(): return
+	var phase:=elapsed/duration
+	duration=_seconds(_record(hero,job))
+	elapsed=phase*duration
+	early_until=0.0
+
 func stop() -> void:
 	job = ""
 	node_id = ""
+	early_until = 0.0
 	elapsed = 0.0
 	timed = false
 
 func attempt_timing() -> bool:
 	var phase:float = elapsed / duration
-	if job.is_empty() or timed or phase < WINDOW_FROM or phase > WINDOW_UNTIL:
+	if job.is_empty() or timed or phase > WINDOW_UNTIL:
+		return false
+	if phase<window_start():
+		early_until=elapsed+.22
 		return false
 	timed = true
 	return true
@@ -121,6 +138,7 @@ func _credit(hero:Dictionary,cycles:int) -> Dictionary:
 		award = 0
 	_store(hero,job,r)
 	var result:Dictionary = {"completed":true,"job":job,"node_id":node_id,"material":JOBS[job].material,"cycles":cycles,"amount":cycles+extra,"extra":extra,"bonus":timed,"first":visits==0,"xp":award,"level":r.level}
+	early_until = 0.0
 	elapsed = 0.0
 	timed = false
 	duration = _seconds(r)
@@ -132,4 +150,4 @@ func view(hero:Dictionary,id:String="") -> Dictionary:
 	var r:=_record(hero,selected)
 	var progress:=clampf(elapsed/duration,0,1) if active else 0.0
 	var def:Dictionary = JOBS.get(selected,{})
-	return {"active":active,"job":selected,"node_id":node_id if active else "","progress":progress,"timing_open":active and not timed and progress >= WINDOW_FROM and progress <= WINDOW_UNTIL,"timing_used":active and timed,"window_from":WINDOW_FROM,"window_until":WINDOW_UNTIL,"level":r.level,"xp":r.xp,"next_xp":xp_needed(r.level) if r.level < CAP else 0,"points":r.points,"talents":{"tempo":_rank(r,"tempo"),"yield":_rank(r,"yield")},"tool":str(r.tool.get("id",def.get("tool",""))),"duration":duration if active else 0.0}
+	return {"active":active,"job":selected,"node_id":node_id if active else "","progress":progress,"timing_open":active and not timed and progress >= window_start() and progress <= WINDOW_UNTIL,"timing_used":active and timed,"early":elapsed<early_until,"window_from":window_start(),"window_until":WINDOW_UNTIL,"level":r.level,"xp":r.xp,"next_xp":xp_needed(r.level) if r.level < CAP else 0,"points":r.points,"talents":{"tempo":_rank(r,"tempo"),"yield":_rank(r,"yield")},"tool":str(r.tool.get("id",def.get("tool",""))),"duration":duration if active else 0.0}
