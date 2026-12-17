@@ -7,6 +7,9 @@ const B = preload("res://data/balance.gd")
 static func simulate(model,d:Dictionary,seconds:int) -> String:
 	if seconds < 0:
 		return "Geräteuhr zurückgestellt · keine Gutschrift"
+	if d.get("at_gate",false):
+		d.erase("at_gate")
+		return "Der Versuch am Boss-Tor endet ohne Offline-Kampf."
 	if seconds < 5:
 		return ""
 	var order:Dictionary=d.get("order",{})

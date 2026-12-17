@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -35,3 +35,9 @@ godot --headless -s tests/lifecycle.gd
 - Die orange Ader in der Sternmine liefert Morgenkupfer. Erforderlich sind Bergbau 3 und Abbaukraft 3. Die Abbaukraft ergibt sich aus 1 + Werkzeugqualität + Werkzeugstufe + Mehrertrag-Talentrang + Rüstungsfamilie. Im Berufsbuch unter Bergbau lassen sich zwei Morgenkupfer zu zehn Erz verarbeiten. Alle Schwellen und Umrechnungspreise sind Arbeitswerte.
 - Im Adminlabor unter Berufe gibt es getrennte Szenarien für die Taschen, die Rotation und den Kupferabbau. Der Laborstand wird beim Verlassen verworfen.
 - **Kupferklamm** ab Bergbau 5 über das obere Tor der Sternmine. Die tiefen Adern verlangen Abbaukraft 4 und liefern doppelt so viel Kupfer. Das Osttor führt zurück. Ab dem ersten Besuch kann die Klamm auch über die Karte erreicht werden. Gebiet 5 setzt das neue Speicherformat 6 voraus. Alte v5-Spielstände werden beim ersten Schreiben als .v5 archiviert.
+
+## QA 12 · Die letzte Schicht und Kōs Tor
+
+Auf der oberen Brücke der Kupferklamm hat Lampenwart Puk ein kleines Problem mit seinem Schloss. Im Glockenschrein das Tor rechts antippen, eine Stufe wählen und bestätigen. Der Auto-Kampf kann danach übernehmen. Wer das Gebiet verlässt oder die Partie unterbricht, beendet den Versuch. Das Labor bietet unter Welt die Szenarien Puk und Boss-Tor.
+
+[Technische Prüfung und Klassenvergleich](docs/QA-0.2.0-qa.12.md)

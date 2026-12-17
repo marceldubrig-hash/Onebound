@@ -276,8 +276,7 @@ func map_info(u):
 	var d:Dictionary=u.d
 	u.center(268,19,"Tag %d   ·   %s   ·   %s       Mio → %s"%[day+1,clock_label(),"Unter Tage" if R.underground(d.zone) else WEATHER[weather],R.NAMES[merchant()]],13,u.gold,520)
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
-	if d.boss and d.zone==3: u.btn(128,164,280,42,"Kō erneut herausfordern","again",true)
-	elif ferry(d): u.btn(85,163,366,43,"Regenfähre → "+R.NAMES[2-d.zone],"live:ferry",true)
+	if ferry(d): u.btn(85,163,366,43,"Regenfähre → "+R.NAMES[2-d.zone],"live:ferry",true)
 	elif d.get("visited",1)&(1<<R.GORGE):
 		u.btn(85,163,366,43,"Sternmine → Kupferklamm","go5",d.zone==R.GORGE)
 	else: u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)

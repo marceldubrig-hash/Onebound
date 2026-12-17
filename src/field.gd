@@ -6,7 +6,9 @@ const SWING := .45
 const MANA := 20
 const GUARD := .75
 const Rules = preload("res://data/encounters.gd")
-const BURST := Rules.BOSS_RADIUS
+const Gate=preload("res://src/gate.gd")
+var guardian:Dictionary={}
+var victory:=false
 const SUN := Color("#ffcb71")
 const BLOOD := Color("#ff776d")
 const JADE := Color("#78ffd1")
@@ -63,6 +65,8 @@ func setup(data: Dictionary, rules, start_x: float):
 	pos = Vector2(clampf(start_x, 12, 1088), 0)
 	state = "idle"
 	anim = 0
+	guardian={}
+	victory=false
 	mobs.clear()
 	effects.clear()
 	drops.clear()
@@ -83,16 +87,15 @@ func setup(data: Dictionary, rules, start_x: float):
 		return
 	for spec in Rules.GROUPS[d.zone]:
 		_spawn(spec[0],Vector2(spec[1],spec[2]))
-	if d.zone == 3 and not d.boss:
-		boss_spawn()
+
 
 func _spawn(id: int, p: Vector2):
 	var spec: Dictionary = model.enemy(id)
 	mobs.append({"pos":p, "home":p, "id":id, "hp":spec.hp, "dir":-1, "hurt":false,
 		"charge":0.0, "wait":.6, "flash":0.0, "slow":0.0, "spec":spec, "alert":false})
 
-func boss_spawn():
-	if d.zone != 3:
+func boss_spawn(tier:int=1):
+	if d.zone != 3 or tier not in range(5):
 		message = "Kō wartet am Schrein."
 		return
 	for m in mobs.duplicate():
@@ -101,6 +104,23 @@ func boss_spawn():
 				stop()
 			mobs.erase(m)
 	_spawn(6, Rules.BOSS_HOME)
+	guardian=mobs.back()
+	guardian.spec=guardian.spec.duplicate()
+	guardian.tier=tier
+	guardian.spec.hp=Gate.HP[tier]
+	guardian.hp=guardian.spec.hp
+	guardian.spec.atk=Gate.ATK[tier]
+	guardian.spec.gold=Gate.GOLD[tier]
+	guardian.challenge=false
+
+func challenge(tier:int):
+	if d.zone!=3 or not guardian.is_empty() or tier not in range(5): return
+	setup(d,model,812)
+	mobs.clear()
+	boss_spawn(tier)
+	guardian.challenge=true
+	target=guardian
+
 
 func _pose(next: String):
 	if state != next:
@@ -142,7 +162,7 @@ func _choose(auto_mode: bool) -> Dictionary:
 	var best := INF
 	var result: Dictionary = {}
 	for m in mobs:
-		if auto_mode and m.id == 6 and d.get("avoid_boss", true):
+		if auto_mode and m.id == 6 and not m.challenge and d.get("avoid_boss", true):
 			continue
 		var score: float = absf(m.pos.x - pos.x)
 		if m.pos.y != pos.y:
@@ -250,6 +270,11 @@ func _step(dt: float):
 		_down()
 	if state == "dead":
 		if anim >= 1.2:
+			if guardian.get("challenge",false):
+				mobs.clear()
+				guardian={}
+				for spec in Rules.GROUPS[3]:
+					_spawn(spec[0],Vector2(spec[1],spec[2]))
 			pos = Vector2(54,0)
 			d.hp = _stats.hp
 			d.mp = 100
@@ -358,11 +383,22 @@ func _impact():
 			_kill(m)
 
 func _kill(m: Dictionary):
+	if not mobs.any(func(entry): return is_same(entry,m)): return
 	var level := int(d.level)
 	var breakdown:Dictionary = {}
 	var old_ember:int=d.get("ember",0)
 	var earned:int = model.kill(d, m.id, breakdown)
-	if d.get("ember",0)>old_ember: _note(m.pos+Vector2(0,-54),"+1 Sternenglut",Color("ffbb57"))
+	if m.id==6:
+		var extra:int=Gate.GOLD[m.tier]-breakdown.gold
+		d.gold+=extra
+		breakdown.gold+=extra
+		d.bestiary_ledger[model.BESTIARY_IDS[6]].gold+=extra
+		d.ember+=Gate.EMBERS[m.tier]-1
+		if not d.has("ko_wins"): d.ko_wins={}
+		d.ko_wins[m.tier]=d.ko_wins.get(m.tier,0)+1
+		guardian={}
+		victory=true
+	if d.get("ember",0)>old_ember: _note(m.pos+Vector2(0,-54),"+%d Sternenglut"%(d.ember-old_ember),Color("ffbb57"))
 	if breakdown.has("sale_gold"):
 		_note(m.pos+Vector2(0,-38),"Verkauf +%d Gold"%breakdown.sale_gold,SUN)
 	var rare := false
@@ -386,7 +422,10 @@ func _kill(m: Dictionary):
 	if level != d.level:
 		message = "Stufe %d erreicht!" % d.level
 	if m.id == 6:
-		message = "Kō verneigt sich. Eine Glocke schweigt."
+		message = "Kō · %s · %d Gold · %d Glut"%[Gate.NAMES[m.tier],Gate.GOLD[m.tier],Gate.EMBERS[m.tier]]
+		if m.challenge:
+			for spec in Rules.GROUPS[3]:
+				_waiting.append({"time":1.2,"id":spec[0],"home":Vector2(spec[1],spec[2])})
 	else:
 		_waiting.append({"time":m.spec.respawn, "id":m.id, "home":m.home})
 	if is_same(m, target):
@@ -405,12 +444,10 @@ func _ai(m: Dictionary, dt: float):
 	if m.charge > 0:
 		m.charge = maxf(0, m.charge - dt)
 		if m.charge == 0:
-			if on_level and dist <= BURST:
-				_hit(Rules.BOSS_DAMAGE * m.spec.atk)
-			m.wait = m.spec.delay
+			Gate.resolve(self,m)
 		return
 	var focus := is_same(m, target)
-	var passive: bool = boss and d.auto and d.get("avoid_boss",true) and not focus
+	var passive: bool = boss and not m.challenge and d.auto and d.get("avoid_boss",true) and not focus
 	if not on_level or passive:
 		m.alert = false
 	elif focus or dist < (103 if boss else 60):
@@ -424,7 +461,7 @@ func _ai(m: Dictionary, dt: float):
 			m.dir = 1 if pos.x > m.pos.x else -1
 			if m.wait <= 0:
 				if boss:
-					m.charge = Rules.BOSS_WINDUP
+					Gate.windup(m,pos.x)
 				else:
 					_hit(m.spec.atk)
 					m.wait = m.spec.delay
@@ -470,7 +507,7 @@ func draw_vfx(c: CanvasItem, origin: Vector2):
 	for m in mobs:
 		var p: Vector2 = origin + m.pos
 		if m.charge > 0:
-			FX.warning(c,p,m.charge / Rules.BOSS_WINDUP,BURST)
+			FX.warning(c,origin+Vector2(m.center,m.pos.y),m.charge/m.wind,m.radius)
 		if m.hurt:
 			FX.hit(c,p-Vector2(0,28 if m.id == 6 else 15),m.flash,tint)
 	if not _victim.is_empty() and anim >= .06 and anim < IMPACT:

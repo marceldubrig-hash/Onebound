@@ -79,6 +79,8 @@ func _initialize():
 	d = model.fresh("Test",0)
 	d.zone = 3
 	f.setup(d,model,948)
+	check(f.guardian.is_empty(),"no automatic guardian")
+	f.boss_spawn()
 	wait_seconds(f,1.1)
 	check(f.mobs.back().charge > 0, "boss telegraph")
 	f.block()
@@ -97,6 +99,7 @@ func _initialize():
 	d.auto = true
 	d.priority = 2
 	f.setup(d,model,945)
+	f.boss_spawn()
 	wait_seconds(f,2)
 	check(not d.boss and f.target.get("id",-1) != 6, "avoid boss")
 	d.avoid_boss = false

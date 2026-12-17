@@ -31,6 +31,7 @@ func _init() -> void:
 	var field := Field.new()
 	hero.zone = 3
 	field.setup(hero,model,812)
+	field.boss_spawn()
 	var boss:Dictionary = {}
 	for mob:Dictionary in field.mobs:
 		if mob.id == 6:

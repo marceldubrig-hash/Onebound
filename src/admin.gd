@@ -35,7 +35,7 @@ func draw(u):
 			_row(u,1,u.zones,"zone",d.zone)
 			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
 			_row(u,3,["Blattmops","Glutspatz","Krabbe","Karpfen","Geist","Fuchs","Kō"],"spawn")
-			_row(u,4,["Boss neu","Alle Gegner neu","Siege 0","+10 Siege","Puk"],"mob")
+			_row(u,4,["Boss neu","Alle Gegner neu","Siege 0","+10 Siege","Puk","Boss-Tor"],"mob")
 		3:
 			_row(u,1,["×0,25","×1","×2","×4","×8"],"speed",SPEEDS.find(u.speed))
 			_row(u,2,["−1 h","5 min","1 h","24 h","72 h","96 h"],"afk")
@@ -254,6 +254,9 @@ func action(u,key:String):
 				1: u.travel(d.zone)
 				2: d.kills = 0
 				3: d.kills += 10
+				5:
+					u.travel(3,828)
+					u.panel=""
 				4:
 					d.erase("puk_saved")
 					u.travel(5,490)

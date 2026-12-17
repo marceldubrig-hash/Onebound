@@ -60,6 +60,8 @@ func layout():
 func persist():
 	if screen!="world" or lab: return true
 	autosave=0
+	if field.guardian.get("challenge",false): d.at_gate=true
+	else: d.erase("at_gate")
 	if gathering.job.is_empty(): d.erase("order")
 	else: d.order={"job":gathering.job,"node":gathering.node_id}
 	if not model.save(slot,d):
@@ -126,6 +128,21 @@ func action(key):
 	ttl=0
 	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key.begins_with("gate:"):
+		if screen!="world" or d.zone!=3 or not field.guardian.is_empty() or field.state in ["dead","respawn"]: return
+		if key=="gate:open" and panel=="":
+			gate.choice=-1
+			panel="gate"
+		elif panel=="gate":
+			var choice:String=key.substr(5)
+			if choice in ["0","1","2","3","4"]: gate.choice=int(choice)
+			elif choice=="enter" and gate.choice in range(5):
+				field.challenge(gate.choice)
+				persist()
+				pending_side=0
+				panel=""
+				music.sfx("gate")
+		return
 	if key.begins_with("puk:"):
 		puk.action(self,key.substr(4))
 		return
@@ -379,10 +396,6 @@ func action(key):
 			var before=d.pots
 			field.heal()
 			music.sfx("heal" if d.pots<before else "denied")
-		"again":
-			field.boss_spawn()
-			field.pos=Vector2(812,0)
-			panel=""
 		"jump":
 			stop_gather()
 			field.jump()
@@ -481,6 +494,9 @@ func _process(delta):
 			var rare: int = field.rare_drop_serial
 			var pots=d.pots
 			field.tick(delta*speed)
+			if field.victory:
+				field.victory=false
+				persist()
 			if level<d.level:
 				music.sfx("level")
 				if level==1: notice("Stufe 2 · Im Beutel kannst du deinen ersten Attributpunkt vergeben.")
