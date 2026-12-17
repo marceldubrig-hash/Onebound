@@ -1,7 +1,36 @@
 extends RefCounted
 # Map ids remain stable for 0.1.1 saves. Entries are ordered west to east.
+# Stable IDs. Edges are explicit, independent of atlas display order.
+const GORGE=5
+const SHAFT=Vector2(628,-68)
+const AREAS={
+	0:{"west":4,"east":1},
+	1:{"west":0,"east":2},
+	2:{"west":1,"east":3},
+	3:{"west":2},
+	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
+	GORGE:{"east":4,"nodes":[4,5],"mining":5}
+}
+
+static func nodes(zone:int)->Array:
+	return AREAS.get(zone,{}).get("nodes",[])
+
+static func underground(zone:int)->bool:
+	return not nodes(zone).is_empty()
+
+static func entry(d:Dictionary,dest:int)->String:
+	if not AREAS.has(dest): return "Unbekanntes Gebiet"
+	var required:int=AREAS[dest].get("mining",0)
+	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
+	if level<required: return "Kupferklamm · Bergbau %d/%d"%[level,required]
+	return ""
+
+static func map_allowed(d:Dictionary,dest:int)->bool:
+	if entry(d,dest)!="": return false
+	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
+
 const ORDER=[4,0,1,2,3]
-const VEINS=[310,550,840,697]
+const VEINS=[310,550,840,697,222,789]
 const COPPER=3
 const COPPER_LEVEL=3
 const COPPER_POWER=3
@@ -12,19 +41,23 @@ static func mining_power(d:Dictionary)->int:
 	return 1+int(pick.get("tier",0))+int(pick.get("plus",0))+int(record.get("talents",{}).get("yield",0))+int(d.get("armor",0))
 
 static func barrier(d:Dictionary,i:int)->String:
-	if d.get("zone",-1)!=4 or i not in range(VEINS.size()): return "Keine Ader an diesem Ort"
-	if i!=COPPER: return ""
+	if i not in nodes(d.get("zone",-1)): return "Keine Ader an diesem Ort"
+	if i<COPPER: return ""
 	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
 	var power:=mining_power(d)
-	if level<COPPER_LEVEL or power<COPPER_POWER:
-		return "Kupfer · Bergbau %d/%d · Abbaukraft %d/%d"%[level,COPPER_LEVEL,power,COPPER_POWER]
+	var required:int=AREAS[d.zone].get("mining",COPPER_LEVEL)
+	var strength:=COPPER_POWER+int(i>COPPER)
+	if level<required or power<strength:
+		return "Kupfer · Bergbau %d/%d · Abbaukraft %d/%d"%[level,required,power,strength]
 	return ""
 
-static func copper(d:Dictionary,amount:int)->String:
-	var reason:=barrier(d,COPPER)
+static func copper(d:Dictionary,amount:int,i:int=COPPER)->String:
+	var reason:=barrier(d,i)
 	if reason!="": return reason
 	if amount<=0: return ""
-	d.seams|=1<<COPPER
+	if i<COPPER: return ""
+	if i>COPPER: amount*=2
+	d.seams|=1<<i
 	d.copper=d.get("copper",0)+amount
 	return "+%d Morgenkupfer"%amount
 
@@ -34,13 +67,12 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
-	var idx=ORDER.find(zone)+side
-	return ORDER[idx] if idx>=0 and idx<ORDER.size() else -1
+	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)
 static func mine(d:Dictionary,i:int)->String:
-	if i==COPPER: return copper(d,1)
+	if i>=COPPER: return copper(d,1,i)
 	if i not in range(3): return "Unbekannte Ader"
 	var first=not (d.seams & (1<<i))
 	d.seams |= 1<<i

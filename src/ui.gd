@@ -277,16 +277,21 @@ func hud(o):
 		icon(pad+52,h-53,"forge","forge",false,"",46)
 		icon(pad+104,h-53,"chest","mine",false,"",46)
 		icon(pad+156,h-53,"wood","professions",false,"",46)
-	elif d.zone==4:
+	elif Routes.underground(d.zone):
 		icon(pad+52,h-53,"mine","dig",true,"",46)
 		icon(pad+104,h-112,"wood","professions",false,"",40)
 		G.paint(self,"rune",Vector2(pad+129,h-30))
 		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
-		for i in Routes.VEINS.size():
+		if d.zone==4:
+			var shaft:=Vector2(o)+Routes.SHAFT
+			var open:bool=Routes.entry(d,Routes.GORGE)==""
+			if shaft.x>=pad+62 and shaft.x<=right-62:
+				btn(shaft.x-61,shaft.y-55,122,38,"Kupferklamm ›" if open else "Bergbau 5 ›","shaft",open)
+		for i in Routes.nodes(d.zone):
 			if gathering.job=="mining" and gathering.node_id==str(i): continue
 			var p=o+Vector2(Routes.VEINS[i],-57)
 			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
-			if i==Routes.COPPER:
+			if i>=Routes.COPPER:
 				center(p.x,p.y-17,"Kupfer",11,gold if Routes.barrier(d,i)=="" else haze)
 			elif not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
 			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
@@ -297,7 +302,7 @@ func hud(o):
 		book.bar(self)
 	icon(right-46,h-53,"jump","jump",false,"",46)
 	if d.zone in [1,2,3]: return
-	var posx=mid if d.zone in [0,4] else mid-42
+	var posx=mid if d.zone==0 or Routes.underground(d.zone) else mid-42
 	G.paint(self,"gold",Vector2(posx-62,h-29))
 	txt(posx-48,h-25,str(d.gold),12,gold)
 	G.paint(self,"ore",Vector2(posx+20,h-29))

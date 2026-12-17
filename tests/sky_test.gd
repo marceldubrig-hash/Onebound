@@ -48,7 +48,7 @@ func run():
 		u.w=size.x
 		u.h=size.y
 		u.mid=int(u.w/2)
-		for zone in 5:
+		for zone in u.Routes.AREAS:
 			u.travel(zone,300)
 			for kind in 4:
 				u.admin.forecast=kind

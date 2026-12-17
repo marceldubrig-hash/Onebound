@@ -143,7 +143,7 @@ func action(key):
 	if key=="forge":
 		artisan.open(d,pack.chosen if panel=="bag" and pack.chosen is int else 0)
 		var known:bool=d.get("moon_pattern",false)
-		artisan.discover(d,bg.sky.night>0.75 and d.zone!=4)
+		artisan.discover(d,bg.sky.night>0.75 and not Routes.underground(d.zone))
 		if not known and d.get("moon_pattern",false):
 			artisan.message="Mondmuster entdeckt · Schau in die Rezepte"
 			persist()
@@ -152,7 +152,7 @@ func action(key):
 	if panel=="forge" and key.begins_with("art:"):
 		var known:bool=d.get("moon_pattern",false)
 		artisan.action(self,key.trim_prefix("art:"))
-		artisan.discover(d,bg.sky.night>0.75 and d.zone!=4)
+		artisan.discover(d,bg.sky.night>0.75 and not Routes.underground(d.zone))
 		if not known and d.get("moon_pattern",false):
 			artisan.message+=" · Mondmuster entdeckt"
 			persist()
@@ -217,13 +217,23 @@ func action(key):
 		d[key]=(int(d.get(key,0))+1)%3
 		persist()
 		return
+	if key=="shaft" and d.zone==4:
+		var reason:=Routes.entry(d,Routes.GORGE)
+		if reason!="":
+			notice(reason)
+			return
+		stop_gather()
+		pending_side=0
+		field.stop()
+		field.nav.walk(Routes.SHAFT)
+		return
 	if key in ["west","east"]:
 		walk_gate(-1 if key=="west" else 1)
 		return
 	if key.begins_with("vein") or key.begins_with("wood_node"):
 		var mining: bool = key.begins_with("vein")
 		var index: int = int(key.right(1))
-		if screen != "world" or (d.zone != 4 if mining else d.zone != 0): return
+		if screen != "world" or (not Routes.underground(d.zone) if mining else d.zone != 0): return
 		var nodes: Array = Routes.VEINS if mining else WOOD_NODES
 		if index < 0 or index >= nodes.size(): return
 		if mining:
@@ -298,8 +308,8 @@ func action(key):
 		else: notice("Noch nicht gefunden")
 		return
 	if key.begins_with("go"):
-		var dest=int(key.right(1))
-		if abs(Routes.ORDER.find(dest)-Routes.ORDER.find(d.zone))<=1 or d.get("visited",1)&(1<<dest):
+		var dest=int(key.substr(2))
+		if Routes.map_allowed(d,dest):
 			travel(dest)
 			panel=""
 			persist()
@@ -398,9 +408,9 @@ func action(key):
 			if not d.workshop and d.gold>=60: d.gold-=60; d.workshop=1
 			elif not d.workshop: notice("Zu wenig Gold")
 		"dig":
-			if d.zone==4:
-				var nearest=0
-				for i in Routes.VEINS.size():
+			if Routes.underground(d.zone):
+				var nearest:int=Routes.nodes(d.zone)[0]
+				for i in Routes.nodes(d.zone):
 					if abs(field.pos.x-Routes.VEINS[i])<abs(field.pos.x-Routes.VEINS[nearest]): nearest=i
 				action("vein"+str(nearest))
 		"socket":
@@ -451,7 +461,7 @@ func _unhandled_input(e):
 			else: field.tap(world_pos)
 func sync_village():
 	var clock:float=d.played+(admin.offset if lab else 0.0)
-	bg.sky.update(clock,d.zone,admin.forecast if lab else -1)
+	bg.sky.update(clock,4 if Routes.underground(d.zone) else d.zone,admin.forecast if lab else -1)
 	village.sync(clock,bg.sky)
 
 func _process(delta):
@@ -498,7 +508,8 @@ func _process(delta):
 			cam=lerpf(cam,clampf(field.pos.x-w*.42,0,maxi(0,1100-w)),1-exp(-delta*8))
 		autosave+=delta
 		if autosave>12 and not lab: persist()
-		bg.zone=d.zone
+		bg.area=d.zone
+		bg.zone=4 if Routes.underground(d.zone) else d.zone
 		bg.w=w
 		bg.h=h
 		bg.cam=round(cam)
@@ -542,12 +553,23 @@ func check_path():
 		stop_gather()
 		pending_side=0
 		return
+	if d.zone==4 and not field.nav.airborne and field.pos.distance_to(Routes.SHAFT)<9:
+		var dest:int=Routes.AREAS[d.zone].upper
+		var reason:=Routes.entry(d,dest)
+		if reason!="":
+			field.nav.walk(Vector2(598,-68))
+			notice(reason)
+			return
+		travel(dest,986)
+		music.sfx("gate")
+		persist()
+		return
 	if field.pos.y!=0: return
 	var side=-1 if field.pos.x<=34 else (1 if field.pos.x>=1066 else 0)
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
-			travel(dest,1000 if side<0 else 100)
+			travel(dest,566 if d.zone==Routes.GORGE else (1000 if side<0 else 100))
 			field.dir=side
 			music.sfx("gate")
 			persist()
@@ -558,7 +580,7 @@ func check_path():
 		gathering.start(d,"fishing","pond")
 		to_pond=false
 		music.sfx("cast")
-	if d.zone==4 and vein>=0 and not field.nav.walking and abs(field.pos.x-Routes.VEINS[vein])<6:
+	if Routes.underground(d.zone) and vein>=0 and not field.nav.walking and abs(field.pos.x-Routes.VEINS[vein])<6:
 		field.stop()
 		gathering.start(d,"mining",str(vein))
 		vein=-1
@@ -579,8 +601,8 @@ func advance_gather(delta:float) -> void:
 	if field.state in ["dead","respawn","run","jump","climb"]:
 		stop_gather()
 		return
-	if gathering.job=="mining" and gathering.node_id=="3":
-		var reason:=Routes.barrier(d,Routes.COPPER)
+	if gathering.job=="mining" and int(gathering.node_id)>=Routes.COPPER:
+		var reason:=Routes.barrier(d,int(gathering.node_id))
 		if reason!="":
 			stop_gather()
 			notice(reason)
@@ -593,8 +615,8 @@ func advance_gather(delta:float) -> void:
 		music.sfx("catch")
 		field.effects.append({"pos":field.pos+Vector2(45,-25),"text":say,"color":gold,"life":1.25})
 		return
-	if result.job=="mining" and int(result.node_id)==Routes.COPPER:
-		say=Routes.copper(d,result.amount)
+	if result.job=="mining" and int(result.node_id)>=Routes.COPPER:
+		say=Routes.copper(d,result.amount,int(result.node_id))
 	elif result.job=="mining":
 		var previous_ore: int = d.ore
 		var previous_crystals: int = d.crystals

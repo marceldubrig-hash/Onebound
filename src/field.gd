@@ -79,7 +79,7 @@ func setup(data: Dictionary, rules, start_x: float):
 	_shield = 0
 	_queued = false
 	_stats = model.stats(d)
-	if d.zone in [0,4]:
+	if d.zone==0 or preload("res://src/routes.gd").underground(d.zone):
 		return
 	for spec in Rules.GROUPS[d.zone]:
 		_spawn(spec[0],Vector2(spec[1],spec[2]))

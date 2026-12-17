@@ -1,6 +1,6 @@
 extends RefCounted
 # Per-slot binary envelope. Object deserialization is deliberately disabled.
-const VERSION = 5
+const VERSION = 6
 const MAX_BYTES = 2 * 1024 * 1024
 const MAX_REVISION = 9_000_000_000_000_000
 var root := "user://"
@@ -43,7 +43,7 @@ func _inspect(file:String, slot:int) -> Dictionary:
 	var zone = hero.get("zone",0)
 	if not hero.get("nick") is String or not hero.get("job") is int or hero.job not in range(4):
 		return {}
-	if not level is int or level < 1 or level > 105 or not zone is int or zone not in range(5):
+	if not level is int or level < 1 or level > 105 or not zone is int or not preload("res://src/routes.gd").AREAS.has(zone):
 		return {}
 	if version == 1 and hero.has("coins"):
 		if not hero.has("gold"):

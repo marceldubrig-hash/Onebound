@@ -58,5 +58,50 @@ func run():
 	u.model.store.write(2,old)
 	var legacy=u.model.load_slot(2)
 	check(legacy.weapon==0 and legacy.weapons==1 and not legacy.helm and legacy.boss,"old slot")
+	u.action("shaft")
+	check(not u.field.nav.walking and u.d.zone==4,"profession gate")
+	u.d.professions={"mining":{"level":5,"talents":{"yield":3}}}
+	u.action("go5")
+	check(u.d.zone==4,"no map bypass")
+	u.action("shaft")
+	for n in 500:
+		u.field.tick(.033)
+		u.check_path()
+		if u.d.zone==5: break
+	check(u.d.zone==5 and u.field.pos.x==986,"upper shaft arrival")
+	check(u.model.load_slot(1).zone==5,"zone 5 save")
+	check(u.field.nav.ladders.size()==3 and u.field.mobs.is_empty(),"gorge layout")
+	for dim in [Vector2i(711,320),Vector2i(640,594)]:
+		root.size=dim*2
+		u._process(.02)
+		await process_frame
+		await process_frame
+		check(u.buttons.any(func(b): return b[1]=="vein5"),"gorge touch")
+		check(not u.buttons.any(func(b): return b[1]=="vein0"),"no mine leak")
+	var remote=u.d.duplicate(true)
+	remote.order={"job":"mining","node":"0"}
+	var snap=remote.duplicate(true)
+	u.model.offline(remote,120)
+	check(remote==snap,"foreign vein rejected")
+	remote.order.node="4"
+	u.model.offline(remote,120)
+	check(remote.get("copper",0)>0 and remote.zone==5,"local offline")
+	u.action("vein5")
+	for n in 220: u._process(.033)
+	check(u.d.get("copper",0)>=2,"gorge harvest")
+	u.action("east")
+	for n in 300:
+		u.field.tick(.033)
+		u.check_path()
+		if u.d.zone==4: break
+	check(u.d.zone==4 and u.field.pos.x==566,"safe return")
+	u.action("go5")
+	check(u.d.zone==5,"visited fast travel")
+	u.action("go4")
+	u.d.professions.mining.level=1
+	u.action("go5")
+	check(u.d.zone==4,"map rechecks skill")
+	check(not u.Routes.map_allowed(u.d,999),"unknown destination")
+	u.music.shutdown()
 	print("ROUTES ",count," checks, failures ",failures)
 	quit(1 if failures else 0)

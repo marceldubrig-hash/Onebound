@@ -1,5 +1,6 @@
 extends Node2D
 ## Aprikosenlicht • pixel landscapes. Bake scenery once per viewport and biome.
+var area:=-1
 var zone := 0
 var cam := 0.0
 var w := 640
@@ -44,7 +45,12 @@ func _pine(x:int,y:int,s:int,c:int):
 		_r(x-half,y-s+j,2*half,2,c)
 
 
-const ORE := preload("res://src/routes.gd").VEINS
+const RouteData=preload("res://src/routes.gd")
+const ORE := RouteData.VEINS
+func ore_positions()->Array:
+	var points:Array=[]
+	for i in RouteData.nodes(area if area>=0 else zone): points.append(ORE[i])
+	return points
 const MINE := 4
 
 func _cavern():
@@ -167,7 +173,7 @@ func _timbers(y:int):
 	_casks(980,y)
 
 func _ore(x:int,y:int):
-	var cuts := [0x783c36,0xc45c38,0xffab5c,0xffedb5] if x==ORE[3] else [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
+	var cuts := [0x783c36,0xc45c38,0xffab5c,0xffedb5] if x in [ORE[3],ORE[4],ORE[5]] else [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
 	_oval(x,y-7,23,9,0x15162f)
 	_oval(x,y-8,20,7,0x484477)
 	_crystal(x-6,y-5,21,-0.52,cuts)
@@ -237,9 +243,9 @@ func _sparkles(pan:int):
 				draw_rect(Rect2(px+4-j,center-4+j,2,2),Color("e7a669"))
 				draw_rect(Rect2(px-3+j,center-7+int(j*j*0.066),2,2),Color("cef9ff"))
 	if zone==MINE:
-		for x in ORE:
+		for x in ore_positions():
 			for r in [16,22,28]:
-				draw_circle(Vector2(x-pan,_floor_y-15),r,Color(Color("ff8735") if x==ORE[3] else Color("2ef7ff"),0.06+0.027*sin(t*2+x)))
+				draw_circle(Vector2(x-pan,_floor_y-15),r,Color(Color("ff8735") if x in [ORE[3],ORE[4],ORE[5]] else Color("2ef7ff"),0.06+0.027*sin(t*2+x)))
 			for i in range(3):
 				var px:int = x-pan+i*13-14
 				var py := _floor_y-21-int(8*sin(i+t*2))-i*5
@@ -553,7 +559,15 @@ func _foreground():
 	_windows.clear()
 	var y := _floor_y
 	if zone==MINE:
-		_timbers(y)
+		if area==5:
+			for x in [54,151,341,487,620,876,993]:
+				var rise:=_dice(65,148)
+				_crystal(x,y+8,rise,-0.24,[0x382440,0x743c48,0xb56147,0xf6a461])
+				_crystal(x+18,y+5,int(rise*.73),.3,[0x26263b,0x364254,0x407577,0x7db799])
+			for x in [306,605,918]:
+				_r(x-1,0,3,y-136,0x643736)
+				_lamp(x,y-136)
+		else: _timbers(y)
 	elif zone != 2:
 		for i in range(160):
 			var x := _dice(0,1100)
@@ -624,16 +638,17 @@ func _foreground():
 		_bank(960,y,144)
 	else:
 		_bank(0,y,1104)
-	var bridge=preload("res://data/encounters.gd").BRIDGES[zone]
+	var bridge=preload("res://data/encounters.gd").BRIDGES[area if area>=0 else zone]
 	_bridge(bridge[0],y-68,bridge[1])
 	_lamp(bridge[0]+3,y-54)
 	_lamp(bridge[0]+bridge[1]-9,y-54)
 	for rung in bridge[2]: _ladder(rung-394,y)
 
+	if zone==MINE and area!=5: _portal(628,y-68)
 	for x in _portals():
 		_portal(x,y)
 	if zone==MINE:
-		for x in ORE:
+		for x in ore_positions():
 			_ore(x,y)
 
 func _ladder(dx:int,y:int):
@@ -651,9 +666,9 @@ func _ladder(dx:int,y:int):
 func _draw():
 	if w < 1 or h < 90:
 		return
-	if _key != Vector3i(zone,w,h):
-		_key = Vector3i(zone,w,h)
-		_rng.seed = 19871 + zone
+	if _key != Vector3i(area if area>=0 else zone,w,h):
+		_key = Vector3i(area if area>=0 else zone,w,h)
+		_rng.seed = 19871 + (area if area>=0 else zone)
 		_floor_y = h-78
 		_horizon()
 		_sky = ImageTexture.create_from_image(_canvas)

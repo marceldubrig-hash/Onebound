@@ -238,7 +238,7 @@ func action(u,key:String):
 				u.field.pos = Vector2(835,0)
 				d.avoid_boss = false
 			else:
-				if d.zone in [0,4]:
+				if d.zone in [0,4,5]:
 					u.travel(1)
 				if u.field.mobs.size() < 24:
 					var x := clampf(u.field.pos.x+72,15,1084)

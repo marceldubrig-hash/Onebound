@@ -116,7 +116,7 @@ func buy(d:Dictionary,index:int)->bool:
 	return true
 
 func available(d:Dictionary)->bool:
-	return d.zone!=4 and weather>0 and d.get("finds",{}).get(d.zone*4+weather)!=day
+	return not R.underground(d.zone) and weather>0 and d.get("finds",{}).get(d.zone*4+weather)!=day
 
 func collect(d:Dictionary)->bool:
 	if not available(d): return false
@@ -210,7 +210,7 @@ func people(u,o:Vector2):
 
 func events(u,o:Vector2):
 	if u.d.zone==0 and ferry(u.d): draw_boat(u,o)
-	if u.d.zone==4: return
+	if R.underground(u.d.zone): return
 	if available(u.d):
 		var p:=o+Vector2(SITES[u.d.zone],-80+roundi(3*sin(u.time*2)))
 		if p.x>24 and p.x<u.w-24:
@@ -274,17 +274,19 @@ func draw(u):
 
 func map_info(u):
 	var d:Dictionary=u.d
-	u.center(268,19,"Tag %d   ·   %s   ·   %s       Mio → %s"%[day+1,clock_label(),"Unter Tage" if d.zone==4 else WEATHER[weather],R.NAMES[merchant()]],13,u.gold,520)
+	u.center(268,19,"Tag %d   ·   %s   ·   %s       Mio → %s"%[day+1,clock_label(),"Unter Tage" if R.underground(d.zone) else WEATHER[weather],R.NAMES[merchant()]],13,u.gold,520)
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
 	if d.boss and d.zone==3: u.btn(128,164,280,42,"Kō erneut herausfordern","again",true)
 	elif ferry(d): u.btn(85,163,366,43,"Regenfähre → "+R.NAMES[2-d.zone],"live:ferry",true)
+	elif d.get("visited",1)&(1<<R.GORGE):
+		u.btn(85,163,366,43,"Sternmine → Kupferklamm","go5",d.zone==R.GORGE)
 	else: u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
 
 func moth_visible(d:Dictionary)->bool:
 	return d.zone==0 and hour>=21 and hour<23 and d.get("moth_day",-1)!=day
 
 func wildlife(u,o:Vector2):
-	if u.d.zone==4: return
+	if R.underground(u.d.zone): return
 	var t:float=u.time
 	var light:Color=u.bg.sky.light
 	var breeze:float=u.bg.sky.weather.x

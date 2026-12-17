@@ -15,7 +15,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		var job:String=order.get("job","")
 		var node:String=order.get("node","")
 		if job=="mining":
-			if node not in ["0","1","2","3"]: return "Unbekannte Ader"
+			if not node.is_valid_int() or str(int(node))!=node: return "Unbekannte Ader"
 			var reason:=Routes.barrier(d,int(node))
 			if reason!="": return reason
 		if job=="mining" or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or (job=="fishing" and d.zone==0 and node=="pond"):
@@ -27,7 +27,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 					d.wood=int(d.get("wood",0))+result.amount
 					return "Holzfällen · %d Holz"%result.amount
 				"mining":
-					if int(node)==Routes.COPPER: return Routes.copper(d,result.amount)
+					if int(node)>=Routes.COPPER: return Routes.copper(d,result.amount,int(node))
 					var ore:int=d.ore
 					var crystals:int=d.crystals
 					var runs:int=result.cycles
