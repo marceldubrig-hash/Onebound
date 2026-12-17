@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 17.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.11.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.12.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-14a IN ARBEIT – bewusster Eintritt zu Kō, fünf Stufen mit eigenen Phasen und Belohnungen. Danach Karten 7–32 und weitere Systeme nach Abhängigkeiten.
+14b OFFEN – Windläufer auf Stufe 12 Hardcore und Stufe 18 Albtraum untersuchen. In tests/gate_balance.gd Treffer, Tränke, LP und Schutz protokollieren, Ausrüstung und Attributverteilung kontrolliert variieren. Erst danach Balance anpassen. Anschließend W1 Gebiet 7, weitere Verzweigungen und restliche Arbeit nach Abhängigkeiten.
 
 ## Aktive Arbeit
 
@@ -23,7 +23,7 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - 11 IN ARBEIT – Restabnahme Kategorien, Such- und Sortierkombinationen, Favoriten, Sperren, Vergleich und Lager auf beiden Displays. Taschen siehe 11b.
 - 12 IN ARBEIT – Klassenempfehlungen, Erstnutzerführung und Lesbarkeit auf Hardware abnehmen. Vorschau siehe 12a.
 - 13 IN ARBEIT – Mindestens zwölf aktive Fähigkeiten pro Grundklasse, sechs ausrüstbar, passive Fähigkeiten und Ultimate. intelligente Auto-Nutzung je Fähigkeit, Rotationen, solo-taugliche Unterstützung, anspruchsvolle Meisterschaften. Konkrete Rangfolge noch vorläufig.
-- 14 IN ARBEIT – Handgefertigte Dungeons, Gegner, Rätsel, Geheimnisse, Boss-Tore ausschließlich mit bewusster Wahl Leicht / Normal / Schwer / Hardcore / Albtraum, eigene Mechaniken, Phasen und Belohnungen je Stufe.
+- 14 IN ARBEIT – Balanceprüfung Kō siehe 14b. Handgefertigte Dungeons, variable Gegner, Rätsel, Geheimnisse, seltene Beute und weitere Boss-Tore offen.
 - 15 IN ARBEIT – Tag/Nacht, regionales Wetter, NPC-Routinen und Gedächtnis. wichtige Händler und Schmied immer erreichbar, nachts ggf. Schlafkleidung/Dialog. Wechselnde Angebote, Wanderer, Wetter- und Zeitereignisse, weltübergreifende Geheimnisse.
 - 16 OFFEN – Reguläres Maximallevel 100, Ziel mindestens etwa zwölf Monate. Prestigelevel 101–105, je ungefähr derselbe Aufwand wie 1–100, insgesamt etwa sechs Jahre. exklusive Belohnungen. Keine künstliche Echtzeitsperre als Ersatz für Balancing.
 - 17 OFFEN – Offline-Wirtschaft mit Angebot/Nachfrage, regionalen Spezialitäten, Handelsrouten, Händlern, Beziehungen, Lieferungen und Produktion. Realer Spielerhandel höchstens später.
@@ -83,3 +83,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1a ABGESCHLOSSEN · 48b28d96839f9676c851185f3394d9d0a21d2170 · Vierte Ader bei x=697, Kupfergrafik und Glühen, Bergbau 3 und Kraft 3 getrennt, Werkzeuge, Rüstung und Talent, Abbruch nach Kraftverlust. Verarbeitung von 2 Kupfer zu 10 Erz, Lager, optionales Feld copper in v5. Vorläufige Werte siehe README. Admin → Berufe → Kupfer. 19 Suites + play + lifecycle grün, away 96, gather_route 24, inventory 1662, skills 2561. Hardware offen.
 - W1b ABGESCHLOSSEN · 3fc51ba6beb1a61444834c6a479b7a8080cfd7ac · Register für Wege und gültige Zonen, Klamm über obere Plattform mit Bergbau 5, Rückweg ohne Sperre, Abbaukraft 4 für zwei ergiebige Adern. Save v6, .v5-Archiv und ortsgebundene Offline-Aufträge. 19 Suites + play + lifecycle grün, routes 49, Save 16, sky 124. ARM64 QA 11 technisch paketgeprüft, keine Installation. Siehe QA-0.2.0-qa.11.md. Begegnung und visuelle Abnahme der Klamm separat offen.
 - W1c ABGESCHLOSSEN · e7fedc2bfa304c915939f1a2f042b8770a28348a · Puk auf der oberen Brücke, animierter Lampenwart, logisches Riegelrätsel ohne Zeitdruck, Fehleingaben kostenlos. Einmalig ein Schutzsiegel, optionales Slotfeld puk_saved (v6, fehlt = ungelöst). Labor Welt → Puk. 19 Suites + play + lifecycle grün, village 606 und admin 144. Headless, Hardware und Art-Finish offen.
+- 14a ABGESCHLOSSEN · a7601500f6a32b904fa878dbb808aabf521346b6 · Bewusster Eintritt, drei mögliche Phasen, fünf Varianten, Siegprämien, Bossleiste, Labor Welt → Boss-Tor. Bestehende boss-Markierung erhalten, optionale v6-Felder ko_wins und at_gate. 20 Suites + play + lifecycle grün, Gate 153, 1.200 Vergleichsläufe. ARM64 QA 12 paketgeprüft, kein physischer Test. Siehe QA-0.2.0-qa.12.md. Klassenbalance separat offen.
