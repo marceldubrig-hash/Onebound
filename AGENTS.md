@@ -1,0 +1,7 @@
+# ONEBOUND – verbindlicher Einstieg für Entwicklungsagenten
+Deutschsprachiges Offline-Idle-RPG, Godot 4/GDScript, Galaxy Z Fold7. Projektinhaber Marcel Ubrig.
+1. Lies [Masterplan](docs/MASTERPLAN.md) vollständig. Neueste World & UI Ergänzung überschreibt ältere widersprüchliche Regeln (insbesondere Bossstufen). Entscheidungen 1–50 bleiben erhalten. Vorschläge nicht als verbindlich ausgeben.
+2. Lies [Status](docs/DEVELOPMENT_STATUS.md) und [Übergabe](docs/ASTRA_HANDOVER.md). Prüfe tatsächlichen HEAD, Code und Tests.
+3. Fachvorgaben: [Welt](docs/WORLD_01.md), [UI](docs/UI_DESIGN.md), [Grafik](docs/ART_AND_ANIMATION.md), [Progression](docs/PROGRESSION.md), [QA](docs/QUALITY_ASSURANCE.md).
+4. Bestehende Architektur, funktionierende Systeme und Saves erhalten. Keine leeren Platzhalter, keine unnötigen Neuentwicklungen. Eigenständig implementieren, testen, committen und Status pflegen. Nutzer erst zur Gesamtabnahme einbeziehen. Nur unverzichtbare Fragen stellen. Keine bezahlten Dienste, keine kopierten Assets, kein Zucc.
+5. Historische README/Roadmap/Projektbibel/Designentscheidungen und QA bleiben Quellen zum Iststand, nicht Vorrang vor dem Master. 32 Gebiete, fünf Bossstufen, IdleOn-UI und Terraria-Lebendigkeit sind verbindlich. Keine falschen Fertigmeldungen.
