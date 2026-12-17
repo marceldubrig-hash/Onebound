@@ -48,12 +48,20 @@ static func power(d:Dictionary,i:int,low:bool)->float:
 	if i==10 and low: f*=2
 	return f
 
+# Equal priorities rotate only after a committed automatic cast.
+# The hero keeps the next bar position across pauses and offline intervals.
+static func advance_rotation(d:Dictionary,cast:int):
+	if not d.get("rotate_skills",false): return
+	var slot:int=d.bar.find(cast)
+	if slot>=0: d.next_skill=(slot+1)%d.bar.size()
+
 static func pick(d:Dictionary,timers:Array,boss:bool,group:bool,hp:float,low:bool)->int:
 	if not d.auto_skill: return -1
 	var best:=-1
 	var score:=-1
-	for id in d.bar:
-		var i:int=id
+	var start:int=d.get("next_skill",0) if d.get("rotate_skills",false) else 0
+	for slot in d.bar.size():
+		var i:int=d.bar[posmod(start+slot,d.bar.size())]
 		var rule:int=d.rules[i]
 		if timers[i]>0 or MP[i]>d.mp or rule==0: continue
 		if (rule==3 and not boss) or (rule==4 and hp>=0.45) or (rule==5 and not group): continue

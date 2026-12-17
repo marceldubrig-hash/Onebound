@@ -16,6 +16,7 @@ func handle(u,key:String):
 		var old:int=d.bar.find(selected)
 		if old>=0: d.bar[old]=d.bar[slot]
 		d.bar[slot]=selected
+		d.erase("next_skill")
 		u.field.stop()
 	elif key=="rule": d.rules[selected]=(d.rules[selected]+1)%T.RULES.size()
 	elif key=="study":

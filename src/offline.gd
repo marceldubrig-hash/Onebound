@@ -115,6 +115,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		d.hp = roundi(hp)
 		d.pots = pots
 		if spell:
+			T.advance_rotation(d,chosen)
 			timers[chosen]=T.CD[chosen]
 			d.mp-=T.MP[chosen]
 			if chosen in [5,9]: d.mp+=24 if chosen==5 else 12

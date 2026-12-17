@@ -88,6 +88,42 @@ func run():
 		d.rules[0]=rule
 		check(T.pick(d,times,true,true,.2,true)==0,"positive")
 		check((T.pick(d,times,false,false,1,false)==0)==(rule==2),"negative")
+	var live=d.duplicate(true)
+	live.auto=true
+	live.rotate_skills=true
+	live.rules.fill(2)
+	var duel=Field.new()
+	duel.setup(live,m,170)
+	duel.target=duel.mobs[0]
+	duel.target.hp=9999
+	duel.tick(.1)
+	check(duel.cast==live.bar[0] and live.next_skill==1,"live automatic rotation")
+	duel.special(live.bar[2])
+	for frame in 90:
+		duel.tick(1.0/60)
+		if not duel._queued: break
+	check(live.next_skill==1 and duel.cast==live.bar[2],"manual does not move cursor")
+	var cycle=d.duplicate(true)
+	cycle.rules.fill(2)
+	cycle.rotate_skills=true
+	for n in 12:
+		var picked=T.pick(cycle,times,false,false,1,false)
+		check(picked==cycle.bar[n%6],"round robin")
+		T.advance_rotation(cycle,picked)
+	times[cycle.bar[0]]=1
+	check(T.pick(cycle,times,false,false,1,false)==cycle.bar[1],"skip cooldown")
+	times.fill(0)
+	cycle.rules.fill(1)
+	cycle.next_skill=4
+	check(T.pick(cycle,times,false,false,.2,false)==3,"heal before rotation")
+	cycle.rules.fill(2)
+	cycle.auto=true
+	cycle.next_skill=0
+	cycle.hp=m.stats(cycle).hp
+	cycle.mp=100
+	m.offline(cycle,6)
+	check(cycle.kills>0 and cycle.next_skill>0,"offline committed rotation")
+	check(m.save(2,cycle) and m.load_slot(2).next_skill==cycle.next_skill,"rotation reload")
 	d.rules.fill(1)
 	check(T.pick(d,times,false,false,.2,false)==3,"heal before offense")
 	check(T.pick(d,times,true,false,1,false)==11,"ultimate")
@@ -122,6 +158,11 @@ func run():
 			check(d.bar[3]==0 and d.bar.count(0)==1,"swap")
 			await tap("tech:rule")
 			await tap("close")
+	u.action("automation")
+	await tap("rotate_skills")
+	check(d.rotate_skills and d.next_skill==0,"toggle on")
+	await tap("rotate_skills")
+	check(not d.rotate_skills,"toggle off")
 	u.action("tech")
 	u.action("tech:study")
 	u.action("tech:learn")
@@ -132,6 +173,11 @@ func run():
 	await tap("cast:10")
 	u.field.tick(.3)
 	check(T.uses(d,10)==1,"cast button")
+	u.action("admin")
+	u.action("adm:pocket2")
+	check(u.d.rotate_skills and u.panel=="automation","lab rotation")
+	u.action("leave_lab")
+	check(not u.d.rotate_skills,"lab rotation isolated")
 	u.music.shutdown()
 	await create_timer(.3).timeout
 	u.queue_free()

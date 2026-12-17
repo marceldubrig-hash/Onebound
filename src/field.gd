@@ -291,7 +291,8 @@ func _step(dt: float):
 				_victim = target
 				_swing_wait = _stats.delay
 				var chosen:=queued if _queued else -1
-				if chosen<0 and d.auto and d.auto_skill:
+				var automatic:bool=chosen<0 and d.auto and d.auto_skill
+				if automatic:
 					var group:=false
 					for m in mobs:
 						if not is_same(m,target) and m.pos.y==target.pos.y and absf(m.pos.x-target.pos.x)<=100:
@@ -301,6 +302,7 @@ func _step(dt: float):
 				_queued=false
 				if chosen>=0 and timers[chosen]<=0 and d.mp>=Tech.MP[chosen]:
 					cast=chosen
+					if automatic: Tech.advance_rotation(d,cast)
 					d.mp-=Tech.MP[cast]
 					timers[cast]=float(Tech.CD[cast])
 					cooldown=timers[0]

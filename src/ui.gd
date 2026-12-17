@@ -386,8 +386,11 @@ func dialog():
 			btn(273,6,258,43, "Fähigkeiten   "+("an" if d.auto_skill else "aus"),"auto_skill",d.auto_skill)
 			btn(4,57,258,43,"Heiltrank unter %d %%"%d.threshold,"threshold")
 			btn(273,57,258,43,"Boss meiden","avoid_boss",d.avoid_boss)
-			btn(4,109,527,43,"Zielwahl   ·   "+["Nächster Gegner","Wenig Leben","Boss zuerst"][d.priority],"priority")
-			center(268,180,"Offline bis zu 72 h bei 85 % Effizienz. Keine Bosskämpfe.",12,mint)
+			btn(4,109,258,43,"Ziel   ·   "+["Nächster Gegner","Wenig Leben","Boss zuerst"][d.priority],"priority")
+			var rotate:bool=d.get("rotate_skills",false)
+			btn(273,109,258,43,"Rotation   ·   "+("ab Platz %d"%(d.get("next_skill",0)+1) if rotate else "aus"),"rotate_skills",rotate)
+			center(268,166,"Bei gleicher Priorität wechseln sich bereite Techniken ab.",11,haze)
+			center(268,181,"Offline bis zu 72 h bei 85 % Effizienz. Keine Bosskämpfe.",11,mint)
 			btn(5,188,525,34,"Fähigkeiten und Auto-Regeln","tech")
 		"map":
 			box(40,70,451,3,slate)

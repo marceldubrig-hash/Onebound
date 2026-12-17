@@ -338,6 +338,10 @@ func action(key):
 		"eco": eco=not eco; options()
 		"save":
 			if persist(): notice("Reise gespeichert")
+		"rotate_skills":
+			d.rotate_skills=not d.get("rotate_skills",false)
+			d.next_skill=0
+			persist()
 		"auto","auto_skill","avoid_boss":
 			d[key]=not d[key]
 			if key=="auto" and not d.auto: field.stop()
