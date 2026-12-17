@@ -1,4 +1,4 @@
-# ONEBOUND 0.1.1 · Balance und Testlabor
+# ONEBOUND 0.1.2 · Balance und Testlabor
 
 ## Stand und Zuständigkeit
 
@@ -11,7 +11,7 @@ Mit n = Level − 1 gelten folgende Regeln.
 - EP für den nächsten Rang = 48 + 14n + 3n². Jeder Aufstieg füllt LP und MP und gibt einen Fertigkeitspunkt. EP verfallen ab Level 99.
 - Für reguläre Gegner gelten nach Herkunftsgebiet die EP-Grenzen 12, 18 und 25. Auf den letzten vier Stufen vor jeder Grenze beträgt die Ausbeute 80, 60, 40 und 20 Prozent, auf ganze Punkte gerundet. Der letzte Sieg gibt genau die noch fehlenden Punkte, falls sonst die Grenze überschritten würde. Danach bleiben Gold, Materialien, Meisterschaft und Beute verfügbar. Der Kampfeffekt zeigt dann Gold. Kō gewährt aktiv bis Level 99 volle 320 EP, beim letzten Aufstieg höchstens die noch fehlenden Punkte.
 - LP = Klassenbasis + 9n. Verteidigung = Klassenbasis + abgerundet(n / 3) + 3 × Rüstungsstufe.
-- Angriff = Klassenbasis + 2n + 3 × Waffenstufe + 2 × Sockelrang + Affix + Meisterschaft. Meisterschaft steigt mit der abgerundeten Quadratwurzel aus Siegen / 50 bis maximal 10 Bonusangriff.
+- Angriff = 3 × Waffentyp (0 bis 2) + Klassenbasis + 2n + 3 × Waffenstufe + 2 × Sockelrang + Affix + Meisterschaft. Meisterschaft steigt mit der abgerundeten Quadratwurzel aus Siegen / 50 bis maximal 10 Bonusangriff.
 - Trefferchance 95 %. Kritischer Schaden ×1,75. Die vier Klassen unterscheiden sich auch bei Spezialtreffern, siehe `src/field.gd`.
 - Pro Sieg gibt es festes Gold und unabhängige Chancen auf Erz, Bücher, Runen und Rüstung. Eine Rüstung schaltet die jeweilige Stufe dauerhaft frei. Bei Rüstungsfunden wird zusätzlich der beste bisherige Angriffszusatz aus gleichverteilten Würfen von 1 bis 3 behalten. Kō garantiert ein Buch, eine Rune und die höchste Rüstung (interner Index 2, im Labor Rüstung III). Ein Sammlungseintrag pro Gegnertyp zählt die Siege.
 - Bei Waffenstufe p kostet ein Versuch 10 × (p + 1) Gold und 1 + abgerundet(p / 2) Erz. Chancen ab +0 betragen 100, 100, 95, 85, 75, 65, 55, 45 und 35 Prozent. Nach drei Fehlschlägen gelingt der nächste reguläre Versuch garantiert. Fehlschläge verbrauchen die Kosten und erhalten die Stufe. Bei +9 ändern sich weder Material noch Gold.
@@ -32,7 +32,7 @@ Die Simulation ist eine Näherung. Flächenwirkung, Sonderheilung, Verlangsamung
 
 ## Labor bedienen
 
-Unter Figur die Klasse wechseln, Stufen verändern, Heilung testen oder einen Tod auslösen. Unter Schmiede zuerst Vorrat füllen. Direkte Auswahl setzt +0 bis +9 ohne Kosten und löscht den Fehlerzähler. Erzwungene Versuche verwenden den normalen Preis. Für den Pechschutz +8 wählen, dreimal Fehler erzwingen und dann regulär schmieden. Bei +9 erneut versuchen und den unveränderten Kontostand prüfen.
+Unter Figur die Klasse wechseln, Stufen verändern, Heilung testen oder einen Tod auslösen. Unter Schmiede zuerst Vorrat + Waffen. Direkte Auswahl setzt +0 bis +9 ohne Kosten und löscht den Fehlerzähler. Erzwungene Versuche verwenden den normalen Preis. Für den Pechschutz +8 wählen, dreimal Fehler erzwingen und dann regulär schmieden. Bei +9 erneut versuchen und den unveränderten Kontostand prüfen.
 
 Welt bietet Gebietswechsel, Queststufen, Siegzähler, einzelne Gegner und den Boss. Zeit & Tests bietet Zeitlupe bis achtfache Geschwindigkeit, manuelle Offline-Zeiträume, Tränke, Auto-Kampf und eine temporäre Kopie der Figur. Für die Zeitprobe ein Kampfgebiet wählen und Auto-Kampf einschalten. Die Testkopie umfasst Heldendaten und Inventar. Beim Wiederherstellen starten Gegner und Position im Gebiet neu. Labor verlassen lädt den ursprünglichen Spielstand über das Hauptmenü des Labors. Die Laborfunktionen selbst rufen keine Speicherfunktion auf.
 

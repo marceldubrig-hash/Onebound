@@ -1,4 +1,4 @@
-# Bewegung und Kampf • Build 0.1.1
+# Bewegung und Kampf • Build 0.1.2
 
 ## So spielt sich der Abschnitt
 

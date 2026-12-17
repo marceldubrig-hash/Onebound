@@ -5,7 +5,7 @@ var field = preload("res://src/field.gd").new()
 var admin = preload("res://src/admin.gd").new()
 var speed := 1.0
 var jobs := ["a","b","c","d"]
-var zones := ["A","B","C","D"]
+var zones := ["A","B","C","D","E"]
 var panel := "admin"
 var slot := 2
 var d:Dictionary

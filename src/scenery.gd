@@ -40,8 +40,215 @@ func _pine(x:int,y:int,s:int,c:int):
 		var half := _dice(1,2)+int(j*0.21)
 		_r(x-half,y-s+j,2*half,2,c)
 
+
+const ORE := [310,550,840]
+const MINE := 4
+
+func _cavern():
+	# Far geode, faceted shafts of light and a distant abandoned cableway.
+	var night := Color("171332")
+	var mist := Color("43869d")
+	for i in range(64):
+		var mid := 0.6+0.4*float(i)/64
+		var c := night.lerp(mist,mid*smoothstep(0,51,i))
+		_canvas.fill_rect(Rect2i(0,int(h*i/64.0),w,ceili(h/64.0)+1),c)
+	for x in range(0,w,2):
+		var crest := int(_floor_y*(0.6+0.15*sin(x*0.022)+0.04*cos(x*0.091)))+_dice(-2,2)
+		_r(x,crest,2,h-crest,0x354a70)
+		if x%10==0:
+			_r(x,crest-_dice(3,30),7,36,0x354a70)
+	for x in range(0,w,41):
+		var base := int(_floor_y*0.57)+roundi(10*sin(x*0.017))
+		_r(x,base,6,h-base,0x282e55)
+		for j in range(41):
+			var line := roundi(10*sin((x+j)*0.017))
+			_r(x+j,int(_floor_y*0.57)+line,1,6,0x282e55)
+			_r(x+j,int(_floor_y*0.57)+line-5,1,1,0x282e55)
+			_r(x+j,base+j,1,4,0x282e55)
+			_r(x+j,base+42-j,1,4,0x282e55)
+		if x%123==0:
+			_r(x,base-9,3,5,0xffbb60)
+			_r(x+1,base-8,1,2,IVORY)
+	for x in range(0,w+30,30):
+		var base := _dice(12,maxi(20,int(_floor_y*0.31)))
+		for i in range(30):
+			var length := base-int(absf(15-i)*base/19)
+			_r(x+i,0,1,length,0x191934)
+			_r(x+i,length-6,1,5,0x362955)
+
+func _crystal(x:int,y:int,size:int,tilt:float,colors:Array):
+	var radius := maxi(2,int(size*0.21))
+	for j in range(size):
+		var axis := x+roundi(j*tilt)
+		var dy := y-j
+		var tip := size-j
+		var span := mini(radius,1+int(tip*0.48))
+		var apex := tip<radius*2
+		_r(axis-span-1,dy,2*span+3,1,INK)
+		_r(axis-span,dy,span*2+1,1,colors[1] if apex else colors[0])
+		_r(axis-span,dy,span,1,colors[2] if apex else colors[1])
+		_r(axis-span,dy,1,1,colors[3])
+		if not apex and j>size*0.23:
+			_r(axis-1,dy,1,1,colors[2])
+		if tip<radius:
+			_r(axis,dy,1,1,colors[3])
+
+func _geodes(length:int):
+	var dark := [0x242049,0x3e306c,0x653d88,0x8c5bba]
+	var deep := [0x182444,0x1c4868,0x226681,0x4595a1]
+	for x in range(0,length,56):
+		var p := int(_floor_y*(0.82+0.08*sin(x*0.029)))
+		var size := _dice(22,87)
+		for j in range(3):
+			_crystal(x+_dice(-13,15),p+33,_dice(28,maxi(29,size+18)),_rng.randf_range(-0.45,0.42),dark if x%168 else deep)
+	for x in range(0,length,5):
+		var p := int(_floor_y*(0.82+0.08*sin(x*0.029)))+_dice(-7,6)
+		_r(x,p,6,h,0x191830)
+		_r(x,p,4,_dice(4,17),0x2d2553)
+		_r(x,p,5,2,0x48366b)
+	for x in range(0,length,7):
+		var z := int(_floor_y*(0.19+0.08*sin(x*0.038)+0.05*cos(x*0.012))) + _dice(-8,9)
+		_r(x,0,8,z,0x12132d)
+		_r(x,z-5,7,5,0x3b2959)
+		_r(x,z,3,_dice(1,16),0x462e69)
+		if x%91==0:
+			var size := _dice(16,54)
+			for j in range(size):
+				var r := int((size-j)*0.23)
+				_r(x-r,z+j-13,r*2+1,1,0x36225a)
+				_r(x,z+j-13,r+1,1,0x6653ae)
+				_r(x+r,z+j-13,1,1,0xac9bea)
+
+func _timbers(y:int):
+	for x in [68,255,424,640,765,951]:
+		_r(x-8,0,16,y,0x131326)
+		_r(x-5,0,9,y,0x533446)
+		_r(x-4,0,2,y,0x926353)
+		for j in range(42):
+			_r(x+j,y-125-j,7,9,0x171427)
+			_r(x-j-5,y-125-j,7,9,0x171427)
+			_r(x+j+2,y-125-j,3,6,0x80504d)
+			_r(x-j-3,y-125-j,3,6,0x80504d)
+		for j in range(0,y,33):
+			_r(x-9,j,18,6,INK)
+			_r(x-8,j+1,16,2,0x655663)
+			_r(x-6,j+2,2,2,0xbf9270)
+	# A suspended tipping cart. The wheels sit in the old haulage groove.
+	var cx := 177
+	var cy := y-171
+	for j in range(9):
+		_oval(cx+_dice(-13,13),cy-25+_dice(-3,4),5,4,0x554073)
+	for j in range(17):
+		var half := 15+int(j*0.33)
+		_r(cx-half,cy-8-j,half*2,1,INK)
+		_r(cx-half+2,cy-8-j,half*2-4,1,0x79534c if j%5 else 0x321f39)
+	_r(cx-23,cy-27,46,5,INK)
+	_r(cx-22,cy-26,44,2,0xce8257)
+	for side in [-1,1]:
+		var px:int = cx+side*11
+		_r(px-1,cy-22,3,14,INK)
+		_oval(px,cy-5,6,6,INK)
+		_oval(px,cy-5,4,4,0xaa6c5a)
+		_oval(px,cy-5,2,2,INK)
+	_r(0,y-171,1100,14,INK)
+	_r(0,y-169,1100,7,0x5c394b)
+	_r(0,y-165,1100,1,0x966456)
+	for x in [120,363,590,714,911,1022]:
+		var hooks := _dice(7,19)
+		for i in range(hooks):
+			_r(x-1,y-160+i*3,3,3,INK)
+			_r(x,y-160+i*3,1,2,0xc97958)
+		_lamp(x,y-160+hooks*3)
+	_casks(112,y)
+	_casks(455,y-68)
+	_casks(980,y)
+
+func _ore(x:int,y:int):
+	var cuts := [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
+	_oval(x,y-7,23,9,0x15162f)
+	_oval(x,y-8,20,7,0x484477)
+	_crystal(x-6,y-5,21,-0.52,cuts)
+	_crystal(x+6,y-5,26,0.46,cuts)
+	_crystal(x,y-4,35,-0.08,cuts)
+	_crystal(x+5,y-3,18,0.12,[0x5341be,0x8674fa,0xdbbcff,0xffeeff])
+	for i in range(18):
+		var px := x+_dice(-21,19)
+		var py := y-_dice(2,7)
+		_r(px,py,4,3,0x4c4278)
+		_r(px,py,3,1,0x8696c8)
+
+func _portal(x:int,y:int):
+	var mine := zone==0 and x==36
+	var shades := [0x281f46,0x353273,0x4959a0,0x6b8bf5,0xa0e8ff] if mine else [0x1c2943,0x145467,0x168284,0x26c4af,0xabffe0]
+	# Each inset arch opens on a darker passage. Gold crest picks out its keystone.
+	for i in range(6):
+		var width := 29-i*3
+		var shade:int = [INK,shades[4],shades[2],shades[1],shades[0],0x12162b][i]
+		_oval(x,y-33,width,width,shade)
+		_r(x-width,y-33,width*2+1,33,shade)
+	for side in [-1,1]:
+		var px:int = x+side*25
+		_r(px-5,y-42,11,42,INK)
+		_r(px-3,y-40,7,38,0x9a4146 if not mine else 0x66506a)
+		_r(px-3,y-40,2,38,0xe9824f if not mine else 0xaa8393)
+		for rise in [7,11,37,41]:
+			_r(px-6,y-rise,13,3,INK)
+			_r(px-5,y-rise,11,1,GOLD)
+		for j in range(11):
+			var u := x+int(side)*(16+j)
+			_r(u,y-54-int(j*0.52),2,3,GOLD)
+		_r(px-6,y-46,13,4,INK)
+		_r(px-5,y-46,11,1,GOLD)
+		_oval(px,y-50,3,4,INK)
+		_oval(px,y-50,2,3,shades[4])
+	for i in range(3):
+		_r(x-18-i*2,y-8+i*3,37+i*4,3,SLATE)
+		_r(x-18-i*2,y-8+i*3,37+i*4,1,shades[4-i])
+	for i in range(-9,10):
+		var v := 9-absi(i)
+		_r(x-v-1,y-62+i,2*v+3,1,INK)
+		_r(x-v,y-62+i,2*v+1,1,GOLD)
+		_r(x-v+2,y-62+i,2*v-3,1,0x763955)
+		_r(x-v+5,y-62+i,2*v-9,1,IVORY)
+
+func _portals() -> Array:
+	if zone==MINE: return [1064]
+	if zone==3: return [36]
+	return [36,1064]
+
+func _sparkles(pan:int):
+	for x in _portals():
+		var px:int = x-pan
+		if px < -35 or px>w+35: continue
+		var glow := Color("94a6ff") if zone==0 and x==36 else Color("84ffdb")
+		for i in range(10):
+			var up := fposmod(t*14+i*11,42)
+			var dx := roundi(sin(i*53+t)*12)
+			draw_rect(Rect2(px+dx,_floor_y-9-int(up),1,2),Color(glow,0.85*sin(up*PI/42)))
+		for j in range(3):
+			draw_circle(Vector2(px,_floor_y-24),17-j*4,Color(glow,0.09+0.04*sin(t*3)))
+			draw_circle(Vector2(px,_floor_y-62),10-j*3,Color(Color("ffcd72"),0.08+0.04*cos(t*4)))
+		if zone==0 and x==36:
+			var center := _floor_y-28+roundi(2*sin(t*3))
+			for j in range(13):
+				draw_rect(Rect2(px+4-j,center-4+j,2,2),Color("e7a669"))
+				draw_rect(Rect2(px-3+j,center-7+int(j*j*0.066),2,2),Color("cef9ff"))
+	if zone==MINE:
+		for x in ORE:
+			for r in [16,22,28]:
+				draw_circle(Vector2(x-pan,_floor_y-15),r,Color(0.18,0.97,1,0.06+0.027*sin(t*2+x)))
+			for i in range(3):
+				var px:int = x-pan+i*13-14
+				var py := _floor_y-21-int(8*sin(i+t*2))-i*5
+				var a := smoothstep(0.35,1,sin(i*7+t*4+x))
+				draw_rect(Rect2(px-2,py,5,1),Color(1,1,1,a))
+				draw_rect(Rect2(px,py-3,1,7),Color(1,1,1,a))
+
 func _horizon():
 	_canvas = Image.create(w,h,false,Image.FORMAT_RGBA8)
+	if zone==MINE:
+		_cavern()
+		return
 	var top := Color.hex([0x6bbbcfff,0x6cabacff,0x659bc6ff,0x373761ff][zone])
 	var low := Color.hex([0xffdb9eff,0xffe6adff,0xffbe94ff,0xf38992ff][zone])
 	for i in range(32):
@@ -79,6 +286,9 @@ func _horizon():
 func _ranges():
 	var length := maxi(1250,w+360)
 	_canvas = Image.create(length,h,false,Image.FORMAT_RGBA8)
+	if zone==MINE:
+		_geodes(length)
+		return
 	for layer in range(2):
 		var c := [[0x658693,0x416579],[0x52847a,0x335b5e],[0x687d96,0x475974],[0x624563,0x433451]][zone][layer] as int
 		for x in range(0,length,3):
@@ -285,9 +495,9 @@ func _bridge(x:int,y:int,length:int):
 		_r(i+4,y+9,8,1,0x8e4844)
 
 func _bank(x:int,y:int,length:int):
-	var dark:int = [0x324657,0x1d4149,0x304057,0x332640][zone]
-	var mid:int = [0x526576,0x32565a,0x526576,0x553751][zone]
-	var edge:int = [0x889184,0x5d8780,0x71928b,0x91616a][zone]
+	var dark:int = [0x324657,0x1d4149,0x304057,0x332640,0x20243d][zone]
+	var mid:int = [0x526576,0x32565a,0x526576,0x553751,0x393357][zone]
+	var edge:int = [0x889184,0x5d8780,0x71928b,0x91616a,0x6c698b][zone]
 	_r(x,y,length,85,INK)
 	for j in range(5):
 		for i in range(x-16*(j%2),x+length,32):
@@ -299,6 +509,11 @@ func _bank(x:int,y:int,length:int):
 			_r(i+2,z+3,1,5,mid)
 			for k in range(5):
 				_r(i+_dice(3,23),z+_dice(3,13),_dice(1,6),_dice(1,2),INK if k==0 else mid)
+	if zone==MINE:
+		_r(x,y-1,length,3,0x58cbc5)
+		for i in range(170):
+			_r(_dice(x,x+length),y+_dice(0,6),_dice(1,5),1,0xa0f6ee)
+		return
 	var leaf:int = [0x89b845,0x49ad71,0x7bc75f,0xcd5857][zone]
 	for i in range(x,x+length,4):
 		var height := _dice(3,8)
@@ -350,7 +565,9 @@ func _foreground():
 	_canvas = Image.create(maxi(1100,w),h,false,Image.FORMAT_RGBA8)
 	_lamps.clear()
 	var y := _floor_y
-	if zone != 2:
+	if zone==MINE:
+		_timbers(y)
+	elif zone != 2:
 		for i in range(160):
 			var x := _dice(0,1100)
 			_oval(x,y-8,_dice(13,40),_dice(10,36),0x305458 if zone!=3 else 0x452a48)
@@ -426,6 +643,12 @@ func _foreground():
 	_lamp(bridge[0]+bridge[1]-9,y-54)
 	for rung in bridge[2]: _ladder(rung-394,y)
 
+	for x in _portals():
+		_portal(x,y)
+	if zone==MINE:
+		for x in ORE:
+			_ore(x,y)
+
 func _ladder(dx:int,y:int):
 	# Ladder has a distinct dark outline against water and bamboo.
 	for x in [384+dx,400+dx]:
@@ -459,7 +682,7 @@ func _draw():
 		for i in range(65):
 			var px := int(fposmod(i*77+t*13,w))
 			draw_rect(Rect2(px,_floor_y-41+(i*29)%117,4+i%9,1),Color(1,0.93,0.74,0.5+0.38*sin(i+t*2)))
-	if zone!=1:
+	if zone!=1 and zone!=MINE:
 		for j in range(5):
 			var x := int(fposmod(t*11+w*0.25+j*13-cam*0.09,w+18))-9
 			var y := int(h*0.21+sin(j*3.1+t*0.6)*6-absf(j-2)*5)
@@ -469,7 +692,10 @@ func _draw():
 			draw_rect(Rect2(x-3,y+wing,2,1),c)
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0))
+	_sparkles(pan)
 	for lamp in _lamps:
+		if zone==0 and (lamp.x<65 or lamp.x>1036) and lamp.y>_floor_y-58:
+			continue
 		var x := lamp.x-pan
 		if x > -12 and x < w+12:
 			var power := 0.075+0.023*sin(lamp.x+t*4)+0.014*cos(t*6)
@@ -478,9 +704,9 @@ func _draw():
 	for i in range(34):
 		var x := floorf(fposmod(i*101+12*sin(i+t*1.1)+t*(6+i%10)-cam*1.12,w))
 		var y := floorf(fposmod(i*157+t*(8+i%17),_floor_y+15))
-		if zone==3:
+		if zone==3 or zone==MINE:
 			y = _floor_y-y
-		var c:Color = [Color("ff914e"),Color("cbe870"),Color("ffe39d"),Color("ff8a75")][zone]
+		var c:Color = [Color("ff914e"),Color("cbe870"),Color("ffe39d"),Color("ff8a75"),Color("7efbef")][zone]
 		if i%3==0:
 			draw_rect(Rect2(x,y,2,1),c)
 			draw_rect(Rect2(x+roundi(sin(i+t*3)),y-1,2,1),c)

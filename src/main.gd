@@ -6,6 +6,17 @@ var autosave=0.0
 var paused=false
 var mine_cd=0.0
 var original={}
+var vein=-1
+var foot_time=0.0
+var pending_side=0
+var quitting=false
+func finish():
+	if quitting: return
+	quitting=true
+	music.shutdown()
+	await get_tree().create_timer(.3).timeout
+	get_tree().quit()
+
 var config=ConfigFile.new()
 func _ready():
 	add_child(bg)
@@ -66,27 +77,30 @@ func _notification(what):
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if edit.has_focus(): edit.release_focus()
 			elif panel!="": panel=""
-			elif screen=="title": get_tree().quit()
+			elif screen=="title": finish()
 			elif screen=="world": panel="menu"
 			else: action("title" if screen=="slots" else "slots")
 		NOTIFICATION_WM_CLOSE_REQUEST:
-			if persist(): get_tree().quit()
+			if persist(): finish()
 func notice(s):
 	flash=s
 	ttl=2.7
-func travel(zone):
+func travel(zone,spawn=103):
+	vein=-1
+	pending_side=0
+	selection=-1
 	d.zone=zone
 	d.visited=int(d.get("visited",1)) | (1<<zone)
-	field.setup(d,model,80)
+	field.setup(d,model,spawn)
 	music.set_zone(zone)
-	cam=0
+	cam=clampf(spawn-w*.42,0,maxi(0,1100-w))
 	fade=.24
 func enter():
 	screen="world"
 	edit.hide()
 	travel(d.zone)
 	if report!="": panel="report"
-	elif d.played<1: notice("Tippe auf Yuna oder wähle „Zum Pfad“.")
+	elif d.played<1: notice("← Sternmine      ·      Yuna wartet      ·      Bambuspfad →")
 func leave():
 	d=original
 	original={}
@@ -99,9 +113,38 @@ func leave():
 func action(key):
 	buttons.clear()
 	ttl=0
-	music.sfx("click")
+	if key not in ["upgrade","skill","jump","block","heal","dig"] and not key.begins_with("adm:forge"):
+		music.sfx(key)
+	if key in ["west","east"]:
+		walk_gate(-1 if key=="west" else 1)
+		return
+	if key.begins_with("vein"):
+		vein=int(key.right(1))
+		pending_side=0
+		field.stop()
+		field.nav.walk(Vector2(Routes.VEINS[vein],0))
+		return
+	if key.begins_with("pick"):
+		selection=int(key.substr(4))
+		return
+	if key=="use":
+		use_item()
+		return
+	if key.begins_with("make"):
+		var tier=int(key.right(1))
+		if Routes.craft(d,tier):
+			notice(Routes.ARMS[d.job][tier]+" angelegt")
+			music.sfx("forge_ok")
+			persist()
+		else:
+			music.sfx("denied")
+			notice("Kō zuerst besiegen" if tier==2 and not d.boss else "Material fehlt oder bereits im Beutel")
+		return
 	if key.begins_with("adm:"):
-		if lab: admin.action(self,key.substr(4))
+		if lab:
+			var before=[d.plus,d.smith]
+			admin.action(self,key.substr(4))
+			if key.begins_with("adm:forge"): forge_sound(before)
 		return
 	if key.begins_with("slot") and key!="slots":
 		slot=int(key.right(1))
@@ -125,11 +168,11 @@ func action(key):
 		return
 	if key.begins_with("go"):
 		var dest=int(key.right(1))
-		if abs(dest-d.zone)<=1 or d.get("visited",1)&(1<<dest):
+		if abs(Routes.ORDER.find(dest)-Routes.ORDER.find(d.zone))<=1 or d.get("visited",1)&(1<<dest):
 			travel(dest)
 			panel=""
 			persist()
-		else: notice("Besuche zuerst "+zones[dest-1])
+		else: notice("Folge zuerst den Toren am Gebietsrand.")
 		return
 	match key:
 		"title": screen="title"
@@ -174,17 +217,25 @@ func action(key):
 			persist()
 		"threshold": d.threshold=[0,20,35,50,75][([0,20,35,50,75].find(d.threshold)+1)%5]
 		"priority": d.priority=(d.priority+1)%3
-		"heal": field.heal()
+		"heal":
+			var before=d.pots
+			field.heal()
+			music.sfx("heal" if d.pots<before else "denied")
 		"again":
 			field.boss_spawn()
 			field.pos=Vector2(812,0)
 			panel=""
-		"jump": field.jump()
-		"block": field.block()
-		"skill": field.special(); music.sfx("skill")
+		"jump":
+			field.jump()
+			music.sfx("jump" if field.nav.airborne else "denied")
+		"block":
+			field.block()
+			music.sfx("block" if field.state=="block" else "denied")
+		"skill": field.special()
 		"upgrade":
+			var before=[d.plus,d.smith]
 			notice(model.forge(d))
-			music.sfx("forge")
+			forge_sound(before)
 			persist()
 		"buy":
 			if d.gold>=5: d.gold-=5; d.pots+=1
@@ -193,12 +244,11 @@ func action(key):
 			if not d.workshop and d.gold>=60: d.gold-=60; d.workshop=1
 			elif not d.workshop: notice("Zu wenig Gold")
 		"dig":
-			if mine_cd<=0:
-				d.mining+=1
-				d.ore+=1+mini(3,int(d.mining/20))
-				mine_cd=1.5
-				music.sfx("forge")
-			else: notice("Noch %.1f s"%mine_cd)
+			if d.zone==4:
+				var nearest=0
+				for i in 3:
+					if abs(field.pos.x-Routes.VEINS[i])<abs(field.pos.x-Routes.VEINS[nearest]): nearest=i
+				action("vein"+str(nearest))
 		"socket":
 			if d.runes and d.rune<3: d.rune+=1; d.runes-=1
 			else: notice("Keine Rune oder Sockel voll")
@@ -229,7 +279,12 @@ func _unhandled_input(e):
 				action(buttons[i][1])
 				return
 		if screen=="world" and panel=="":
-			field.tap(e.position+Vector2(cam,78-h))
+			var world_pos=e.position+Vector2(cam,78-h)
+			vein=-1
+			pending_side=0
+			if world_pos.x<=45 and Routes.next(d.zone,-1)>=0: walk_gate(-1)
+			elif world_pos.x>=1055 and Routes.next(d.zone,1)>=0: walk_gate(1)
+			else: field.tap(world_pos)
 func _process(delta):
 	if paused: return
 	time+=delta
@@ -241,9 +296,20 @@ func _process(delta):
 		if panel=="":
 			var kills=d.kills
 			var state=field.state
+			var level=d.level
+			var pots=d.pots
 			field.tick(delta*speed)
-			if kills<d.kills: music.sfx("loot")
-			elif field.state!=state and field.state in ["attack","hurt"]: music.sfx("hit")
+			if level<d.level: music.sfx("level")
+			elif kills<d.kills: music.sfx("loot")
+			if pots>d.pots: music.sfx("heal")
+			if state!=field.state:
+				var event={"attack":"attack"+str(d.job),"skill":"skill"+str(d.job),"dead":"death"}.get(field.state,field.state)
+				if event not in ["idle","run","climb","jump","block"]: music.sfx(event)
+			foot_time-=delta
+			if field.state in ["run","climb"] and foot_time<=0:
+				music.sfx("step" if field.state=="run" else "ladder")
+				foot_time=.28
+			check_path()
 			if field.message!="":
 				notice(field.message)
 				field.message=""
@@ -260,6 +326,7 @@ func _process(delta):
 		bg.queue_redraw()
 	queue_redraw()
 func _draw():
+	move(0,0)
 	buttons.clear()
 	if screen!="world": backdrop()
 	match screen:
@@ -276,3 +343,53 @@ func _draw():
 		card(mid-length/2,y,length,25,ink,gold)
 		center(mid,y+17,flash,12,gold,length-10)
 	if fade>0: box(0,0,w,h,Color(0.08,0.06,0.15,fade*3))
+
+func walk_gate(side):
+	if Routes.next(d.zone,side)<0 or field.state in ["dead","respawn"]: return
+	vein=-1
+	pending_side=side
+	field.stop()
+	field.nav.walk(Vector2(12 if side<0 else 1088,0))
+
+func check_path():
+	if field.state in ["dead","respawn"]:
+		pending_side=0
+		return
+	if field.pos.y!=0: return
+	var side=-1 if field.pos.x<=34 else (1 if field.pos.x>=1066 else 0)
+	if side!=0 and (pending_side==side or field.target.is_empty()):
+		var dest=Routes.next(d.zone,side)
+		if dest>=0:
+			travel(dest,1000 if side<0 else 100)
+			field.dir=side
+			music.sfx("gate")
+			persist()
+			return
+	if d.zone==4 and vein>=0 and abs(field.pos.x-Routes.VEINS[vein])<6:
+		if mine_cd<=0:
+			notice(Routes.mine(d,vein))
+			mine_cd=1.25
+			music.sfx("dig")
+			field.effects.append({"pos":field.pos-Vector2(0,54),"text":"+ Erz","color":mint,"life":.75})
+		else: notice("Noch %.1f s"%mine_cd)
+		vein=-1
+
+func forge_sound(before):
+	music.sfx("denied" if d.smith==before[1] else ("forge_ok" if d.plus>before[0] else "forge_fail"))
+func use_item():
+	match selection:
+		0,1,2:
+			if d.weapons & (1<<selection): d.weapon=selection
+			else: notice("Bei Bao schmieden"); return
+		3,4,5:
+			if d.armors & (1<<(selection-3)): d.armor=selection-3
+			else: notice("Noch nicht gefunden"); return
+		6: d.helm=not d.helm
+		7: d.cape=not d.cape
+		8: action("socket"); return
+		9: action("read"); return
+		10: action("heal"); return
+		11: action("train"); return
+		_: return
+	music.sfx("armor")
+	persist()

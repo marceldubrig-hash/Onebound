@@ -61,7 +61,9 @@ func person(d:Dictionary,state:String,t:float):
 	var locks:Color = HAIR[int(d.get("color",0))]
 	var robe:Color = CLOTH[job]
 	var lining:Color = robe.darkened(.4)
-	var metal:Color = [DEEP,Color("98bac7"),GOLD][armor]
+	var metal:Color = [DEEP,JADE,GOLD][armor]
+	var patina:Color = [DEEP,Color("176066"),Color("963c35")][armor]
+	var weapon_id := clampi(int(d.get("weapon",0)),0,2)
 	var walking := state=="run" or state=="climb"
 	var step := sin(floor(t*12.0)*PI/3.0)
 	var bounce := roundi(absf(step)*2.0) if walking else int(sin(t*3.1)>.25)
@@ -84,7 +86,7 @@ func person(d:Dictionary,state:String,t:float):
 		"respawn":
 			for i in 8:
 				box(-12+i*4,-int(fposmod(t*40+i*13,48)),1,4,GOLD)
-	# Trailing scarf, a second fork added with the first armor.
+	# The travel scarf stays visible on all coats. The mantle moves separately.
 	var x := offset
 	var y := -bounce
 	var drift := roundi(sin(t*5))
@@ -92,10 +94,23 @@ func person(d:Dictionary,state:String,t:float):
 	box(x-reach,y-20+drift,reach-2,5,INK)
 	box(x-reach+1,y-19+drift,reach-3,3,robe)
 	box(x-reach+2,y-19+drift,1,3,GOLD)
-	if armor>0:
-		box(x-10,y-18,8,13,INK)
-		box(x-9,y-17,6,11,lining)
-		box(x-9,y-8,6,1,metal)
+	if d.get("cape",false):
+		# Three folds; the longest one trails behind the running silhouette.
+		var left := x-(23 if walking else 20)
+		var rise := 3 if walking else 0
+		for i in 18:
+			var u := float(i)/17.0
+			var edge := roundi(lerpf(x-9,left,sqrt(u)))+roundi(u*sin(i*.36+t*4))
+			var row := y-21+i-roundi(rise*u)
+			var width := x-edge-3
+			box(edge-1,row,width+2,1,INK)
+			box(edge,row,width,1,Color("952e45"))
+			box(edge+1,row,2,1,RED)
+			box(edge+4,row,2,1,Color("5f2646"))
+			if i==14 or i==16:
+				box(edge,row,width,1,GOLD)
+		stroke(x-9,y-19,left+4,y-8-rise,1,GOLD)
+		box(left+3,y-10-rise,2,2,WHITE)
 	# Feet move independently while the pelvis follows the same keyframe.
 	for side in [-1,1]:
 		var stride := roundi(step*4)*int(side) if walking else 0
@@ -106,7 +121,10 @@ func person(d:Dictionary,state:String,t:float):
 		box(foot-3,-9-knee,6,9,INK)
 		box(foot-2,-9-knee,4,5,DEEP)
 		box(foot-3,-4-knee,8,4,INK)
-		box(foot-2,-4-knee,4,1,GOLD if armor>0 else robe)
+		if armor:
+			box(foot-2,-7-knee,4,3,patina)
+			box(foot-2,-7-knee,1,3,metal)
+		box(foot-2,-4-knee,4,1,metal if armor else robe)
 		box(foot-2,-2-knee,6,1,Color("88605a"))
 	var waist := 5 if female else 6
 	box(x-7,y-23,14,14,INK)
@@ -127,8 +145,32 @@ func person(d:Dictionary,state:String,t:float):
 	box(x-7,y-20,4,5,metal if armor else lining)
 	box(x-7,y-20,4,1,WHITE if armor else robe)
 	box(x-7,y-15,4,3,skin)
+	if armor:
+		# Overlapping lames, clan-coloured sash and separate shoulder wings.
+		var armor_colors := [INK,patina,metal,WHITE,robe]
+		stamp(x-8,y-22,[
+			".00000000000000.",
+			"0122211444112220",
+			"0233221444123320",
+			"0122211222112210",
+			"0221112333211120",
+			"0012221222122200",
+			".01111222211110.",
+			".04444433444440.",
+			".00000000000000.",
+			"0122220110222210",
+			"0111110220111110",
+			"0122220220222210",
+			"0011110110111100",
+			"..0000.00.0000.."
+		],armor_colors)
+		if armor==2:
+			stamp(x-12,y-25,["00.......","02300000.","012232210","002222210",".01111110",".02222220","..000000."],armor_colors)
+			stamp(x-3,y-18,["..323..",".32223.","3224223",".32223.","..323.."],armor_colors)
+		else:
+			stamp(x-10,y-22,[".000000.","02333220","01222210","02111120",".000000."],armor_colors)
 	head(d,x,y-21,locks,skin,hair,female,state=="hurt" or fposmod(t,4.0)>3.84)
-	var hx := x+int([7,14,7,10][job])
+	var hx := x+int([8,16,8,11][job])
 	var hy := y-14
 	if walking:
 		hy -= roundi(step*3)
@@ -142,9 +184,14 @@ func person(d:Dictionary,state:String,t:float):
 	if state=="block":
 		hy-=4
 	stroke(x+5,y-18,hx,hy,6,INK)
-	stroke(x+5,y-18,hx,hy,4,robe)
+	stroke(x+5,y-18,hx,hy,4,patina if armor else robe)
+	if armor:
+		box(x+4,y-21,5,4,INK)
+		box(x+4,y-20,5,2,metal)
+		box(x+4,y-20,2,1,WHITE)
+		box(hx-3,hy-2,2,4,metal)
 	if not d.get("npc",false) and state!="climb":
-		weapon(hx,hy,job,plus,phase,state=="skill")
+		weapon(hx,hy,job,plus,phase,state=="skill",weapon_id,t)
 		if job==0 or state=="block":
 			var sx := x+10 if state=="block" else x-7
 			stamp(sx-4,y-19,[".0000000.","012222210","013333310","013323310","013222310","013323310","013333310",".0133310.","..01210..","...000..."],[INK,metal,GOLD,lining])
@@ -158,8 +205,8 @@ func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:b
 	var shade := s.darkened(.23)
 	var eye:Color = EYES[int(d.get("eyes",0))]
 	var f := int(d.get("face",0))
-	var hat := int(d.get("armor",0))==2
-	if style==1 or style==2:
+	var hat := bool(d.get("helm",false))
+	if style==1 or (style==2 and not hat):
 		var px := x-12 if style==1 else x-6
 		var py := y-19 if style==1 else y-23
 		stamp(px,py,["..00000..",".0122210.","012332210","012222210","011222110",".0111110.","..04440.."],[INK,dark,h,shine,GOLD])
@@ -190,7 +237,7 @@ func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:b
 		".....00555555550...",
 		".......00000000...."
 	],[INK,dark,h,shine,s,shade])
-	if style==3:
+	if style==3 and not hat:
 		for j in 4:
 			stroke(x-8+j*4,y-15,x-10+j*5,y-19+(j%2),4,INK)
 			stroke(x-8+j*4,y-14,x-10+j*5,y-18+(j%2),2,h)
@@ -204,11 +251,32 @@ func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:b
 		box(x-4,y-6,1,3,GOLD)
 		box(x-5,y-4,2,1,WHITE)
 	if hat:
-		box(x-8,y-15,17,4,INK)
-		box(x-7,y-14,15,2,GOLD)
-		stroke(x+2,y-13,x-2,y-19,2,GOLD)
-		stroke(x+2,y-13,x+6,y-19,2,GOLD)
-		box(x+1,y-14,3,3,RED)
+		stamp(x-11,y-22,[
+			"......0000000000......",
+			"....00111222211100....",
+			"...0111222111111110...",
+			"..011222211111111110..",
+			"..011221110111111110..",
+			".01111111030111111110.",
+			".01111110333011111110.",
+			"0011111110301111111100",
+			"0222222222222222222220",
+			"0333333333333333333330",
+			"0000000000000000000000",
+			"011110................",
+			"022220................",
+			"011110................",
+			"033330................",
+			"000000................"
+		],[INK,DEEP,Color("829bad"),GOLD])
+		for side in [-1,1]:
+			stroke(x+2,y-15,x+2+side*6,y-19,3,INK)
+			stroke(x+2+side*6,y-19,x+2+side*7,y-23,3,INK)
+			stroke(x+2,y-15,x+2+side*6,y-19,2,GOLD)
+			stroke(x+2+side*6,y-19,x+2+side*7,y-23,2,GOLD)
+		box(x,y-17,5,4,INK)
+		box(x+1,y-17,3,3,RED)
+		box(x+1,y-17,1,1,WHITE)
 	for i in [x-1,x+5]:
 		if blink:
 			box(i,y-6,3,1,INK)
@@ -225,46 +293,151 @@ func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:b
 	if f==3: stroke(x-2,y-4,x,y-6,1,RED)
 	box(x+2,y-4,2,1,Color("953e3b") if f!=1 else INK)
 
-func weapon(x:int,y:int,job:int,plus:int,phase:int,special:bool):
-	var glow:Color = GLOW[job]
-	var core := glow if plus>4 else Color("acd8df")
-	var trim := GOLD if plus>1 else DEEP
+func segment(a:Vector2,b:Vector2,width:int,tint:Color):
+	stroke(roundi(a.x),roundi(a.y),roundi(b.x),roundi(b.y),width,tint)
+
+func weapon(x:int,y:int,job:int,plus:int,phase:int,special:bool,kind:int,time:float):
+	# A weapon family defines the silhouette. Every third forge step modifies it.
+	var tier := clampi(floori(plus/3.0),0,3)
+	var glow:Color = [GLOW[job],Color("65ffe0"),Color("ffb649")][kind]
+	var core:Color = [Color("94b6cb"),Color("25b9a2"),Color("ff9c36")][kind]
+	var trim:Color = [Color("a55f42"),Color("14665d"),Color("b83d33")][kind]
+	var edge := GOLD if tier>=1 else core.lightened(.42)
+	if tier>=2:
+		core=core.lerp(glow,.58)
 	var hit := phase>=4 and phase<=6
+	var grip := Vector2(x,y)
+	var focus := grip
 	if job==0 or job==2:
 		var aim := Vector2(9,-15)
 		if phase>=0:
 			aim = [Vector2(3,-18),Vector2(-6,-19),Vector2(-8,-18),Vector2(7,-18),Vector2(19,-7),Vector2(20,1),Vector2(16,9),Vector2(15,6),Vector2(13,-6)][phase]
-		var tip := Vector2(x,y)+aim
 		var n := aim.normalized()
-		var base := Vector2(x,y)+n*4
-		var crossbar := n.orthogonal()*4
+		var wing := n.orthogonal()
+		var base := grip+n*4
+		var tip := grip+aim+n*(tier*2+kind)
+		var bar := wing*(4+tier)
+		var width := 5 if kind==2 or tier>=2 else 3
+		focus = tip
 		if hit:
 			for i in 13:
-				var point := Vector2(x,y)+Vector2(22,0).rotated((phase-5)*.49-i*.12)
+				var point := grip+Vector2(22+tier*2,0).rotated((phase-5)*.49-i*.12)
 				box(roundi(point.x),roundi(point.y),2,3 if special else 2,glow)
-		stroke(x,y,int(tip.x),int(tip.y),5,INK)
-		stroke(x,y,int(tip.x),int(tip.y),3,core)
-		stroke(x,y-1,int(tip.x),int(tip.y)-1,1,WHITE)
-		stroke(roundi(base.x-crossbar.x),roundi(base.y-crossbar.y),roundi(base.x+crossbar.x),roundi(base.y+crossbar.y),2,trim)
+		if tier>=2:
+			segment(base,tip,width+4,Color(glow,.16))
+		segment(grip,tip-n*2,width+2,INK)
+		segment(base,tip-n*2,width,core)
+		segment(tip-n*3,tip+n,2,core)
+		segment(base+wing,tip+wing,1,WHITE)
+		segment(base-bar,base+bar,4,INK)
+		segment(base-bar,base+bar,2,edge)
+		if kind==1:
+			# Jade crescent with reverse hooks.
+			for side in [-1,1]:
+				var spur:Vector2 = base+side*bar
+				segment(spur,spur+n*5,3,INK)
+				segment(spur,spur+n*5,2,core)
+			segment(base-wing*2+n*4,tip-wing*4-n*3,2,trim)
+			segment(tip-wing*4-n*3,tip,2,core)
+		elif kind==2:
+			# Solar saw teeth.
+			for i in 3:
+				var tooth := base+n*(5+i*4)
+				segment(tooth,tooth-wing*5-n*3,3,trim)
+				segment(tooth,tooth-wing*5-n*3,1,GOLD)
+		if tier:
+			# Bound crossguard with a free silk knot.
+			var tail := base-wing*(4+tier)
+			segment(tail,tail+Vector2(-1,5),2,RED if kind!=2 else JADE)
+			segment(tail+Vector2(-1,5),tail+Vector2(1,6),2,GOLD)
+			segment(base,base,5,trim)
+			segment(base,base,3,GOLD)
+			segment(base,base,1,WHITE)
 		if job==2:
 			for k in [7,11,15]:
-				box(x+roundi(n.x*k)-1,y+roundi(n.y*k)-1,2,2,glow)
+				var rune:Vector2 = grip+n*k
+				segment(rune,rune,3,INK)
+				segment(rune,rune,1,glow)
+		if tier==3:
+			for side in [-1,1]:
+				segment(tip-n*7+wing*side*5,tip+n*2,1,WHITE)
 	elif job==1:
 		var pull := 12 if phase==0 else 8 if phase==1 else 4
+		focus = grip+Vector2(8,-6)
 		for side in [-1,1]:
-			stroke(x,y,x-5,y+side*12,4,INK)
-			stroke(x,y,x-5,y+side*12,2,trim if plus>1 else Color("c98254"))
-			stroke(x-5,y+side*12,x-pull,y,1,WHITE)
-			box(x-6,y+side*12,3,2,glow)
+			var bend := grip+Vector2(1+tier,side*7)
+			var notch := grip+Vector2(-5,side*(11+tier))
+			var hook := notch+Vector2(5,-side*4)
+			if tier>=2:
+				segment(bend,notch,7,Color(glow,.34))
+			segment(grip,bend,5,INK)
+			segment(bend,notch,4,INK)
+			segment(grip,bend,3,trim)
+			segment(bend,notch,2,core)
+			segment(notch,Vector2(x-pull,y),1,glow if tier>=2 else WHITE)
+			segment(notch,notch,3,edge)
+			if kind==1:
+				segment(bend,hook+Vector2(6,0),3,trim)
+				segment(hook+Vector2(6,0),notch,2,core)
+			elif kind==2:
+				for i in 3:
+					var v := grip+Vector2(2+tier,side*(3+i*2))
+					segment(v,v+Vector2(4-i,side*(2+i)),2,core)
+					segment(v,v+Vector2(4-i,side*(2+i)),1,GOLD)
+			if tier:
+				segment(bend,bend,5,INK)
+				segment(bend,bend,4,GOLD)
+				segment(bend,bend,2,WHITE)
+			if tier==3:
+				segment(bend+Vector2(4,0),notch+Vector2(5,0),1,glow)
 		if phase==0:
 			var end := x-pull+17
 			stroke(end-15,y,end,y,1,WHITE)
 			box(end-2,y-1,3,3,glow)
 	else:
-		var shift := 7 if hit else 4
-		stroke(x-shift,y+11,x+shift,y-17,4,INK)
-		stroke(x-shift,y+11,x+shift,y-17,2,Color("b96745"))
-		stamp(x+shift-4,y-20,["...000...","..01210..","000000000",".0333330.",".0344430.",".0344430.",".0333330.",".0000000.","...020...","...030..."],[INK,trim,GOLD,RED,WHITE])
+		var shift := 7 if hit else 5
+		var top := x+shift
+		focus = Vector2(top,y-16)
+		stroke(x-shift,y+11,top,y-17,5,INK)
+		stroke(x-shift,y+11,top,y-17,3,trim)
+		stroke(x-shift,y+11,top,y-17,1,edge)
+		if tier:
+			for i in 3:
+				box(x+i-1,y-4-i*2,4,1,GOLD)
+		if tier>=2:
+			box(top-6,y-23,13,14,Color(glow,.14))
+			box(top-8,y-21,17,10,Color(glow,.19))
+		var lamp := [INK,trim,edge,core,WHITE]
+		match kind:
+			0:
+				stamp(top-4,y-20,["...000...","..01210..","000000000",".0333330.",".0344430.",".0344430.",".0333330.",".0000000.","...020...","...030..."],[INK,trim,GOLD,RED,WHITE])
+			1:
+				stamp(top-5,y-23,[".....0.....","....020....","...02320...","..0233320..",".023343320.","02334443320",".023343320.","..0233320..","...02320...","....020....",".....0....."],lamp)
+			2:
+				stamp(top-6,y-23,["..000000000..",".01222222210.","0121333331210","0213344433120","0213444443120","0213444443120","0213344433120","0121333331210",".01222222210.","..000000000.."],lamp)
+		for side in [-1,1]:
+			if tier>=1:
+				box(top+side*4,y-12,1,3+tier,glow)
+				box(top+side*4-1,y-10+tier,3,3,GOLD)
+			if tier==1 and kind==0:
+				box(top-5,y-21,11,2,GOLD)
+			if tier>=2:
+				box(top+side*4-1,y-9+tier,3,2,GOLD)
+		if tier==3:
+			stamp(top-3,y-28,["2..2..2","22.2.22",".22222.","..444.."],lamp)
+	if tier==3:
+		# Two independent seals follow the tip of a fully forged weapon.
+		for i in 2:
+			var drift := roundi(sin(time*3+i*PI)*2)
+			var pos := focus+Vector2(8-i*3,i*9+drift)
+			stamp(roundi(pos.x)-2,roundi(pos.y)-2,["..0..",".010.","01210",".010.","..0.."],[INK,glow,WHITE])
+	if tier>=2:
+		for i in (4 if tier==3 else 2):
+			var angle := floorf(time*9)*.18+i*PI*.5+PI*.45
+			var star := focus+Vector2(7*cos(angle),8*sin(angle))
+			var r := 2 if tier==3 else 1
+			box(roundi(star.x)-r,roundi(star.y),r*2+1,1,glow)
+			box(roundi(star.x),roundi(star.y)-r,1,r*2+1,WHITE)
 	if special and hit:
 		match job:
 			0:
@@ -281,7 +454,7 @@ func weapon(x:int,y:int,job:int,plus:int,phase:int,special:bool):
 				for k in 12:
 					var v := Vector2(10,0).rotated(k*PI/6+phase*.14)
 					box(x+7+roundi(v.x),y-16+roundi(v.y),2,2,glow)
-	if (special and hit) or plus>=7:
+	if special and hit:
 		for k in 5:
 			var px := x+4+((k*7+phase*2)%17)
 			var py := y-14+((k*9+phase)%23)

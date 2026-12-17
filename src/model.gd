@@ -12,7 +12,7 @@ func now() -> int:
 func fresh(nick:String,job:int) -> Dictionary:
 	return {
 		"nick":nick,"job":job,"female":false,"face":0,"skin":0,"hair":0,"color":0,"eyes":0,
-		"plus":0,"armor":0,"armors":1,"level":1,"xp":0,"hp":B.JOBS[job].hp,"mp":100,
+		"weapon":0,"weapons":1,"helm":false,"cape":false,"crystals":0,"seams":0,"plus":0,"armor":0,"armors":1,"level":1,"xp":0,"hp":B.JOBS[job].hp,"mp":100,
 		"gold":30,"ore":3,"pots":5,"kills":0,"zone":0,"quest":0,"boss":false,
 		"auto":false,"auto_skill":true,"threshold":35,"priority":0,"avoid_boss":true,
 		"played":0.0,"stamp":now(),"skill":0,"books":0,"rune":0,"runes":0,
@@ -60,7 +60,7 @@ func stats(d:Dictionary) -> Dictionary:
 	var n:int = d.level - 1
 	return {
 		"hp":j.hp + n*9,
-		"atk":j.atk + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
+		"atk":3*d.get("weapon",0)+j.atk + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
 		"delay":j.delay,"reach":j.reach,
 		"need":B.XP_BASE + n*B.XP_LINEAR + n*n*B.XP_QUADRATIC,
 		"defense":j.defense + floori(n/3.0) + 3*d.armor,

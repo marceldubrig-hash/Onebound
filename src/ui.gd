@@ -1,4 +1,5 @@
 extends Node2D
+const Routes=preload("res://src/routes.gd")
 const ink=Color("18182e")
 const slate=Color("323552")
 const paper=Color("fff0cc")
@@ -9,7 +10,7 @@ const haze=Color("b1bdd4")
 const dawn=preload("res://art/dawn.png")
 const A=preload("res://src/actors.gd")
 const jobs=["Eisenwacht","Windläufer","Siegelweber","Laternenhüter"]
-const zones=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein"]
+const zones=Routes.NAMES
 const styles=["Schwert · Schild","Bogen · Tempo","Siegel · Fernkampf","Licht · Fernkampf"]
 const skills=["Sonnenhieb","Pfeilhagel","Riss","Sturmlicht"]
 const faces=["Sanft","Ernst","Sprossen","Narbe"]
@@ -67,7 +68,7 @@ func btn(x,y,a,b,label,cmd,active=false):
 func shade():
 	box(0,0,w,h,Color("0d0e25a9"))
 func portrait(p,data,k):
-	draw_set_transform(p,0,Vector2(k,k))
+	draw_set_transform(p+offset,0,Vector2(k,k))
 	A.hero(self,Vector2.ZERO,data,"idle",time,1)
 	draw_set_transform(offset)
 func backdrop():
@@ -98,7 +99,7 @@ func title():
 	btn(mid-108,h-100,216,39,"Reise beginnen","slots",true)
 	btn(mid-88,h-54,176,32,"Einstellungen","settings")
 	card(w-pad-131,h-32,130,23)
-	center(w-pad-66,h-16,"0.1.1   /   ADMIN" if allow_lab else "0.1.1",11)
+	center(w-pad-66,h-16,"0.1.2   /   ADMIN" if allow_lab else "0.1.2",11)
 func duration(s):
 	return "%dh %02dm"%[int(s/3600),int(s/60)%60]
 func select():
@@ -148,7 +149,7 @@ func world():
 			var p=o+Vector2([210,510,840][i],0)
 			var npc={"job":[3,0,2][i],"female":i!=1,"npc":true,"hair":i+1,"skin":i,"color":2-i,"eyes":0,"face":i}
 			A.hero(self,p,npc,"idle",time+i,-1)
-			btn(p.x-49,p.y-83,98,29,["Yuna · Auftrag","Bao · Schmied","Rin · Mine"][i],["quest","forge","mine"][i])
+			icon(p.x-18,p.y-92,["quest","forge","chest"][i],["quest","forge","mine"][i],false,"",36)
 			buttons.append([Rect2(p.x-21,p.y-53,42,55),["quest","forge","mine"][i]])
 		var b=o+Vector2(600,-68)
 		box(b.x-2,b.y-22,4,20,ink)
@@ -162,36 +163,144 @@ func world():
 		A.mob(self,p,m.id,time,m.dir,m.hurt)
 		bar(p.x-17,y,34,float(m.hp)/m.spec.hp,red)
 		if is_same(m,field.target) or m.id==6:
-			card(p.x-54,y-23,108,20)
-			center(p.x,y-9,m.spec.name,10,gold)
+			var tag_y=y-(43 if m.id!=6 else 28)
+			card(p.x-54,tag_y,108,19)
+			center(p.x,tag_y+13,m.spec.name,10,gold)
 	A.hero(self,o+field.pos,d,field.state,field.anim,field.dir)
 	field.draw_vfx(self,o)
 	for fx in field.effects:
 		var p=o+fx.pos
 		center(p.x+1,p.y+1,fx.text,12,ink)
 		center(p.x,p.y,fx.text,12,fx.color)
+	hud(o)
+const G=preload("res://src/glyph.gd")
+
+var selection=-1
+func icon(x,y,key,cmd,active=false,badge="",size=42,caption=""):
+	var q=int(size/2)
+	card(x,y,size,size,Color("15534e") if active else Color("222138"),mint if active else Color("c4995f"))
+	box(x+4,y+3,size-8,2,Color("fff0cc29"))
+	box(x+4,y+size-5,size-8,2,Color("0c0c2299"))
+	G.paint(self,key,Vector2(x+q,y+q-(5 if caption else 0)))
+	if caption: center(x+q,y+size-5,caption,9,paper,size-4)
+	if badge!="":
+		var a=maxi(15,8+str(badge).length()*6)
+		box(x+size-a,y+size-13,a,13,ink)
+		center(x+size-a/2,y+size-3,str(badge),10,gold)
+	if cmd!="": buttons.append([Rect2(offset+Vector2(x,y),Vector2(size,size)),cmd])
+func hud(o):
 	var s=model.stats(d)
-	card(pad,6,185,51)
-	txt(pad+8,22,d.nick+"   ·   Lv "+str(d.level),12,gold)
-	bar(pad+8,28,92,float(d.hp)/s.hp,red)
-	bar(pad+8,36,92,d.mp/100.0,Color("53bce8"))
-	bar(pad+8,44,92,float(d.xp)/s.need,mint)
-	txt(pad+108,34,"%d LP"%d.hp,10)
-	txt(pad+108,47,"%d EP"%d.xp,10,haze)
+	card(pad,6,179,52,ink,Color("b69061"))
+	portrait(Vector2(pad+23,52),d,1)
+	center(pad+106,21,d.nick+"   ·   Lv "+str(d.level),12,gold,130)
+	for i in 3:
+		var y=26+9*i
+		var value=[d.hp,d.mp,d.xp][i]
+		var cap=[s.hp,100,s.need][i]
+		bar(pad+46,y,97,float(value)/cap,[red,Color("53bce8"),mint][i])
+		center(pad+160,y+5,str(int(value)),9,paper,30)
 	var right=w-pad
-	btn(right-71,6,71,35,"Menü","menu")
-	btn(right-146,6,71,35,"Beutel","bag")
-	if allow_lab: btn(right-222,6,72,35,"TEST" if lab else "Admin","admin",lab)
-	btn(mid-95,6,158,35,zones[d.zone]+"  ›","map",true)
+	icon(right-42,6,"menu","menu")
+	icon(right-90,6,"bag","bag")
+	if allow_lab: icon(right-138,6,"admin","admin",lab,"",42,"Test" if lab else "Admin")
+	card(mid-69,6,144,31,ink,Color("a98b63"))
+	G.paint(self,"map",Vector2(mid-50,21))
+	center(mid+16,26,zones[d.zone],12,paper,108)
+	buttons.append([Rect2(mid-69,6,144,34),"map"])
 	if lab:
-		card(mid-78,42,128,20)
-		center(mid-14,56,"TESTKOPIE  ×"+str(speed),11,gold)
-	var step=floori((w-2*pad)/7.0)
-	var labels=["Karte","Auftrag","Auto "+("AN" if d.auto else "AUS"),"Trank "+str(d.pots),"Sprung","Block",("%.1f s"%field.cooldown if field.cooldown>0 else skills[d.job])]
-	if d.zone==0: labels=["Karte","Auftrag","Schmied","Mine","Sprung","Beutel","Zum Pfad  ›"]
-	for i in 7:
-		var cmd=["map","quest","auto","heal","jump","block","skill"][i] if d.zone!=0 else ["map","quest","forge","mine","jump","bag","go1"][i]
-		btn(pad+i*step,h-49,step-4,40,labels[i],cmd,i==6 or (i==2 and d.auto and d.zone>0))
+		card(mid-60,40,120,19)
+		center(mid,54,"TEST  ×"+str(speed),10,gold)
+	for side in [-1,1]:
+		var dest=Routes.next(d.zone,side)
+		if dest<0: continue
+		var px=o.x+(36 if side<0 else 1064)
+		var xx=pad if side<0 else right-108
+		var yy=h-220
+		var cmd="west" if side<0 else "east"
+		var here=px>=0 and px<=w
+		if here:
+			buttons.append([Rect2(px-32,o.y-78,64,97),cmd])
+			yy=h-220
+		card(xx,yy,108,27,Color("222138e6"),gold if here else Color("947b65"))
+		center(xx+54,yy+18,("‹  " if side<0 else "")+zones[dest]+("  ›" if side>0 else ""),11,gold if here else paper,102)
+		buttons.append([Rect2(xx,yy-5,108,39),cmd])
+	icon(pad,h-53,"quest","quest",false,"!" if [d.kills>=5,d.plus>=1,d.boss,false][d.quest] else "",46)
+	if d.zone==0:
+		icon(pad+52,h-53,"forge","forge",false,"",46)
+		icon(pad+104,h-53,"chest","mine",false,"",46)
+	elif d.zone==4:
+		icon(pad+52,h-53,"mine","dig",true,"",46)
+		G.paint(self,"rune",Vector2(pad+129,h-30))
+		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
+		for i in 3:
+			var p=o+Vector2(Routes.VEINS[i],-57)
+			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
+			if not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
+			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
+	else:
+		icon(pad+52,h-53,"auto","auto",d.auto,"",46,"Auto")
+		icon(right-202,h-53,"heal","heal",false,str(d.pots),46)
+		icon(right-98,h-53,"block","block",false,"",46)
+		icon(right-46,h-53,"skill"+str(d.job),"skill",field.cooldown<=0 and d.mp>=20,("%.1f"%field.cooldown if field.cooldown>0 else ""),46)
+	icon(right-(150 if d.zone in [1,2,3] else 46),h-53,"jump","jump",false,"",46)
+	var posx=mid if d.zone in [0,4] else mid-42
+	G.paint(self,"gold",Vector2(posx-62,h-29))
+	txt(posx-48,h-25,str(d.gold),12,gold)
+	G.paint(self,"ore",Vector2(posx+20,h-29))
+	txt(posx+34,h-25,str(d.ore),12,paper)
+func inventory():
+	var s=model.stats(d)
+	card(3,0,204,217,Color("28253f"))
+	center(105,20,jobs[d.job]+"   ·   "+str(d.level),13,gold)
+	portrait(Vector2(98,135),d,1.9)
+	for i in 4:
+		icon(11+146*(i%2),33+53*int(i/2),["helm","cape","armor","weapon"][i],"pick"+str([6,7,d.armor+3,d.weapon][i]),[d.helm,d.cape,true,true][i],["","",str(d.armor+1),"+"+str(d.plus)][i])
+	center(105,161,Routes.ARMS[d.job][d.weapon]+"  +"+str(d.plus),12,mint)
+	center(105,183,"ANG %d     DEF %d     LP %d"%[s.atk,s.defense,s.hp],11)
+	center(105,202,"EP  %d / %d    ·    MP %d"%[d.xp,s.need,d.mp],10,haze)
+	var names=Routes.ARMS[d.job]+["Reisegewand","Jadepanzer","Sonnenwacht","Helm","Umhang","Rune","Buch","Trank","Technik"]
+	for i in 12:
+		var x=216+i%6*53
+		var y=2+int(i/6)*53
+		var key=["weapon","weapon","weapon","armor","armor","armor","helm","cape","rune","book","heal","skill"+str(d.job)][i]
+		var have=(d.weapons&(1<<i)) if i<3 else ((d.armors&(1<<(i-3))) if i<6 else 1)
+		var badge=["I","II","III","I","II","III","" if not d.helm else "AN","" if not d.cape else "AN",str(d.runes),str(d.books),str(d.pots),str(d.points)][i]
+		icon(x,y,key,"pick"+str(i),selection==i,badge,47)
+		if i<6:
+			box(x+6,y+5,35,3,[haze,mint,gold][i%3])
+			if not have: box(x+2,y+2,43,43,Color("08081bb6"))
+	card(216,112,312,51,Color("24223c"))
+	if selection>=0:
+		var note=["ANG +0","ANG +3","ANG +6","DEF +0","DEF +3","DEF +6","Optik","Optik","Sockel %d/3"%d.rune,"+1 Punkt","+45 % LP","Rang %d/10"%d.skill][selection]
+		center(372,132,names[selection],14,gold)
+		center(372,151,note,11,mint)
+	else:
+		center(372,133,"Gegenstand antippen",13,gold)
+		center(372,151,"%d Gold   ·   %d Erz   ·   %d Splitter"%[d.gold,d.ore,d.crystals],11)
+	btn(216,174,113,38,"Schmiede","forge")
+	var label="Wählen"
+	if selection>=0:
+		label="Anlegen" if selection<6 else ["Abnehmen" if d.helm else "Anlegen","Ablegen" if d.cape else "Anlegen","Einsetzen","Lesen","Trinken","Trainieren"][selection-6]
+		if selection in [d.weapon,d.armor+3]: label="Angelegt"
+	btn(336,174,192,38,label,"use",selection>=0)
+func smith():
+	var cost=model.forge_cost(d)
+	card(0,0,185,216,slate)
+	portrait(Vector2(86,128),d,2.15)
+	center(92,151,Routes.ARMS[d.job][d.weapon]+" +"+str(d.plus),13,gold)
+	for i in 9: box(16+i*17,164,14,5,mint if i<d.plus else ink)
+	center(92,194,"Schutz  %d / 3"%mini(d.pity,3),12)
+	for i in 3:
+		G.paint(self,["gold","ore","rune"][i],Vector2(214+109*i,13))
+		txt(230+109*i,17,str([d.gold,d.ore,d.crystals][i]),12,paper)
+	center(363,51,"Maximum" if d.plus==9 else "%d Gold   +   %d Erz    ·    %d %%"%[cost.gold,cost.ore,roundi(cost.chance*100)],13,gold)
+	btn(199,64,329,41,"Verbessern   +%d"%mini(9,d.plus+1),"upgrade",d.plus<9)
+	for i in [1,2]:
+		var x=199+167*(i-1)
+		var own=d.weapons&(1<<i)
+		center(x+81,135,"Im Beutel" if own else ("Kō besiegen" if i==2 and not d.boss else "%d Erz + %d Splitter"%[3*i,3*i]),11,haze)
+		btn(x,148,162,39,Routes.ARMS[d.job][i],"make"+str(i),not own and (i==1 or d.boss))
+	center(363,209,"Sternsplitter findest du in der Mine.",11,mint)
 func dialog():
 	shade()
 	var x=mid-280
@@ -199,7 +308,7 @@ func dialog():
 	card(x,y,560,288,ink,Color("b78d5a"))
 	var headers={"admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung"}
 	txt(x+16,y+29,headers[panel],17,gold)
-	btn(x+467,y+7,83,32,"Zurück","close")
+	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
 	match panel:
 		"admin": admin.draw(self)
@@ -209,7 +318,7 @@ func dialog():
 			center(268,102,"Auf den Weg tippen, um zu laufen. Gegner antippen, um anzugreifen.")
 			center(268,128,"Bei roter Bodenmarkierung springen oder blocken.",12,mint)
 			center(268,161,"Auto in einem Kampfgebiet aktivieren, um offline weiterzukämpfen.",12,haze)
-			center(268,202,"ONEBOUND     /     Marcel Ubrig     /     0.1.1",11,gold)
+			center(268,202,"ONEBOUND     /     Marcel Ubrig     /     0.1.2",11,gold)
 		"report":
 			var chunks=report.split(" · ")
 			for i in chunks.size():
@@ -218,6 +327,7 @@ func dialog():
 		"menu":
 			for i in 6:
 				btn(5+i%2*267,6+int(i/2)*56,258,47,["Beutel","Reisekarte","Automatisierung","Einstellungen","Testkopie verlassen" if lab else "Speichern","Zur Auswahl"][i],["bag","map","automation","settings","leave_lab" if lab else "save","slots"][i])
+				G.paint(self,["bag","map","auto","settings","save","slots"][i],Vector2(31+i%2*267,29+int(i/2)*56))
 			center(268,200,"Siege %d   ·   Spielzeit %s   ·   Reise %d"%[d.kills,duration(d.played),slot],12,haze)
 		"automation":
 			btn(4,6,258,43,"Auto-Kampf   "+("an" if d.auto else "aus"),"auto",d.auto)
@@ -228,43 +338,24 @@ func dialog():
 			center(268,180,"Offline bis zu 72 h bei 85 % Effizienz. Keine Bosskämpfe.",12,mint)
 			center(268,202,"Beute wird automatisch eingesammelt.",12,haze)
 		"map":
-			for i in 4:
-				btn(3+134*i,25,127,71,str(i+1)+"  "+zones[i],"go"+str(i),i==d.zone)
-			center(268,135,"Reise zu einem Nachbargebiet oder zurück zu einem besuchten Ort.")
-			center(268,168,"Normale Gegner geben EP bis Lv 12   /   18   /   25. Kō bis 99.",13,mint)
-			if d.boss and d.zone==3: btn(128,183,280,36,"Kō erneut herausfordern","again",true)
-			else: center(268,202,"Tippe auf Gegner, um dich zu nähern. Auto kämpft selbstständig.",11,haze)
+			box(40,70,451,3,slate)
+			for i in 5:
+				var z=Routes.ORDER[i]
+				icon(27+i*106,45,["mine","chest","skill1","rune","star"][i],"go"+str(z),d.zone==z,"",54)
+				center(54+i*106,121,zones[z],12,mint if z==d.zone else paper,104)
+			if d.boss and d.zone==3: btn(128,164,280,42,"Kō erneut herausfordern","again",true)
+			else: center(268,173,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,haze)
 		"quest":
 			center(268,25,["„Die Glocke hat verschlafen. Scheuch fünf Schlafmützen auf.“","„Bao braucht Erz. Bring ihm deine Waffe und schmiede sie auf +1.“","„Kō bewacht die Glocke. Frag ihn höflich. Mit Nachdruck.“","„Danke! Jetzt ist endlich gestern.“"][d.quest],13,paper,526)
 			center(268,74,["Besiege 5 Gegner   ·   %d / 5"%mini(5,d.kills),"Verbessere deine Waffe   ·   +%d"%d.plus,"Besiege Kō   ·   "+("Erledigt" if d.boss else "Glockenschrein"),"Morgenlande   ·   3 Aufträge abgeschlossen"][d.quest],16,mint)
 			if d.quest<3: btn(100,104,336,38,"Belohnung abholen   ·   %d Gold"%((d.quest+1)*40),"claim",true)
 			center(268,185,"Notiz 01   /   Die kleine Glocke schlug, bevor ich sie berührte." if d.get("bell",false) else "Yuna zählt jeden Morgen die Glockenschläge.",12,haze)
-		"bag":
-			var s=model.stats(d)
-			center(268,15,"%s  +%d    ·    ANG %d    DEF %d    ·    Meisterschaft %d    ·    Bonus +%d"%[jobs[d.job],d.plus,s.atk,s.defense,d.mastery,d.affix],13,mint)
-			for item in 5:
-				preload("res://src/icons.gd").paint(self,4+item*107,29,item)
-				var amount=[d.gold,d.ore,d.pots,d.books,d.runes][item]
-				center(61+item*107,42,str(amount)+" "+["Gold","Erz","Tränke","Bücher","Runen"][item],11,paper,80)
-			for i in 3:
-				btn(3+i*178,58,173,38,["Reisegewand","Jadepanzer","Sonnenwacht"][i]+("  ·  fehlt" if not (d.armors & (1<<i)) else ""),"armor"+str(i),i==d.armor)
-			btn(3,105,260,40,"Technik %d   ·   %d Punkte"%[d.skill,d.points],"train")
-			btn(270,105,260,40,"Rune einsetzen   ·   %d / 3"%d.rune,"socket")
-			btn(3,154,260,39,"Buch lesen   +1 Punkt","read")
-			btn(270,154,260,39,"Zur Schmiede","forge")
-			center(268,214,"EP   %d / %d    ·    Kritisch %d %%    ·    Reichweite %d"%[d.xp,s.need,roundi(s.crit*100),s.reach],11,haze)
-		"forge":
-			var cost=model.forge_cost(d)
-			center(268,21,"%s   +%d   ·   ANG %d"%[jobs[d.job],d.plus,model.stats(d).atk],17,mint)
-			center(268,56,"Vorrat   %d Gold   ·   %d Erz   ·   Pechschutz %d / 3"%[d.gold,d.ore,d.pity])
-			center(268,90,"Maximum erreicht" if d.plus==9 else "Kosten  %d Gold  +  %d Erz     /     Erfolg  %d %%"%[cost.gold,cost.ore,roundi(cost.chance*100)],14,gold)
-			btn(62,117,412,42,"Verbessern","upgrade",true)
-			center(268,197,"Keine Abstufung. Nach drei Fehlschlägen gelingt der nächste Versuch.",12,haze)
+		"bag": inventory()
+		"forge": smith()
 		"mine":
-			center(268,23,"„Gold wächst nicht auf Bäumen. Hab’s versucht.“",14)
-			center(268,58,"Bergbau %d   ·   %d Erz    /    %d Gold    /    %d Tränke"%[d.mining,d.ore,d.gold,d.pots],13,mint)
-			btn(5,84,255,42,"Erz abbauen","dig",true)
-			btn(269,84,255,42,"Heiltrank   ·   5 Gold","buy")
-			btn(5,138,519,38,"Werkstatt   ·   "+("alle 60 s ein Erz" if d.workshop else "freischalten für 60 Gold"),"workshop")
-			center(268,205,"Die Werkstatt arbeitet während deiner aktiven Spielzeit.",11,haze)
+			G.paint(self,"chest",Vector2(265,34),2)
+			center(268,80,"%d Gold   ·   %d Erz   ·   %d Tränke"%[d.gold,d.ore,d.pots],14,gold)
+			btn(12,101,250,42,"Trank  ·  5 Gold","buy")
+			btn(273,101,250,42,"+1 Erz / Minute" if d.workshop else "Werkstatt  ·  60 Gold","workshop",d.workshop)
+			center(268,184,"Zum Bergbau durch das Westtor gehen.",12,mint)
 	move(0,0)

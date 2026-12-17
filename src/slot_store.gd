@@ -25,7 +25,7 @@ func decode(file:String, slot:int) -> Dictionary:
 	var hero:Dictionary = data.hero
 	if not hero.get("nick") is String or not hero.get("job") is int or hero.job not in range(4):
 		return {}
-	if hero.get("level",1) not in range(1,100) or hero.get("zone",0) not in range(4):
+	if hero.get("level",1) not in range(1,100) or hero.get("zone",0) not in range(5):
 		return {}
 	if data.version == 1 and hero.has("coins"):
 		hero.gold = hero.coins

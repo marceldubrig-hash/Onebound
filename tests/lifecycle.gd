@@ -36,6 +36,7 @@ func run():
 		await press("buy")
 		assert(u.d.pots==6)
 		await press("close")
+		await press("map")
 		await press("go1")
 		await press("auto")
 		u.notification(Node.NOTIFICATION_APPLICATION_PAUSED)

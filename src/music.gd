@@ -23,12 +23,15 @@ var zone := -1
 var muted := false
 var beat := 0
 var remaining := 0.0
+var pending: Array = []
+var last_event := {}
+var foot := 0
 
 func start() -> void:
 	if not bank.is_empty():
 		return
 	rng.seed = 19282
-	for id in ["silk","air","skin","wood","bell","rush"]:
+	for id in ["silk","air","skin","wood","bell","rush","grit","iron","drop","paper"]:
 		bank[id] = _make(id)
 	for i in 20:
 		var v := AudioStreamPlayer.new()
@@ -37,7 +40,7 @@ func start() -> void:
 	set_process(true)
 
 func _make(id: String) -> AudioStreamWAV:
-	var length: float = {"silk":1.8,"air":2.4,"skin":0.55,"wood":0.11,"bell":1.25,"rush":0.32}[id]
+	var length: float = {"silk":1.8,"air":2.4,"skin":0.55,"wood":0.11,"bell":1.25,"rush":0.32,"grit":0.14,"iron":0.74,"drop":0.19,"paper":0.21}[id]
 	var data := PackedByteArray()
 	var n := int(length*RATE)
 	data.resize(n*2)
@@ -61,6 +64,14 @@ func _make(id: String) -> AudioStreamWAV:
 				s = (sin(2.5*a)+0.32*sin(4.37*a)+noise*0.18)*exp(-45*t)
 			"bell":
 				s = (0.8*sin(2*a)+0.47*sin(4.04*a)+0.25*sin(5.71*a)*exp(-6*t))*exp(-3.1*t)
+			"grit":
+				s = (breeze*2.7 + noise*0.23 + 0.31*sin(a*0.47))*exp(-26*t)
+			"iron":
+				s = (sin(1.43*a)*0.51 + sin(3.83*a)*0.55 + sin(6.6*a)*0.32 + noise*0.33*exp(-48*t))*exp(-8*t)
+			"drop":
+				s = sin(a*(0.78+t*3.1))*sin(t*PI/length)*exp(-6*t)
+			"paper":
+				s = (noise*0.28+breeze*1.6)*sin(t*PI/length)*(0.65+0.29*sin(51*t))
 			"rush":
 				s = (breeze*2.4+sin(a*0.44+8*t*t)*0.4)*sin(PI*t/length)*exp(-4*t)
 		s *= minf(1,t*480)*minf(1,(length-t)*45)
@@ -73,13 +84,15 @@ func _make(id: String) -> AudioStreamWAV:
 
 func set_zone(next: int) -> void:
 	if next != zone:
-		zone = clampi(next,-1,3)
+		zone = clampi(next,-1,4)
 		beat = 0
 		remaining = 0.0
 
 func mute(value: bool) -> void:
 	muted = value
 	if value:
+		pending.clear()
+		last_event.clear()
 		for v in voices:
 			v.stop()
 
@@ -94,37 +107,157 @@ func _note(id: String, key: float, db: float) -> void:
 			v.play()
 			break
 
+# Hold delayed notes on this node only. Pausing, muting and closing cancel
+# tails without timers firing against a freed scene or stale playback handles.
+func _later(time: float, id: String, key: float, db: float) -> void:
+	if pending.size() < 32:
+		pending.append([time,id,key,db])
+
+func _arp(id: String, keys: Array, db: float, gap := 0.09) -> void:
+	_note(id,keys[0],db)
+	for i in range(1,keys.size()):
+		_later(i*gap,id,keys[i],db-i*0.6)
+
 func sfx(kind: String) -> void:
+	if muted or bank.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	var interval := 100 if kind in ["step","ladder","hit"] else 30
+	if now - int(last_event.get(kind,-1000)) < interval:
+		return
+	last_event[kind] = now
+	if kind.begins_with("adm:"):
+		_note("wood",3,-23)
+		return
+	if kind.begins_with("job") or kind.begins_with("slot") and kind != "slots":
+		_note("silk",[0,4,7,9][clampi(kind.right(1).to_int(),0,3)],-16)
+		return
+	if kind.begins_with("armor"):
+		_note("paper",-2,-15)
+		_later(0.08,"iron",2,-24)
+		return
+	if kind.begins_with("go"):
+		kind = "gate"
 	match kind:
-		"hit":
-			_note("rush",7,-8)
-			_note("skin",rng.randf_range(3,6),-10)
-		"loot":
-			_note("bell",7,-17)
-			_note("bell",14,-21)
-		"click": _note("wood",-4,-20)
-		"forge":
-			_note("bell",-5,-9)
-			_note("wood",-8,-10)
-			_note("skin",0,-9)
-		"skill":
-			_note("rush",-7,-7)
-			_note("silk",12,-12)
-			_note("bell",2,-14)
+		"step","ladder":
+			foot = 1-foot
+			_note("wood" if kind=="ladder" else "grit",rng.randf_range(-6,-4)+3*foot,-24 if kind=="ladder" else -19)
+		"jump":
+			_note("rush",6,-15)
+			_note("drop",-10,-21)
+		"land":
+			_note("grit",-6,-11)
+			_note("skin",6,-20)
+		"hit","hurt":
+			_note("grit",3,-11)
+			_note("skin",rng.randf_range(3,6),-12)
+		"attack0":
+			_note("rush",5,-11)
+			_later(0.10,"iron",4,-23)
+		"attack1":
+			_note("silk",-2,-17)
+			_note("paper",9,-11)
+		"attack2":
+			_note("rush",1,-15)
+			_note("bell",-5,-22)
+		"attack3":
+			_note("drop",1,-15)
+			_later(0.10,"silk",7,-20)
+		"skill0","skill":
+			_note("rush",-7,-10)
+			_later(0.15,"iron",-6,-14)
+			_later(0.21,"skin",-5,-13)
+		"skill1":
+			_arp("paper",[-1,4,10],-11,0.07)
+			_note("silk",14,-16)
+		"skill2":
+			_arp("bell",[-5,2,7],-18)
+			_note("rush",-6,-11)
+		"skill3":
+			_arp("drop",[4,7,14,19],-16,0.07)
+			_note("air",7,-19)
+		"block":
+			_note("iron",-4,-13)
+			_note("wood",-10,-15)
+		"death":
+			_note("skin",-7,-12)
+			_arp("silk",[4,0,-5,-12],-14,0.24)
+		"respawn","begin":
+			_arp("silk",[0,7,14],-16,0.15)
+			_note("air",0,-19)
+		"level":
+			_arp("bell",[0,4,7,12],-16,0.11)
+			_later(0.33,"silk",0,-13)
+		"heal":
+			_arp("drop",[-4,3,7],-14,0.1)
+		"loot","buy","claim":
+			_arp("bell",[7,14],-20,0.06)
+		"chest":
+			_note("wood",-9,-14)
+			_later(0.12,"paper",-9,-14)
+			_later(0.29,"bell",9,-16)
+		"forge_ok","forge_fail","upgrade":
+			_note("iron",-2,-12)
+			_note("skin",0,-15)
+			if kind=="forge_ok":
+				_later(0.20,"bell",4,-16)
+				_later(0.32,"bell",12,-16)
+			elif kind=="forge_fail":
+				_later(0.17,"iron",-11,-17)
+				_later(0.26,"grit",-9,-10)
+		"denied": _arp("wood",[-5,-11],-17)
+		"dig","mine":
+			_note("iron",rng.randf_range(-8,-5),-17)
+			_later(0.07,"grit",0,-12)
+			_later(0.15,"grit",6,-16)
+		"forge","workshop": _arp("iron",[-6,1],-20,0.12)
+		"socket": _arp("bell",[2,9],-18)
+		"train": _arp("silk",[-5,0],-16)
+		"bell": _arp("bell",[-12,-5],-14,0.24)
+		"gate","again":
+			_note("rush",-9,-13)
+			_later(0.13,"wood",-10,-16)
+			_later(0.21,"wood",-8,-20)
+		"save": _arp("silk",[7,12],-18,0.05)
+		"bag","open","quest","map","read","menu","settings","slots","admin","automation":
+			_note("paper",3,-16)
+			_note("wood",2,-24)
+		"title","close","leave_lab": _note("paper",-4,-17)
+		"female","face","skin","hair","color","eyes": _note("drop",rng.randf_range(7,11),-21)
+		"auto","auto_skill","avoid_boss","threshold","priority","eco","mute": _arp("wood",[1,6],-23,0.048)
+		_: _note("wood",-4,-20)
 
 func _process(delta: float) -> void:
 	if muted or bank.is_empty():
 		return
+	for i in range(pending.size()-1,-1,-1):
+		var cue: Array = pending[i]
+		cue[0] -= delta
+		if cue[0] <= 0:
+			_note(cue[1],cue[2],cue[3])
+			pending.remove_at(i)
 	remaining -= delta
 	if remaining > 0:
 		return
-	remaining = maxf(remaining,-0.05)+30.0/[66,80,94,99,110][zone+1]
+	remaining = maxf(remaining,-0.05)+30.0/[66,80,94,99,110,72][zone+1]
 	var bar := (beat >> 3) % 8
 	var sub := beat % 8
-	var shadow := zone == 3 or (zone > 0 and beat >= 64)
+	var shadow := zone >= 3 or (zone > 0 and beat >= 64)
 	var score: Array = NIGHT if shadow else SONG
 	var low: int = (DUSK if shadow else LOW)[bar]
 	var key: int = score[bar][sub]
+	if zone == 4:
+		# Sparse, resonant answer from the far wall of the quarry.
+		if sub == 0:
+			_note("air",low-7,-19)
+			_note("skin",-5,-21)
+		if sub in [2,6] and key > -99:
+			_note("bell",key-12,-24)
+			_later(0.29,"bell",key-12.09,-32)
+		if sub == 4:
+			_note("silk",low,-18)
+		beat = (beat+1)%128
+		return
 	if sub == 0:
 		_note("silk",low-12,-15)
 		_note("air",low,-22)
@@ -147,8 +280,13 @@ func _process(delta: float) -> void:
 			_note("wood",-6,-25)
 	beat = (beat+1)%128
 
-func _exit_tree():
+func shutdown() -> void:
+	set_process(false)
 	mute(true)
-	for v in voices: v.stream=null
+	for v in voices:
+		v.stream = null
+
+func _exit_tree() -> void:
+	shutdown()
 	voices.clear()
 	bank.clear()

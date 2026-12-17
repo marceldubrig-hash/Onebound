@@ -1,8 +1,8 @@
-# ONEBOUND auf Android • Admin-Build 0.1.1
+# ONEBOUND auf Android • Admin-Build 0.1.2
 
 ## Paket und Speicher
 
-Das Testpaket `com.onebound.admin` mit Versionscode 2 ist für ARM64-Geräte ab Android 7.0 (API 24) vorgesehen. Das Ziel ist API 36. Es hat eine eigene App-ID, damit die M1-App `com.onebound.prototype` mit ihren Daten erhalten bleibt. Beide Apps können gleichzeitig installiert sein. Der Build übernimmt keine M1-Spielstände. Für den Admin-Build ist keine Netzwerkberechtigung vorgesehen.
+Das Testpaket `com.onebound.admin` mit Versionscode 3 ist für ARM64-Geräte ab Android 7.0 (API 24) vorgesehen. Das Ziel ist API 36. Es hat eine eigene App-ID, damit die M1-App `com.onebound.prototype` mit ihren Daten erhalten bleibt. Beide Apps können gleichzeitig installiert sein. Der Build übernimmt keine M1-Spielstände. Für den Admin-Build ist keine Netzwerkberechtigung vorgesehen.
 
 Ein APK-Update unter derselben App-ID benötigt dieselbe Signatur. Der lokale Testschlüssel ist privat und außerhalb des Projekts. Die CI erstellt pro Lauf einen neuen Debug-Schlüssel. Deshalb sind CI-Builds nicht als direkt installierbare Updates früherer Builds gedacht. Eine Deinstallation löscht den lokalen App-Speicher. Für dauerhafte Tests rechtzeitig einen stabilen privaten Signierschlüssel einrichten.
 
@@ -14,11 +14,11 @@ Ein APK-Update unter derselben App-ID benötigt dieselbe Signatur. Der lokale Te
 
 ```sh
 godot --headless --import
-godot --headless --export-debug Android ../ONEBOUND-0.1.1-admin.apk
+godot --headless --export-debug Android ../ONEBOUND-0.1.2-admin.apk
 tools="$ANDROID_HOME/build-tools/36.1.0"
-"$tools/apksigner" verify --verbose ../ONEBOUND-0.1.1-admin.apk
-"$tools/zipalign" -c -P 16 4 ../ONEBOUND-0.1.1-admin.apk
-"$tools/aapt" dump badging ../ONEBOUND-0.1.1-admin.apk
+"$tools/apksigner" verify --verbose ../ONEBOUND-0.1.2-admin.apk
+"$tools/zipalign" -c -P 16 4 ../ONEBOUND-0.1.2-admin.apk
+"$tools/aapt" dump badging ../ONEBOUND-0.1.2-admin.apk
 ```
 
 Der manuell startbare GitHub-Workflow `ONEBOUND Android Admin` importiert Ressourcen, startet das Spiel kurz ohne Grafik, exportiert, prüft und archiviert die APK sieben Tage als Job-Artefakt. Er benötigt keine Release-Schlüssel. Nur für lokale Tests verwenden. Vor einem öffentlichen Release das Admin-Feature und den Zugriff auf die Testfunktionen aus dem Produkt entfernen und einen eigenen Release-Export einrichten.

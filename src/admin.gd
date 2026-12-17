@@ -26,7 +26,7 @@ func draw(u):
 			_row(u,1,["+0","+1","+2","+3","+4","+5","+6","+7","+8","+9"],"plus",d.plus)
 			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg erzwingen","Fehler erzwingen"],"forge")
 			_row(u,3,["Rüstung I","Rüstung II","Rüstung III","Runen +10","Sockel leeren"],"gear",d.armor)
-			_row(u,4,["Vorrat füllen","Gold 0","Erz 0","Schutz %d → 0"%d.pity],"items")
+			_row(u,4,["Vorrat + Waffen","Gold 0","Erz 0","Schutz %d → 0"%d.pity],"items")
 		2:
 			_row(u,1,u.zones,"zone",d.zone)
 			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
@@ -95,6 +95,8 @@ func action(u,key:String):
 					d.books = 99
 					d.pots = 99
 					d.armors = 7
+					d.crystals = 99
+					d.weapons = 7
 				1: d.gold = 0
 				2: d.ore = 0
 				3: d.pity = 0
@@ -118,7 +120,7 @@ func action(u,key:String):
 				u.field.pos = Vector2(835,0)
 				d.avoid_boss = false
 			else:
-				if d.zone == 0:
+				if d.zone in [0,4]:
 					u.travel(1)
 				if u.field.mobs.size() < 24:
 					var x := clampf(u.field.pos.x+72,15,1084)

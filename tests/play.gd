@@ -4,6 +4,7 @@ var dest=OS.get_environment("OB_SHOTS")
 func step(n=3):
 	for i in n: await process_frame
 func snap(label):
+	assert(u.offset==Vector2.ZERO)
 	await step(4)
 	await RenderingServer.frame_post_draw
 	if dest!="": root.get_texture().get_image().save_png(dest+"/"+label+".png")
@@ -11,6 +12,7 @@ func snap(label):
 func tap(cmd):
 	await step(2)
 	for b in u.buttons:
+		assert(Rect2(Vector2.ZERO,Vector2(u.w,u.h)).has_point(b[0].get_center()) or b[1] in ["bell","forge","quest","mine","west","east","vein0","vein1","vein2"])
 		if b[1]==cmd:
 			var e=InputEventMouseButton.new()
 			e.position=b[0].get_center()
@@ -39,7 +41,29 @@ func run():
 	u.ttl=0
 	await create_timer(.5).timeout
 	await snap("Dorf")
+	await tap("west")
+	await create_timer(1.0).timeout
+	assert(u.d.zone==4)
+	await snap("Mine")
+	u.speed=4
+	for i in [2,1,0]:
+		await tap("vein"+str(i))
+		await create_timer(1.55).timeout
+	assert(u.d.crystals==3)
+	await tap("east")
+	await create_timer(2.2).timeout
+	assert(u.d.zone==0)
+	u.speed=1
+	await tap("forge")
+	await tap("make1")
+	assert(u.d.weapon==1)
+	await snap("Bao")
+	await tap("close")
 	await tap("bag")
+	for gear in [6,7]:
+		await tap("pick"+str(gear))
+		await tap("use")
+	await tap("pick1")
 	await snap("Beutel")
 	await tap("close")
 	for menu in ["forge","quest","mine","map","menu"]:
@@ -54,6 +78,7 @@ func run():
 	await snap("Schmiede")
 	await tap("leave_lab")
 	assert(u.d.plus==0 and u.model.load_slot(1).plus==0)
+	await tap("map")
 	await tap("go1")
 	await tap("auto")
 	await create_timer(2.5).timeout
