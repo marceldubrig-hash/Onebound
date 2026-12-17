@@ -25,7 +25,7 @@ func draw(u):
 			_row(u,1,u.jobs,"job",d.job)
 			_row(u,2,["Lv 1","−10","−1","Lv %d"%d.level,"+1","+10","Lv 105"],"lv",3)
 			_row(u,3,["LP & MP voll","1 LP","0 MP","Tod","Unverwundbar"],"vital",4 if u.field.invincible else -1)
-			_row(u,4,["EP bis kurz vor Aufstieg","+10 Punkte","+5 Bücher","Aussehen M / W"],"xp")
+			_row(u,4,["EP bis kurz vor Aufstieg","+10 Punkte","+5 Bücher","Aussehen","Tempo-Limit"],"xp")
 		1:
 			_row(u,1,["+0","+1","+2","+3","+4","+5","+6","+7","+8","+9"],"plus",d.plus)
 			_row(u,2,["Regulär %d %%"%roundi(100*u.model.forge_cost(d).chance),"Erfolg","Fehler","Abstieg","Bruch"],"forge")
@@ -151,6 +151,13 @@ func action(u,key:String):
 				1: d.points += 10
 				2: d.books += 5
 				3: d.female = not d.female
+				4:
+					d.level=100
+					d.xp=0
+					d.attributes=[0,70,0,0,0,0]
+					if u.has_method("action"):
+						u.action("attributes")
+						u.action("stat_1")
 		"plus":
 			d.plus = i
 			Gear.sync_weapon(d)

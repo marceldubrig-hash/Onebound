@@ -40,6 +40,19 @@ func _initialize():
 		model.rng.seed=1234
 		model.offline(b,96*3600)
 		check(a==b,"cap")
+	for job in 4:
+		var probe=model.fresh("Grenze",job)
+		probe.level=100
+		for i in 6:
+			var old=probe.duplicate(true)
+			var view=model.attribute_preview(probe,i)
+			check(old==probe and not view.capped,"preview isolated")
+			check(model.assign(probe,i) and model.stats(probe)[model.ATTRIBUTE_STATS[i]]==view.after,"accurate preview")
+		probe.attributes=[0,69,0,0,0,0]
+		check(model.assign(probe,1),"final effective point")
+		var copy=probe.duplicate(true)
+		check(model.attribute_preview(probe,1).capped and not model.assign(probe,1) and probe==copy,"no wasted point")
+		check(model.free_attributes(probe)==29 and model.assign(probe,3),"reallocate available point")
 	var hero=model.fresh("Held",1)
 	check(not model.assign(hero,0),"no free points at start")
 	hero.level=7

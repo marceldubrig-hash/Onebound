@@ -66,6 +66,15 @@ func run():
 	u.action("assign")
 	check(u.d.attributes[3]==1,"confirm")
 	u.action("admin")
+	u.action("adm:xp4")
+	check(u.panel=="attributes" and u.attribute_pick==1,"lab cap scenario")
+	u.queue_redraw()
+	await process_frame
+	await process_frame
+	for b in u.buttons: check(b[1]!="assign","no ineffective confirmation")
+	u.action("assign")
+	check(u.d.attributes[1]==70 and u.model.free_attributes(u.d)==29,"cap protected")
+	u.action("admin")
 	u.action("adm:tab4")
 	u.action("adm:labor4")
 	frames(240)

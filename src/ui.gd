@@ -425,20 +425,20 @@ func dialog():
 			center(268,14,"%d frei   ·   Empfehlung: %s   ·   EP %d / %d"%[free,["Stärke & Vitalität","Geschick & Glück","Intelligenz & Weisheit","Weisheit & Vitalität"][d.job],d.xp,model.stats(d).need],12,gold)
 			for i in 6:
 				btn(4+177*(i%3),26+46*int(i/3),171,40,"%s   %d"%[names[i],values[i]],"stat_"+str(i),attribute_pick==i)
-			var s=model.stats(d)
-			var vals=[s.atk,1000*s.delay,s.spell*100,s.hp,s.mana,s.crit*100]
-			var units=["Angriff","Angriffsabstand in ms","Technik in %","Max. LP","MP pro Sekunde","Kritisch in %"]
 			var i=attribute_pick
-			if i>=0:
-				var copy=d.duplicate(true)
-				model.assign(copy,i)
-				var after=model.stats(copy)
-				var changes=[after.atk,1000*after.delay,after.spell*100,after.hp,after.mana,after.crit*100]
-				center(268,139,"%s    %.1f  →  %.1f"%[units[i],vals[i],changes[i]],14,mint)
-			else: center(268,139,"Wert wählen, Vorschau prüfen und dann bestätigen.",13,mint)
-			center(268,163,"Ein Punkt pro Stufe. Die Verteilung ist dauerhaft.",11,haze)
+			var preview:Dictionary=model.attribute_preview(d,i)
+			var hint="Pro Stufe bis 100 gibt es einen Punkt. Die Wahl ist dauerhaft."
+			if preview:
+				var units=["Angriff","Abstand in ms","Technik in %","Max. LP","MP pro Sekunde","Kritisch in %"]
+				var factor:float=[1,1000,100,1,1,100][i]
+				var help=["Verstärkt deine Treffer.","Kürzerer Abstand bedeutet schnellere Angriffe.","Verstärkt deine Techniken.","Erhöht deine maximalen Lebenspunkte.","Füllt Mana schneller auf.","Erhöht die Chance auf kritische Treffer."]
+				center(268,137,"%s    %.1f  →  %.1f"%[units[i],preview.before*factor,preview.after*factor],14,mint)
+				hint="Maximum erreicht. Wähle einen anderen Wert." if preview.capped else help[i]+" Dauerhafte Wahl."
+			else: center(268,137,"Wert antippen, Wirkung prüfen, dann bestätigen.",13,mint)
+			center(268,160,hint,11,haze,518)
 			btn(5,178,180,39,"Beutel","bag")
-			if i>=0 and free>0: btn(191,178,338,39,"+1 "+names[i]+" bestätigen","assign",true)
+			if preview and free>0 and not preview.capped: btn(191,178,338,39,"+1 "+names[i]+" bestätigen","assign",true)
+			elif free==0: center(360,202,"Vorschau · keine freien Punkte",12,haze)
 		"fish_book":
 			btn(5,0,258,37,"Köder · "+Fish.BAIT[d.get("bait",0)],"bait")
 			btn(273,0,255,37,"Tiefe · "+Fish.DEPTH[d.get("depth",0)],"depth")

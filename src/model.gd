@@ -83,8 +83,22 @@ func free_attributes(d:Dictionary) -> int:
 	for value in d.get("attributes",[]): left-=int(value)
 	return maxi(0,left)
 
+const ATTRIBUTE_STATS=["atk","delay","spell","hp","mana","crit"]
+
+# Preview only the changed array. Never copy thousands of inventory entries per frame.
+func attribute_preview(d:Dictionary,index:int) -> Dictionary:
+	if index not in range(6): return {}
+	var trial:=d.duplicate()
+	trial.attributes=d.get("attributes",[0,0,0,0,0,0]).duplicate()
+	trial.attributes[index]+=1
+	var field:String=ATTRIBUTE_STATS[index]
+	var before:float=stats(d)[field]
+	var after:float=stats(trial)[field]
+	return {"before":before,"after":after,"capped":is_equal_approx(before,after)}
+
 func assign(d:Dictionary,index:int) -> bool:
 	if index not in range(6) or free_attributes(d)==0: return false
+	if attribute_preview(d,index).capped: return false
 	if not d.has("attributes"): d.attributes=[0,0,0,0,0,0]
 	d.attributes[index]+=1
 	if index==3 and d.hp>0: d.hp=mini(stats(d).hp,d.hp+4)
