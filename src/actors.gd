@@ -1,5 +1,6 @@
 extends RefCounted
 ## Pixel modules. All coordinates refer to the unmirrored boot anchor.
+const Gear=preload("res://src/equipment.gd")
 const INK = Color("232039")
 const DEEP = Color("38415b")
 const JADE = Color("36b9a2")
@@ -64,6 +65,12 @@ func person(d:Dictionary,state:String,t:float):
 	var metal:Color = [DEEP,JADE,GOLD][armor]
 	var patina:Color = [DEEP,Color("176066"),Color("963c35")][armor]
 	var weapon_id := clampi(int(d.get("weapon",0)),0,2)
+	var chest:=Gear.current(d,"armor")
+	if armor and chest:
+		metal=metal.lerp(Gear.COLORS[chest.rarity],.38)
+	var boots:=Gear.current(d,"boots")
+	var gloves:=Gear.current(d,"gloves")
+	var pendant:=Gear.current(d,"pendant")
 	var walking := state=="run" or state=="climb"
 	var step := sin(floor(t*12.0)*PI/3.0)
 	var bounce := roundi(absf(step)*2.0) if walking else int(sin(t*3.1)>.25)
@@ -127,6 +134,12 @@ func person(d:Dictionary,state:String,t:float):
 			box(foot-2,-7-knee,1,3,metal)
 		box(foot-2,-4-knee,4,1,metal if armor else robe)
 		box(foot-2,-2-knee,6,1,Color("88605a"))
+		if boots:
+			var leather:Color=Gear.COLORS[boots.rarity]
+			box(foot-2,-6-knee,4,5,leather.darkened(.5))
+			box(foot-2,-6-knee,4,1,leather)
+			box(foot-1,-3-knee,5,2,leather)
+			box(foot+2,-3-knee,1,1,WHITE)
 	var waist := 5 if female else 6
 	box(x-7,y-23,14,14,INK)
 	box(x-waist,y-22,waist*2,11,robe)
@@ -170,6 +183,10 @@ func person(d:Dictionary,state:String,t:float):
 			stamp(x-3,y-18,["..323..",".32223.","3224223",".32223.","..323.."],armor_colors)
 		else:
 			stamp(x-10,y-22,[".000000.","02333220","01222210","02111120",".000000."],armor_colors)
+	if pendant:
+		stroke(x-4,y-20,x,y-16,1,GOLD)
+		stroke(x+4,y-20,x,y-16,1,GOLD)
+		stamp(x-2,y-18,["..0..",".010.","01210",".010.","..0.."],[INK,Gear.COLORS[pendant.rarity],WHITE])
 	head(d,x,y-21,locks,skin,hair,female,state=="hurt" or fposmod(t,4.0)>3.84)
 	var hx := x+int([8,16,8,11][job])
 	var hy := y-14
@@ -228,6 +245,12 @@ func person(d:Dictionary,state:String,t:float):
 	box(hx-2,hy-2,5,5,INK)
 	box(hx-1,hy-1,3,3,skin)
 	box(hx-1,hy-1,3,1,skin.lightened(.3))
+	if gloves:
+		var cuff:Color=Gear.COLORS[gloves.rarity]
+		box(hx-2,hy-1,4,3,cuff.darkened(.25))
+		box(hx-2,hy-2,4,1,cuff)
+		box(hx-1,hy-2,1,1,WHITE)
+		box(x-7,y-15,4,3,cuff)
 
 func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:bool):
 	var dark := h.darkened(.32)
@@ -298,7 +321,7 @@ func head(d:Dictionary,x:int,y:int,h:Color,s:Color,style:int,female:bool,blink:b
 			"011110................",
 			"033330................",
 			"000000................"
-		],[INK,DEEP,Color("829bad"),GOLD])
+		],[INK,DEEP,Color("829bad"),Gear.COLORS[Gear.current(d,"helm").get("rarity",0)]])
 		for side in [-1,1]:
 			stroke(x+2,y-15,x+2+side*6,y-19,3,INK)
 			stroke(x+2+side*6,y-19,x+2+side*7,y-23,3,INK)

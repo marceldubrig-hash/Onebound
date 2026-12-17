@@ -5,6 +5,7 @@ var page := 0
 var snapshot := {}
 var snapshot_slot := -1
 var last := "Nur Testkopie · Original bleibt unverändert"
+const Gear=preload("res://src/equipment.gd")
 const TABS = ["Figur", "Schmiede", "Welt", "Zeit & Tests", "Berufe"]
 const SPEEDS = [0.25, 1.0, 2.0, 4.0, 8.0]
 
@@ -134,6 +135,7 @@ func action(u,key:String):
 				3: d.female = not d.female
 		"plus":
 			d.plus = i
+			Gear.sync_weapon(d)
 			d.pity = 0
 		"forge":
 			last = model.forge(d,[0,1,-1,-2,-3][i])
@@ -145,7 +147,7 @@ func action(u,key:String):
 					d.runes = 99
 					d.books = 99
 					d.pots = 99
-					d.armors = 7
+					Gear.demo(d)
 					d.crystals = 99
 					d.weapons = 7
 				1: d.gold = 0
@@ -157,12 +159,16 @@ func action(u,key:String):
 					last="Aktiv: "+("Siegel" if i==4 else "Anker")
 		"gear":
 			if i < 3:
+				Gear.migrate(d)
 				d.armors |= 1 << i
-				d.armor = i
+				var item:=Gear.find_family(d,"armor",i)
+				if item.is_empty(): item=Gear.make(d,"armor",i,i)
+				Gear.equip(d,item.id)
 			elif i == 3:
 				d.runes += 10
 			else:
 				d.rune = 0
+				Gear.sync_weapon(d)
 		"zone":
 			u.travel(i)
 			u.panel = ""

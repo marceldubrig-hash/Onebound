@@ -60,10 +60,12 @@ func run():
 	await snap("Bao")
 	await tap("close")
 	await tap("bag")
-	for gear in [6,7]:
-		await tap("pick"+str(gear))
-		await tap("use")
-	await tap("pick1")
+	for slot in ["helm","cape"]:
+		var id=u.Gear.find_family(u.d,slot,0).id
+		await tap("bag:select:"+str(id))
+		await tap("bag:equip")
+		assert(u.d[slot])
+	await tap("bag:select:"+str(u.d.worn.weapon))
 	await snap("Beutel")
 	await tap("close")
 	for menu in ["forge","quest","mine","map","menu"]:

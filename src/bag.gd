@@ -1,0 +1,220 @@
+extends RefCounted
+const E=preload("res://src/equipment.gd")
+const G=preload("res://src/glyph.gd")
+const A=preload("res://src/actors.gd")
+const Routes=preload("res://src/routes.gd")
+const TABS=["Beutel","Waffen","Kleidung","Vorräte","Lager"]
+const PAGE=15
+const PIXELS={
+	"armor":[".000....000.","023300003320","032233332230","011422224110",".0112222110.","..02333320..","..02211220..","..03344330..",".0212332120.",".0112222110.",".0000000000."],
+	"helm":["....0000....",".0.022220.0.",".0302442030.",".0132442310.",".0222332220.","022233332220","033333333330","011000000110","0210....0120","0330....0330",".00......00."],
+	"cape":["....0000....","...033330...","..03244230..","..02333320..","..02211220..",".0221121220.",".0211221220.",".0212221120.","022122211220","033333333330","000000000000"],
+	"boots":["...000000...","..0333340...","..0122210...","...033310...","...024210...","...0211100..","..022212340.",".0322111110.",".0443333330.",".0000000000."],
+	"gloves":["....00.00...","..00330330..",".0323323300.",".0322322320.",".0322222220.",".0222222100.",".011232210..","..0144210...","..0333330...","..0111110...","...00000...."],
+	"pendant":[".0........0.",".030....030.","..030..030..","...033330...","....0330....","...031130...","..03144130..","..03122130..","...031130...","....0330....",".....00....."],
+	"fish":[".......00...","....000330..","...02222300.","0.024422230.","03022221040.","03222111110.","0.01111100..","...000330...","......00...."],
+	"ward":["..00000000..",".0333333330.",".0322222230.",".0322442230.",".0324444230.","..03244230..","..03222230..","...032230...","....0330....",".....00....."],
+	"anchor":["....0000....","...034430...","....0330....","..03333330..","....0330....","....0330....",".00.0330.00.","033003300330",".0333333330.","...033330...",".....00....."]
+}
+var tab:=0
+var page:=0
+var chosen:Variant=null
+var sort_mode:=0
+var starred:=false
+var query:=""
+var search:LineEdit
+
+func init(u):
+	search=LineEdit.new()
+	search.placeholder_text="Suchen"
+	search.clear_button_enabled=true
+	search.max_length=28
+	search.add_theme_font_size_override("font_size",13)
+	search.size=Vector2(143,33)
+	search.hide()
+	u.add_child(search)
+	search.text_changed.connect(func(value): query=value.strip_edges().to_lower(); page=0; chosen=null)
+	search.text_submitted.connect(func(_value): search.release_focus())
+
+func open(d:Dictionary):
+	E.migrate(d)
+	tab=0
+	page=0
+	chosen=d.worn.weapon
+	starred=false
+	query=""
+	search.clear()
+
+func rows(d:Dictionary) -> Array:
+	var result:Array=[]
+	var items:Array=[]
+	for t:Dictionary in d.gear.values():
+		if t.stored!=(tab==4) or (starred and not t.fav): continue
+		if tab==3 or (tab==1 and t.slot!="weapon") or (tab==2 and t.slot=="weapon"): continue
+		if query!="":
+			var words:String=E.label(t,Routes.ARMS[d.job])+" "+E.RARITY[t.rarity]+" "+E.LABEL[E.SLOTS.find(t.slot)]
+			if not words.to_lower().contains(query): continue
+		items.append(t)
+	items.sort_custom(func(a,b):
+		if a.fav!=b.fav: return a.fav
+		if sort_mode==1 and a.rarity!=b.rarity: return a.rarity>b.rarity
+		if sort_mode==2: return a.id>b.id
+		if a.slot!=b.slot: return E.SLOTS.find(a.slot)<E.SLOTS.find(b.slot)
+		return a.id<b.id)
+	for t in items: result.append(t.id)
+	if tab in [0,3,4] and not starred:
+		var src:Dictionary=d.vault if tab==4 else d
+		for k in E.MATERIALS:
+			if int(src.get(k,0))>0 and (query.is_empty() or E.MATERIALS[k].to_lower().contains(query)): result.append(k)
+	return result
+
+func command(u,key:String):
+	var d:Dictionary=u.d
+	if key.begins_with("tab"):
+		tab=int(key.right(1))
+		page=0
+		starred=false
+		chosen=null
+		return
+	if key.begins_with("select:"):
+		var ref:=key.substr(7)
+		chosen=int(ref) if ref.is_valid_int() else ref
+		return
+	match key:
+		"sort":
+			sort_mode=(sort_mode+1)%3
+			page=0
+			chosen=null
+			return
+		"favonly":
+			starred=not starred
+			page=0
+			chosen=null
+			return
+		"next","prev":
+			page+=1 if key=="next" else -1
+			chosen=null
+			return
+	if chosen==null: return
+	if chosen is String:
+		if key=="move":
+			if E.move_stack(d,chosen,tab==4): chosen=null
+		elif key=="equip" and tab!=4:
+			var action:String={"pots":"heal","books":"read","runes":"socket"}.get(chosen,"")
+			if action!="": u.action(action)
+	else:
+		var t:Dictionary=d.gear.get(chosen,{})
+		if t.is_empty(): return
+		match key:
+			"equip":
+				if d.worn.get(t.slot)==t.id:
+					E.remove(d,t.slot)
+				else: E.equip(d,t.id)
+				d.hp=mini(d.hp,u.model.stats(d).hp)
+				u.music.sfx("armor")
+			"lock": t.locked=not t.locked
+			"fav": t.fav=not t.fav
+			"move":
+				if E.move_item(d,t.id): chosen=null
+				else: u.notice("Erst ablegen oder Stapel entsperren")
+	u.persist()
+
+static func sprite(u,pos:Vector2,kind:String,color:Color,family:int=0):
+	if PIXELS.has(kind):
+		var brush=A.new(u,pos,1)
+		brush.scale_px=2
+		var trim:Color=[u.gold,u.mint,Color("ff904f")][family]
+		brush.stamp(-6,-5,PIXELS[kind],[u.ink,color.darkened(.5),color,trim,u.paper])
+	elif kind=="weapon":
+		var brush=A.new(u,pos+Vector2(-3,6),1)
+		brush.weapon(0,0,u.d.job,0,-1,false,family,u.time)
+	else: G.paint(u,kind,pos)
+
+func draw(u):
+	var d:Dictionary=u.d
+	var x:int=u.mid-280
+	var y:int=int(u.h/2)-149
+	u.card(x,y,560,298,u.ink,Color("9c815b"))
+	u.move(x,y)
+	u.txt(13,25,"AUSRÜSTUNG",14,u.gold)
+	search.position=Vector2(x+141,y+6)
+	search.show()
+	u.btn(291,5,109,35,["Art","Seltenheit","Neueste"][sort_mode],"bag:sort")
+	u.btn(406,5,101,35,"Favoriten","bag:favonly",starred)
+	u.icon(514,5,"close","close",false,"",36)
+	for i in 5: u.btn(10+109*i,46,104,35,TABS[i],"bag:tab"+str(i),tab==i)
+	var ids:=rows(d)
+	var pages:=maxi(1,ceili(ids.size()/float(PAGE)))
+	page=clampi(page,0,pages-1)
+	var start:=page*PAGE
+	if chosen==null or not ids.has(chosen):
+		chosen=ids[start] if not ids.is_empty() else null
+	var stats:Dictionary=u.model.stats(d)
+	for i in PAGE:
+		var xx:=10+(i%5)*54
+		var yy:=88+int(i/5)*52
+		if i+start>=ids.size():
+			u.card(xx,yy,49,47,Color("222138"),Color("393851"))
+			continue
+		var id:Variant=ids[start+i]
+		var t:Dictionary=d.gear.get(id,{})
+		var tint:Color=E.COLORS[t.rarity] if not t.is_empty() else u.haze
+		var active:bool=is_same(id,chosen)
+		u.card(xx,yy,49,47,tint.darkened(.64) if active else Color("26253f"),u.gold if active else tint.darkened(.26))
+		var pos:Vector2=u.offset+Vector2(xx+25,yy+22)
+		if not t.is_empty():
+			sprite(u,pos,t.slot,tint,t.family)
+			if d.worn.get(t.slot)==t.id: u.txt(xx+4,yy+42,"AN",9,u.mint)
+			if t.fav: u.txt(xx+4,yy+12,"★",11,u.gold)
+			if t.locked: u.txt(xx+35,yy+12,"S",10,u.red)
+			if t.count>1: u.center(xx+34,yy+42,str(t.count),10,u.paper,26)
+			elif t.plus: u.txt(xx+30,yy+42,"+"+str(t.plus),10,u.gold)
+		else:
+			sprite(u,pos,E.ICONS[id],u.mint)
+			u.center(xx+24,yy+42,str((d.vault if tab==4 else d)[id]),10,u.paper,45)
+		u.box(xx+4,yy+2,41,2,tint)
+		if active: u.box(xx+5,yy+44,39,2,u.gold)
+		u.buttons.append([Rect2(u.offset+Vector2(xx,yy),Vector2(49,47)),"bag:select:"+str(id)])
+	if page>0: u.btn(10,246,52,40,"‹","bag:prev")
+	if page<pages-1: u.btn(223,246,52,40,"›","bag:next")
+	u.center(143,256,"%d / %d    ·    %d Gold"%[page+1,pages,d.gold],12,u.gold,155)
+	u.center(143,276,"ANG %d   DEF %d   LP %d"%[stats.atk,stats.defense,stats.hp],11,u.paper,156)
+	u.card(286,88,263,104,Color("25243d"))
+	u.portrait(Vector2(327,173),d,1.52)
+	if chosen==null:
+		u.center(457,126,"Keine Treffer" if query!="" or starred else "Noch leer",14,u.haze)
+		u.center(457,151,"ANG %d   DEF %d   LP %d"%[stats.atk,stats.defense,stats.hp],11,u.paper,172)
+	elif chosen is String:
+		var count:int=(d.vault if tab==4 else d)[chosen]
+		u.center(456,111,E.MATERIALS[chosen],15,u.gold)
+		u.center(456,135,str(count)+" Stück",13,u.paper)
+		var note:String="Im Lager" if tab==4 else {"runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
+		u.center(456,159,note,11,u.haze,173)
+		u.btn(287,198,128,40,"Entnehmen" if tab==4 else "Einlagern","bag:move")
+		if tab!=4 and chosen in ["pots","books","runes"]:
+			u.btn(421,198,127,40,{"pots":"Trinken","books":"Lesen","runes":"In Waffe"}[chosen],"bag:equip",true)
+	else:
+		var t:Dictionary=d.gear[chosen]
+		var worn:=E.current(d,t.slot)
+		var is_worn:bool=worn.get("id")==t.id
+		u.center(456,106,E.label(t,Routes.ARMS[d.job]),14,E.COLORS[t.rarity],176)
+		var tag:String=E.RARITY[t.rarity]+"  ·  "+("Runen %d/3"%t.rune if t.slot=="weapon" else E.LABEL[E.SLOTS.find(t.slot)])
+		u.center(456,123,tag,11,u.haze,176)
+		var v:=E.values(t)
+		var delta:=v-E.values(worn)
+		for j in 3:
+			u.center(397+59*j,144,["ANG","DEF","LP"][j]+" "+str(v[j]),11,u.paper,57)
+			u.center(397+59*j,159,"%+d"%delta[j],11,u.mint if delta[j]>0 else (u.red if delta[j]<0 else u.haze))
+		u.center(456,181,"Angelegt" if is_worn else ("Vergleich mit "+E.label(worn,Routes.ARMS[d.job]) if worn else "Freier Platz"),10,u.haze,177)
+		if t.count>1: u.center(326,186,"×%d"%t.count,10,u.haze,72)
+		if tab!=4 and (not is_worn or t.slot not in ["weapon","armor"]):
+			u.btn(287,198,74,40,"Ablegen" if is_worn else "Anlegen","bag:equip",true)
+		elif is_worn: u.center(324,222,"Aktiv",12,u.mint)
+		if not is_worn:
+			u.btn(287 if tab==4 else 365,198,145 if tab==4 else 67,40,"Zurückholen" if tab==4 else "Lagern","bag:move")
+		u.btn(436,198,72,40,"Entsperren" if t.locked else "Sperren","bag:lock",t.locked)
+		u.btn(512,198,37,40,"★" if t.fav else "☆","bag:fav",t.fav)
+	u.btn(287,246,83,40,"Attribute","attributes")
+	u.btn(375,246,83,40,"Schmiede","forge")
+	u.btn(463,246,85,40,"Skill %d · %d P."%[d.skill,d.points],"train")
+	u.move(0,0)

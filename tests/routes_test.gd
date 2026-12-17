@@ -53,7 +53,7 @@ func run():
 	u.action("leave_lab")
 	check(u.d.crystals==3 and u.d.ore==3,"lab isolation")
 	var old=u.d.duplicate(true)
-	for k in ["weapon","weapons","helm","cape","seams","crystals"]: old.erase(k)
+	for k in ["weapon","weapons","helm","cape","seams","crystals","gear","worn","serial","stacks","vault"]: old.erase(k)
 	old.zone=0
 	u.model.store.write(2,old)
 	var legacy=u.model.load_slot(2)

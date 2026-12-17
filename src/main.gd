@@ -29,6 +29,7 @@ func _ready():
 	eco=config.get_value("display","eco",false)
 	music.start()
 	options()
+	pack.init(self)
 	add_child(edit)
 	edit.max_length=13
 	edit.placeholder_text="Dein Name"
@@ -79,7 +80,8 @@ func _notification(what):
 					panel="report"
 			paused=false
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			if edit.has_focus(): edit.release_focus()
+			if pack.search.has_focus(): pack.search.release_focus()
+			elif edit.has_focus(): edit.release_focus()
 			elif panel!="": panel=""
 			elif screen=="title": finish()
 			elif screen=="world": panel="menu"
@@ -92,7 +94,7 @@ func notice(s):
 func travel(zone,spawn=103):
 	stop_gather()
 	pending_side=0
-	selection=-1
+	Gear.migrate(d)
 	d.zone=zone
 	d.visited=int(d.get("visited",1)) | (1<<zone)
 	field.setup(d,model,spawn)
@@ -193,15 +195,17 @@ func action(key):
 	if key.begins_with("beast:"):
 		bestiary_index=clampi(int(key.substr(6)),0,6)
 		return
-	if key.begins_with("pick"):
-		selection=int(key.substr(4))
+	if key=="bag":
+		pack.open(d)
+		panel="bag"
 		return
-	if key=="use":
-		use_item()
+	if key.begins_with("bag:") and panel=="bag":
+		pack.command(self,key.trim_prefix("bag:"))
 		return
 	if key.begins_with("make"):
 		var tier=int(key.right(1))
-		if Routes.craft(d,tier):
+		if Routes.craft(d,tier,model.rng):
+			d.hp=mini(d.hp,model.stats(d).hp)
 			notice(Routes.ARMS[d.job][tier]+" angelegt")
 			music.sfx("forge_ok")
 			persist()
@@ -232,7 +236,8 @@ func action(key):
 		return
 	if key.begins_with("armor"):
 		var a=int(key.right(1))
-		if d.armors & (1<<a): d.armor=a
+		var target:=Gear.find_family(d,"armor",a)
+		if target and Gear.equip(d,target.id): persist()
 		else: notice("Noch nicht gefunden")
 		return
 	if key.begins_with("go"):
@@ -277,7 +282,7 @@ func action(key):
 		"leave_lab":
 			if lab: leave()
 		"close": panel=""
-		"menu","settings","bag","quest","forge","map","mine","automation","professions","bestiary": panel=key
+		"menu","settings","quest","forge","map","mine","automation","professions","bestiary": panel=key
 		"gather_beat":
 			if gathering.attempt_timing():
 				music.sfx("timing_hit")
@@ -319,6 +324,7 @@ func action(key):
 		"upgrade":
 			var before=[d.plus,d.smith]
 			notice(model.forge(d))
+			d.hp=mini(d.hp,model.stats(d).hp)
 			if d.get("tool_guard","")!="" and d.get(d.tool_guard,0)==0: d.tool_guard=""
 			forge_sound(before)
 			persist()
@@ -335,10 +341,18 @@ func action(key):
 					if abs(field.pos.x-Routes.VEINS[i])<abs(field.pos.x-Routes.VEINS[nearest]): nearest=i
 				action("vein"+str(nearest))
 		"socket":
-			if d.runes and d.rune<3: d.rune+=1; d.runes-=1
+			if Gear.current(d,"weapon").get("locked",false): notice("Waffe ist gesperrt")
+			elif d.runes and d.rune<3:
+				d.rune+=1
+				d.runes-=1
+				Gear.sync_weapon(d)
+				notice("Rune eingesetzt · Angriff +2")
 			else: notice("Keine Rune oder Sockel voll")
 		"train":
-			if d.points>0 and d.skill<10: d.points-=1; d.skill+=1
+			if d.points>0 and d.skill<10:
+				d.points-=1
+				d.skill+=1
+				persist()
 			else: notice("Punkte fehlen oder Technik auf Rang 10")
 		"read":
 			if d.books>0: d.books-=1; d.points+=1
@@ -416,6 +430,7 @@ func _process(delta):
 		bg.queue_redraw()
 	queue_redraw()
 func _draw():
+	if panel!="bag" and pack.search.visible: pack.search.hide()
 	move(0,0)
 	buttons.clear()
 	if screen!="world": backdrop()
@@ -506,20 +521,3 @@ func advance_gather(delta:float) -> void:
 
 func forge_sound(before):
 	music.sfx("denied" if d.smith==before[1] else ("forge_ok" if d.plus>before[0] else "forge_fail"))
-func use_item():
-	match selection:
-		0,1,2:
-			if d.weapons & (1<<selection): d.weapon=selection
-			else: notice("Bei Bao schmieden"); return
-		3,4,5:
-			if d.armors & (1<<(selection-3)): d.armor=selection-3
-			else: notice("Noch nicht gefunden"); return
-		6: d.helm=not d.helm
-		7: d.cape=not d.cape
-		8: action("socket"); return
-		9: action("read"); return
-		10: action("heal"); return
-		11: action("train"); return
-		_: return
-	music.sfx("armor")
-	persist()

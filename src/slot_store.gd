@@ -1,6 +1,6 @@
 extends RefCounted
 # Per-slot binary envelope. Object deserialization is deliberately disabled.
-const VERSION = 3
+const VERSION = 4
 const MAX_BYTES = 2 * 1024 * 1024
 const MAX_REVISION = 9_000_000_000_000_000
 var root := "user://"
@@ -31,10 +31,10 @@ func _inspect(file:String, slot:int) -> Dictionary:
 		return {}
 	if version > VERSION:
 		return {"future":true}
-	var revision = data.get("revision") if version == VERSION else 0
+	var revision = data.get("revision") if version >= 3 else 0
 	if not revision is int or revision < 0 or revision >= MAX_REVISION:
 		return {}
-	if version == VERSION and revision == 0:
+	if version >= 3 and revision == 0:
 		return {}
 	if not data.get("hero") is Dictionary:
 		return {}
@@ -99,7 +99,7 @@ func write(slot:int, hero:Dictionary) -> bool:
 	if next_revision >= MAX_REVISION:
 		return false
 	if previous.has("version") and previous.version < VERSION:
-		var archive := primary + ".legacy"
+		var archive := primary + (".v3" if previous.version==3 else ".legacy")
 		if not FileAccess.file_exists(archive):
 			if not _stage_bytes(archive + ".new",previous.bytes):
 				return false

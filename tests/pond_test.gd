@@ -75,8 +75,8 @@ func run():
 	u.action("adm:items0")
 	for i in 3:
 		u.action("adm:items"+str(i+3))
-		u.d.weapon=2
-		u.d.weapons=7
+		u.action("adm:items0")
+		u.model.Gear.equip(u.d,u.model.Gear.find_family(u.d,"weapon",2).id)
 		u.action("adm:plus8")
 		u.action("adm:forge4")
 		check(u.d.plus==[0,7,8][i] and u.d.weapon==[0,2,2][i],"break protection")

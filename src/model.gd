@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Gear=preload("res://src/equipment.gd")
+var last_gear:Dictionary={}
 const B = preload("res://data/balance.gd")
 const Store = preload("res://src/slot_store.gd")
 const Offline = preload("res://src/offline.gd")
@@ -21,6 +23,8 @@ func fresh(nick:String,job:int) -> Dictionary:
 	}
 
 func save(slot:int,d:Dictionary) -> bool:
+	Gear.migrate(d)
+	Gear.sync_weapon(d)
 	var committed := d.duplicate(true)
 	committed.stamp = maxi(d.stamp,now())
 	committed.revision = int(d.get("revision",0)) + 1
@@ -34,6 +38,7 @@ func load_slot(slot:int) -> Dictionary:
 	var d := store.read(slot)
 	if not d.is_empty():
 		d.merge(fresh(d.nick,d.job),false)
+		Gear.migrate(d)
 	return d
 
 func resume(slot:int,d:Dictionary) -> String:
@@ -58,13 +63,14 @@ func enemy(id:int) -> Dictionary:
 func stats(d:Dictionary) -> Dictionary:
 	var j:Dictionary = B.JOBS[d.job]
 	var n:int = d.level - 1
+	var bonus:=Gear.bonus(d)
 	var a:Array=d.get("attributes",[0,0,0,0,0,0])
 	return {
-		"hp":j.hp + n*9 + a[3]*4,
-		"atk":3*d.get("weapon",0)+j.atk + a[0] + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
+		"hp":j.hp + bonus.z + n*9 + a[3]*4,
+		"atk":3*d.get("weapon",0)+j.atk + bonus.x + a[0] + n*2 + d.plus*3 + d.rune*2 + d.affix + mini(10,floori(sqrt(d.mastery/50.0))),
 		"delay":j.delay/(1.0+minf(0.35,a[1]*.005)),"reach":j.reach,
 		"need":B.XP_BASE + n*B.XP_LINEAR + n*n*B.XP_QUADRATIC,
-		"defense":j.defense + floori(n/3.0) + 3*d.armor,
+		"defense":j.defense + bonus.y + floori(n/3.0) + 3*d.armor,
 		"spell":1.0+a[2]*.02,"mana":4.0+a[4]*.1,"crit":minf(0.60,j.crit+a[5]*.004),"hit":0.95
 	}
 
@@ -144,6 +150,8 @@ func kill(d:Dictionary,id:int,breakdown:Dictionary={}) -> int:
 	return earned
 
 func loot(d:Dictionary,id:int,count:int) -> Dictionary:
+	Gear.migrate(d)
+	last_gear={}
 	var mob := enemy(id)
 	var result := {"gold":mob.gold * count,"ore":0,"books":0,"runes":0,"armor":0}
 	if count <= 0:
@@ -166,8 +174,7 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 			d.runes += 1
 			result.runes += 1
 		if rng.randf() < mob.gear or id == 6:
-			d.armors |= 1 << mob.armor
-			d.affix = maxi(d.affix,rng.randi_range(1,3))
+			last_gear=Gear.drop(d,mob.armor,id==6,rng)
 			result.armor += 1
 	var ledger:Dictionary = d.get("bestiary_ledger",{})
 	var key:String = BESTIARY_IDS[id]
@@ -189,6 +196,14 @@ func forge_cost(d:Dictionary) -> Dictionary:
 
 # Forced outcomes are selected by the isolated laboratory only.
 func forge(d:Dictionary,forced:int=0) -> String:
+	if not d.has("job"): return _roll(d,forced)
+	Gear.migrate(d)
+	if Gear.current(d,"weapon").locked: return "Waffe gesperrt · im Beutel entsperren"
+	var result:=_roll(d,forced)
+	Gear.sync_weapon(d)
+	return result
+
+func _roll(d:Dictionary,forced:int) -> String:
 	if d.plus >= 9: return "Maximum +9"
 	var cost := forge_cost(d)
 	if d.gold < cost.gold or d.ore < cost.ore:
@@ -223,6 +238,9 @@ func forge(d:Dictionary,forced:int=0) -> String:
 		return "Abgestuft auf +%d"%d.plus
 	# A broken starter is replaced by a bare starter, so combat remains possible.
 	d.weapons=(d.weapons & ~(1<<d.weapon)) | 1
+	if d.has("gear"):
+		Gear.break_weapon(d)
+		return "Bruch · Ersatzwaffe +%d angelegt"%d.plus
 	d.weapon=0
 	d.plus=0
-	return "Waffe zerbrochen · Dorfwaffe +0 angelegt"
+	return "Bruch"

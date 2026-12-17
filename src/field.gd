@@ -329,10 +329,12 @@ func _kill(m: Dictionary):
 		if amount <= 0:
 			continue
 		var rarity:int = {"gold":0,"ore":1,"books":2,"runes":2,"armor":3}[item]
+		var gear:Dictionary=model.last_gear if item=="armor" else {}
+		if not gear.is_empty(): rarity=gear.rarity
 		var offset:float = float([0,-19,19,-37,37][spread])
 		spread += 1
 		rare = rare or rarity >= 2
-		drops.append({"pos":m.pos + Vector2(0,-25), "item":item,"amount":amount,"rarity":rarity,
+		drops.append({"pos":m.pos + Vector2(0,-25), "item":item,"gear":gear,"amount":amount,"rarity":rarity,
 			"life":.85, "velocity":Vector2(offset*2.7,-91.0-absf(offset)*.4), "floor":float(m.pos.y)-7.0})
 	if rare:
 		rare_drop_serial += 1

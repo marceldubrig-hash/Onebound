@@ -207,10 +207,12 @@ func world():
 	for drop: Dictionary in field.drops:
 		var loot_at: Vector2 = o+drop.pos
 		if loot_at.x<0 or loot_at.x>w: continue
-		var strength: int = clampi(int(drop.rarity),0,3)
-		var beam: Color = [paper,mint,Color("79baff"),Color("e991fc")][strength]
+		var strength: int = clampi(int(drop.rarity),0,5)
+		var beam: Color = Gear.COLORS[strength]
 		draw_line(loot_at-Vector2(0,8+strength*6),loot_at+Vector2(0,3),Color(beam,.72),1.0+strength)
-		G.paint(self,str({"gold":"gold","ore":"ore","books":"book","runes":"rune","armor":"armor"}.get(drop.item,"bag")),loot_at)
+		if drop.get("gear",{}):
+			BagUI.sprite(self,loot_at,drop.gear.slot,beam,drop.gear.family)
+		else: G.paint(self,str({"gold":"gold","ore":"ore","books":"book","runes":"rune","armor":"armor"}.get(drop.item,"bag")),loot_at)
 		if int(drop.amount)>1:
 			center(loot_at.x,loot_at.y+17,str(drop.amount),9,beam)
 	for fx in field.effects:
@@ -220,7 +222,9 @@ func world():
 	hud(o)
 const G=preload("res://src/glyph.gd")
 
-var selection=-1
+const Gear=preload("res://src/equipment.gd")
+const BagUI=preload("res://src/bag.gd")
+var pack=BagUI.new()
 func icon(x,y,key,cmd,active=false,badge="",size=42,caption=""):
 	var q=int(size/2)
 	card(x,y,size,size,Color("15534e") if active else Color("222138"),mint if active else Color("c4995f"))
@@ -355,41 +359,6 @@ func draw_gather_timing(feet:Vector2):
 	buttons.append([thumb,"gather_beat"])
 	btn(mid-46,h-52,92,42,"Beenden","gather_stop")
 
-func inventory():
-	var s=model.stats(d)
-	card(3,0,204,217,Color("28253f"))
-	center(105,20,jobs[d.job]+"   ·   "+str(d.level),13,gold)
-	portrait(Vector2(98,135),d,1.9)
-	for i in 4:
-		icon(11+146*(i%2),33+53*int(i/2),["helm","cape","armor","weapon"][i],"pick"+str([6,7,d.armor+3,d.weapon][i]),[d.helm,d.cape,true,true][i],["","",str(d.armor+1),"+"+str(d.plus)][i])
-	center(105,161,Routes.ARMS[d.job][d.weapon]+"  +"+str(d.plus),12,mint)
-	center(105,183,"ANG %d     DEF %d     LP %d"%[s.atk,s.defense,s.hp],11)
-	btn(9,188,192,32,"Attribute   ·   %d frei"%model.free_attributes(d),"attributes",model.free_attributes(d)>0)
-	var names=Routes.ARMS[d.job]+["Reisegewand","Jadepanzer","Sonnenwacht","Helm","Umhang","Rune","Buch","Trank","Technik"]
-	for i in 12:
-		var x=216+i%6*53
-		var y=2+int(i/6)*53
-		var key=["weapon","weapon","weapon","armor","armor","armor","helm","cape","rune","book","heal","skill"+str(d.job)][i]
-		var have=(d.weapons&(1<<i)) if i<3 else ((d.armors&(1<<(i-3))) if i<6 else 1)
-		var badge=["I","II","III","I","II","III","" if not d.helm else "AN","" if not d.cape else "AN",str(d.runes),str(d.books),str(d.pots),str(d.points)][i]
-		icon(x,y,key,"pick"+str(i),selection==i,badge,47)
-		if i<6:
-			box(x+6,y+5,35,3,[haze,mint,gold][i%3])
-			if not have: box(x+2,y+2,43,43,Color("08081bb6"))
-	card(216,112,312,51,Color("24223c"))
-	if selection>=0:
-		var note=["ANG +0","ANG +3","ANG +6","DEF +0","DEF +3","DEF +6","Optik","Optik","Sockel %d/3"%d.rune,"+1 Punkt","+45 % LP","Rang %d/10"%d.skill][selection]
-		center(372,132,names[selection],14,gold)
-		center(372,151,note,11,mint)
-	else:
-		center(372,133,"Gegenstand antippen",13,gold)
-		center(372,151,"%d Gold   ·   %d Erz   ·   %d Splitter"%[d.gold,d.ore,d.crystals],11)
-	btn(216,174,113,38,"Schmiede","forge")
-	var label="Wählen"
-	if selection>=0:
-		label="Anlegen" if selection<6 else ["Abnehmen" if d.helm else "Anlegen","Ablegen" if d.cape else "Anlegen","Einsetzen","Lesen","Trinken","Trainieren"][selection-6]
-		if selection in [d.weapon,d.armor+3]: label="Angelegt"
-	btn(336,174,192,38,label,"use",selection>=0)
 func smith():
 	var cost=model.forge_cost(d)
 	card(0,0,185,216,slate)
@@ -405,14 +374,19 @@ func smith():
 		G.paint(self,["gold","ore","rune"][i],Vector2(214+109*i,13))
 		txt(230+109*i,17,str([d.gold,d.ore,d.crystals][i]),12,paper)
 	center(363,51,"Maximum" if d.plus==9 else "%d Gold   +   %d Erz    ·    %d %%"%[cost.gold,cost.ore,roundi(cost.chance*100)],13,gold)
-	btn(199,64,329,41,"Verbessern   +%d"%mini(9,d.plus+1),"upgrade",d.plus<9)
+	if Gear.current(d,"weapon").get("locked",false):
+		btn(199,64,329,41,"Gesperrt · Zum Beutel","bag")
+	else: btn(199,64,329,41,"Verbessern   +%d"%mini(9,d.plus+1),"upgrade",d.plus<9)
 	for i in [1,2]:
 		var x=199+167*(i-1)
 		var own=d.weapons&(1<<i)
-		center(x+81,135,"Im Beutel" if own else ("Kō besiegen" if i==2 and not d.boss else "%d Erz + %d Splitter"%[3*i,3*i]),11,haze)
+		center(x+81,135,"Im Besitz" if own else ("Kō besiegen" if i==2 and not d.boss else "%d Erz + %d Splitter"%[3*i,3*i]),11,haze)
 		btn(x,144,162,36,Routes.ARMS[d.job][i],"make"+str(i),not own and (i==1 or d.boss))
 func dialog():
 	shade()
+	if panel=="bag":
+		pack.draw(self)
+		return
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
@@ -527,7 +501,7 @@ func dialog():
 				center(330,117,"Protokoll: %d   ·   Schaden +%d %%   ·   %s"%[info.observed_kills,2*info.research,zones[mini(3,1+int(bestiary_index/2))]],11,haze)
 				var drops: Dictionary = info.drops
 				var chances: Dictionary = info.chances
-				var names: Array[String] = ["Erz","Buch","Rune","Rüstung"]
+				var names: Array[String] = ["Erz","Buch","Rune","Ausrüstung"]
 				var keys: Array[String] = ["ore","books","runes","armor"]
 				for i in 4:
 					var ax: int = 166+89*i
@@ -538,7 +512,6 @@ func dialog():
 			else:
 				center(268,110,"Unbekannte Spur",17,gold)
 				center(268,141,"Besiege dieses Wesen, um den Eintrag zu öffnen.",12,haze)
-		"bag": inventory()
 		"forge": smith()
 		"mine":
 			G.paint(self,"chest",Vector2(265,34),2)

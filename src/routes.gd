@@ -17,12 +17,18 @@ static func mine(d:Dictionary,i:int)->String:
 		d.crystals+=1
 		return "+%d Erz   ·   +1 Sternsplitter"%amount
 	return "+%d Erz"%amount
-static func craft(d:Dictionary,tier:int)->bool:
+static func craft(d:Dictionary,tier:int,rng:RandomNumberGenerator=null)->bool:
+	const Gear=preload("res://src/equipment.gd")
+	Gear.migrate(d)
 	if tier not in [1,2] or d.weapons & (1<<tier): return false
 	var cost=[0,3,6][tier]
 	if d.crystals<cost or d.ore<cost or (tier==2 and not d.boss): return false
 	d.crystals-=cost
 	d.ore-=cost
 	d.weapons|=1<<tier
-	d.weapon=tier
+	var item:=Gear.make(d,"weapon",tier,tier+1)
+	if rng!=null:
+		item.stat=rng.randi_range(0,2)
+		item.bonus=rng.randi_range(1,tier+1)*(4 if item.stat==2 else 1)
+	Gear.equip(d,item.id)
 	return true
