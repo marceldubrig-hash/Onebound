@@ -18,9 +18,9 @@ func txt(_x,_y,_label,_size,_color): pass
 func btn(x,y,w,h,_label,key,_active=false):
 	expect(x>=0 and y>=0 and x+w<=536 and y+h<=226,"admin geometry")
 	buttons.append(key)
-func travel(zone):
+func travel(zone,spawn=54):
 	d.zone = zone
-	field.setup(d,model,54)
+	field.setup(d,model,spawn)
 func expect(ok:bool,label:String):
 	checks += 1
 	if not ok:

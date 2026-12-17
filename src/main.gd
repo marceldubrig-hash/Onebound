@@ -126,6 +126,9 @@ func action(key):
 	ttl=0
 	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key.begins_with("puk:"):
+		puk.action(self,key.substr(4))
+		return
 	if key.begins_with("live:"):
 		village.action(self,key.substr(5))
 		return

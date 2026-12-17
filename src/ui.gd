@@ -152,6 +152,7 @@ func bar(x,y,a,f,c):
 	box(x-1,y-1,a+2,6,ink)
 	box(x,y,a,4,slate)
 	box(x,y,round(a*clampf(f,0,1)),4,c)
+var puk=preload("res://src/klamm.gd").new()
 var village=preload("res://src/village.gd").new()
 func world():
 	var o=Vector2(-cam,h-78)
@@ -196,6 +197,7 @@ func world():
 				icon(p.x-16,p.y-102,"wood","wood_node"+str(i),false,"",32)
 				buttons.append([Rect2(p.x-30,p.y-72,60,74),"wood_node"+str(i)])
 	village.events(self,o)
+	if d.zone==Routes.GORGE: puk.world(self,o)
 	var pv: Dictionary = gathering.view(d)
 	if pv.active:
 		A.hero(self,o+field.pos,d,pv.job,float(pv.progress),field.dir)
@@ -361,11 +363,12 @@ func dialog():
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
+	var headers={"puk":"Kupferklamm   /   Die letzte Schicht","talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Aprikosenteich   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
 	match panel:
+		"puk": puk.draw(self)
 		"tech": book.draw(self)
 		"talk","market","notes": village.draw(self)
 		"admin": admin.draw(self)
