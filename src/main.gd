@@ -323,7 +323,8 @@ func action(key):
 		else: notice("Kein Talentpunkt verfügbar oder Rang erreicht")
 		return
 	if key.begins_with("beast:"):
-		bestiary_index=clampi(int(key.substr(6)),0,model.BESTIARY_IDS.size()-1)
+		if panel=="bestiary":
+			bestiary_index=BeastTabs.select(bestiary_index,key.substr(6),model.BESTIARY_IDS.size())
 		return
 	if key=="bag":
 		pack.open(d)
@@ -419,7 +420,14 @@ func action(key):
 		"map":
 			village.open_map(d)
 			panel="map"
-		"menu","settings","quest","mine","automation","professions","bestiary": panel=key
+		"bestiary":
+			bestiary_index=0
+			for id in model.BESTIARY_IDS.size():
+				if model.HABITATS[id]==d.zone and d.bestiary[id]>0:
+					bestiary_index=id
+					break
+			panel=key
+		"menu","settings","quest","mine","automation","professions": panel=key
 		"gather_beat":
 			if gathering.attempt_timing():
 				music.sfx("timing_hit")

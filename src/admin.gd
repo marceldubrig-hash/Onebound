@@ -111,7 +111,7 @@ func action(u,key:String):
 					u.action("wood_node0")
 					u.panel=""
 				2: u.panel="professions"
-				3: u.panel="bestiary"
+				3: u.action("bestiary")
 				4:
 					u.travel(0,394)
 					u.action("pond")

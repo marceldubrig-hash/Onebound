@@ -11,6 +11,7 @@ const Orchard=preload("res://src/orchard.gd")
 var gathering = preload("res://src/professions.gd").new()
 var attribute_pick: int = -1
 var profession_tab: String = "mining"
+const BeastTabs=preload("res://src/bestiary_tabs.gd")
 var bestiary_index: int = 0
 const ink=Color("18182e")
 const slate=Color("323552")
@@ -512,10 +513,7 @@ func dialog():
 				btn(36,163,464,43,"Fassung gießen · +1 Abbaukraft","cast_bronze",d.get("tin",0)>=need and d.get("copper",0)>=2*need)
 			else: center(268,156,"Die Fassung trägt drei Kerben. Die vierte war schon da.",13,gold)
 		"bestiary":
-			for i in model.BESTIARY_IDS.size():
-				var entry: Dictionary = model.bestiary_entry(d,i)
-				var ix: int = 7+58*i
-				btn(ix,2,54,42,"?" if int(entry.kills)==0 else str(i+1),"beast:"+str(i),i==bestiary_index)
+			BeastTabs.draw(self,d.bestiary,bestiary_index,model.BESTIARY_IDS.size())
 			var info: Dictionary = model.bestiary_entry(d,bestiary_index)
 			var seen: bool = int(info.kills)>0
 			if seen:

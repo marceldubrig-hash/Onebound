@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -63,3 +63,7 @@ Ab Bergbau 8 öffnet sich der Westweg der Kupferklamm. Die linke Mondzinnader er
 Im Aprikosenhain erreicht man mit Holzfällen 3 über den oberen Steg den Harzkamm. Die äußeren Kiefern bringen mehr Holz, die mittlere liefert öfter Harz. Im Berufsbuch unter Holzfällen werden aus vier Baumharz und einem Fisch drei Heiltränke. Der Knopf für den Nebenweg erscheint nach Ende der laufenden Sammelarbeit wieder.
 
 Die Karte zeigt entdeckte Nebenwege auf mehreren Seiten. Beim Öffnen ist der aktuelle Ort ausgewählt. [Prüfbericht zu Harzkamm und Reiseansicht](docs/QA-0.2.0-qa.16.md)
+
+## QA 17 · Bestiarium
+
+Die Pfeile blättern durch Seiten mit bis zu sieben Arten. Beim Öffnen ist eine bereits entdeckte Art des aktuellen Gebiets ausgewählt, sofern vorhanden. Fragezeichen verbergen unbekannte Arten. [Prüfbericht](docs/QA-0.2.0-qa.17.md)
