@@ -1,6 +1,7 @@
 extends Node2D
 ## Aprikosenlicht • pixel landscapes. Bake scenery once per viewport and biome.
 const Rain=preload("res://src/rain.gd")
+const Salt=preload("res://src/salt.gd")
 const Windbreak=preload("res://src/windbreak.gd")
 const Reeds=preload("res://src/reeds.gd")
 var area:=-1
@@ -227,7 +228,7 @@ func _portal(x:int,y:int):
 
 func _portals() -> Array:
 	if zone==MINE: return [36,1064] if area==RouteData.GORGE else [1064]
-	if zone==3 or area in [RouteData.REEDS,RouteData.WIND,RouteData.RAIN]: return [36]
+	if zone==3 or area in [RouteData.REEDS,RouteData.WIND,RouteData.RAIN,RouteData.SALT]: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -640,7 +641,8 @@ func _foreground():
 					_r(x-6,y-45,18,4,INK)
 					_lamp(x+3,y-40)
 		2:
-			if area==RouteData.RAIN: Rain.banks(self,y)
+			if area==RouteData.SALT: Salt.bank(self,y)
+			elif area==RouteData.RAIN: Rain.banks(self,y)
 			elif area==RouteData.REEDS: Reeds.banks(self,y)
 			elif area==RouteData.FORD: Ford.banks(self,y)
 			else:
@@ -736,6 +738,7 @@ func _draw():
 			draw_rect(Rect2(px,_floor_y-rise*.6,4,rise*.6),Color("ffcc5e"))
 			var spark:=fposmod(t*28+i*17,54)
 			draw_rect(Rect2(px+roundi(sin(spark*.2)*4),_floor_y-22-spark,2,2),Color("fff3b1"))
+	if area==RouteData.SALT: Salt.sparkle(self,pan,_floor_y)
 	if area==RouteData.RAIN: Rain.water(self,pan,_floor_y)
 	if area==RouteData.WIND: Windbreak.flags(self,pan,_floor_y)
 	if area==RouteData.REEDS: Reeds.wind(self,pan,_floor_y)

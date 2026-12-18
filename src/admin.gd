@@ -266,10 +266,17 @@ func action(u,key:String):
 				d.bronze=0
 				d.copper=92
 				d.tin=46
-			if i in [6,7,11]:
+			if i in [6,7,11,12]:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("fishing"): d.professions.fishing={}
-				d.professions.fishing.level=maxi(5 if i==11 else 2,d.professions.fishing.get("level",1))
+				d.professions.fishing.level=maxi(5 if i>=11 else 2,d.professions.fishing.get("level",1))
+			if i==12:
+				d.level=maxi(d.level,22)
+				d.hp=model.stats(d).hp
+				d.pots=maxi(d.pots,20)
+				d.fish=2
+				d.salt=4
+				d.auto=true
 			if i==11:
 				d.bait=2
 				d.depth=1

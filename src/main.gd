@@ -666,14 +666,14 @@ func check_path():
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
-			if dest==Routes.VAULT and Routes.entry(d,dest)!="":
+			if dest in [Routes.VAULT,Routes.SALT] and Routes.entry(d,dest)!="":
 				notice(Routes.entry(d,dest))
 				pending_side=0
-				field.nav.walk(Vector2(82,0))
+				field.nav.walk(Vector2(82 if side<0 else 1018,0))
 				return
 			var arrival:int=1000 if side<0 else 100
 			if (d.zone==Routes.FORD and dest==1) or (d.zone==Routes.RIDGE and dest==0): arrival=363
-			if d.zone==Routes.RAIN: arrival=280
+			if d.zone==Routes.RAIN and side<0: arrival=280
 			if d.zone==Routes.GORGE and dest==4: arrival=566
 			travel(dest,arrival)
 			field.dir=side

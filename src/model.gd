@@ -134,11 +134,11 @@ func xp_reward(d:Dictionary,id:int) -> int:
 		amount = mini(amount,stats(d).need-d.xp)
 	return amount
 
-const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko","halmhuepfer","dochtmotte","zapfenkauz","sturmwimpel"]
-const HABITATS=[1,1,2,2,3,3,3,7,7,10,10]
+const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko","halmhuepfer","dochtmotte","zapfenkauz","sturmwimpel","solemolch","salzqualle"]
+const HABITATS=[1,1,2,2,3,3,3,7,7,10,10,12,12]
 const RESEARCH_STEPS := [5,20,75]
-const REGIONAL=["silk","feather"]
-const LOOT_KEYS := ["gold","ore","books","runes","armor","silk","feather"]
+const REGIONAL=["silk","feather","salt"]
+const LOOT_KEYS := ["gold","ore","books","runes","armor","silk","feather","salt"]
 
 func research_multiplier(d:Dictionary,id:int) -> float:
 	var bonus:=0
@@ -163,7 +163,7 @@ func bestiary_entry(d:Dictionary,id:int) -> Dictionary:
 		counts[item] = int(record.get(item,0))
 	return {"id":key,"name":mob.name,"kills":kills,
 		"observed_kills":int(record.get("observed_kills",0)), "drops":counts,
-		"chances":{"feather":mob.get("feather",0.0),"silk":mob.get("silk",0.0),"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
+		"chances":{"salt":mob.get("salt",0.0),"feather":mob.get("feather",0.0),"silk":mob.get("silk",0.0),"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
 			"runes":1.0 if id == 6 else mob.rune,"armor":1.0 if id == 6 else mob.gear},
 		"research":rank,"next_research":RESEARCH_STEPS[rank] if rank < RESEARCH_STEPS.size() else 0}
 

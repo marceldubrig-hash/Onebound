@@ -6,6 +6,7 @@ const Routes=preload("res://src/routes.gd")
 const TABS=["Beutel","Waffen","Kleidung","Vorräte","Lager"]
 const PAGE=15
 const PIXELS={
+	"salt":["....00....","...0440...","..04330.0.",".043230430",".032213320","..0211220.","...00000.."],
 	"feather":["........000.","......00340.",".....023340.","....0234340.","...0244340..","..0234300...","..02430.....",".02300......",".030........","00.........."],
 	"resin":[".....00.....","....0340....","....0340....","...033420...","..03344220..",".0323332220.",".0222222110.",".0112221110.","..01111110..","...000000..."],
 	"tin":[".....00.....","....0440.00.","..0024320430",".04234304320","043243223210","03211322210.","0122232110..",".01111100...","..00000....."],
@@ -315,6 +316,15 @@ func command(u,key:String):
 	if chosen is String:
 		if key=="move":
 			if E.move_stack(d,chosen,tab==4): chosen=null
+		elif key=="equip" and tab!=4 and chosen=="salt":
+			if d.get("salt",0)<4 or d.get("fish",0)<2:
+				u.notice("Du brauchst 4 Rosensalz und 2 Fische im Beutel.")
+				return
+			d.salt-=4
+			d.fish-=2
+			d.pots+=4
+			if d.salt==0: chosen=null
+			u.notice("Vier Heiltränke · Der Fisch war schon mal frischer.")
 		elif key=="equip" and tab!=4 and chosen=="feather":
 			if d.get("feather",0)<6 or d.get("resin",0)<4:
 				u.notice("Du brauchst 6 Sturmfedern und 4 Baumharz im Beutel.")
@@ -436,11 +446,11 @@ func draw(u):
 		var count:int=(d.vault if tab==4 else d)[chosen]
 		u.center(456,111,E.MATERIALS[chosen],15,u.gold)
 		u.center(456,135,str(count)+" Stück",13,u.paper)
-		var note:String="Im Lager" if tab==4 else {"feather":"6 Federn + 4 Harz → 1 Buch","resin":"Berufsbuch · Holzfällen","tin":"Bronzeguss im Zinngewölbe","silk":"Bei Frau Rei weben","copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
+		var note:String="Im Lager" if tab==4 else {"salt":"4 Salz + 2 Fisch → 4 Tränke","feather":"6 Federn + 4 Harz → 1 Buch","resin":"Berufsbuch · Holzfällen","tin":"Bronzeguss im Zinngewölbe","silk":"Bei Frau Rei weben","copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
 		u.center(456,159,note,11,u.haze,173)
 		u.btn(287,198,128,40,"Entnehmen" if tab==4 else "Einlagern","bag:move")
-		if tab!=4 and chosen in ["pots","books","runes","feather"]:
-			u.btn(421,198,127,40,{"pots":"Trinken","books":"Lesen","runes":"In Waffe","feather":"Buch binden"}[chosen],"bag:equip",true)
+		if tab!=4 and chosen in ["pots","books","runes","feather","salt"]:
+			u.btn(421,198,127,40,{"pots":"Trinken","books":"Lesen","runes":"In Waffe","feather":"Buch binden","salt":"Einlegen"}[chosen],"bag:equip",true)
 	else:
 		var t:Dictionary=d.gear[chosen]
 		var worn:=E.current(d,t.slot)

@@ -661,6 +661,8 @@ func creature(id:int,t:float):
 				".......000000......."
 			],fox)
 			stamp(-3,-14+bob,["055555555550",".0003333000.","...033330...","...033030...","....0000...."],fox)
+		11,12:
+			preload("res://src/salt.gd").creature(self,id,t)
 		9,10:
 			preload("res://src/windbreak.gd").creature(self,id,t)
 		7,8:

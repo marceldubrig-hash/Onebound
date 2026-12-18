@@ -8,6 +8,7 @@ const VAULT=8
 const RIDGE=9
 const WIND=10
 const RAIN=11
+const SALT=12
 const BRANCH_KEYS=["ridge_gate","ford_gate","rain_gate"]
 const TREES=[322,738,956,218,516,874]
 const TIN=6
@@ -21,7 +22,8 @@ const AREAS={
 	0:{"upper":RIDGE,"trees":[0,1,2],"west":4,"east":1,"fish":"pond","pier":394},
 	1:{"west":0,"east":2,"upper":FORD},
 	2:{"west":1,"east":3,"upper":RAIN},
-	RAIN:{"west":2,"style":2,"fish":"rain","pier":429,"fishing":5},
+	SALT:{"west":RAIN,"style":2,"fishing":5},
+	RAIN:{"east":SALT,"west":2,"style":2,"fish":"rain","pier":429,"fishing":5},
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
 	VAULT:{"east":GORGE,"nodes":[6,7],"mining":8},
@@ -82,7 +84,7 @@ static func entry(d:Dictionary,dest:int)->String:
 	return ""
 
 static func map_allowed(d:Dictionary,dest:int)->bool:
-	if (d.zone==WIND and dest==RIDGE) or (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
+	if (d.zone==SALT and dest==RAIN) or (d.zone==WIND and dest==RIDGE) or (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
 	if entry(d,dest)!="": return false
 	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
 
@@ -151,7 +153,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch","Regengrotte"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch","Regengrotte","Salzterrassen"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

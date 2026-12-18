@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in salt rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -81,3 +81,9 @@ Ab Fischerei 5 führt der obere Steg am Nebelsteg zur Regengrotte. Im Fangbuch M
 Für einen schnellen Einstieg **Admin → Welt → Ortsseite 3/3 → Regengrotte** wählen. Die Testkopie startet mit passender Fischerei, Köder, Tiefe und Regen. Nebel lässt sich über **Test → Himmel** einstellen.
 
 [Prüfprotokoll QA 19](docs/QA-0.2.0-qa.19.md)
+
+## QA 20 · Salzterrassen
+
+Die ausgelieferte Test-App ONEBOUND Delta hat eigene Slots. QA 19 installiert lassen. Über Admin → Welt → Ortsseite 3/3 → Salzterrassen startet eine Testkopie mit Auto-Kampf. Beutel → Vorräte → Rosensalz → Einlegen verarbeitet vier Salz und zwei Fische zu vier Heiltränken. Der reguläre Zugang liegt östlich der Regengrotte und verlangt Fischerei 5.
+
+[Prüfprotokoll QA 20](docs/QA-0.2.0-qa.20.md)
