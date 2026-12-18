@@ -69,9 +69,13 @@ func run():
 		var rev=d.revision
 		await tap("live:previous")
 		await bounds(dim)
+		check(has_button("go10") and not has_button("go5"),"wrap to third page")
+		await tap("live:previous")
+		await bounds(dim)
 		check(has_button("go7") and has_button("go8") and not has_button("go5"),"wrap back")
 		await tap("go8")
 		check(d.zone==0 and u.panel=="map" and u.flash.contains("Bergbau"),"skill hint")
+		await tap("live:next")
 		await tap("live:next")
 		check(v.route_page==0 and rev==d.revision and m.load_slot(1).revision==rev,"no save on browse")
 		await tap("close")

@@ -6,12 +6,14 @@ const FORD=6
 const REEDS=7
 const VAULT=8
 const RIDGE=9
+const WIND=10
 const TREES=[322,738,956,218,516,874]
 const TIN=6
 const FORD_GATE=Vector2(350,-68)
 const SHAFT=Vector2(628,-68)
 const AREAS={
-	RIDGE:{"west":0,"style":1,"woodcutting":3,"trees":[3,4,5]},
+	WIND:{"west":RIDGE,"style":1},
+	RIDGE:{"east":WIND,"west":0,"style":1,"woodcutting":3,"trees":[3,4,5]},
 	0:{"upper":RIDGE,"trees":[0,1,2],"west":4,"east":1,"fish":"pond","pier":394},
 	1:{"west":0,"east":2,"upper":FORD},
 	2:{"west":1,"east":3},
@@ -75,7 +77,7 @@ static func entry(d:Dictionary,dest:int)->String:
 	return ""
 
 static func map_allowed(d:Dictionary,dest:int)->bool:
-	if (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
+	if (d.zone==WIND and dest==RIDGE) or (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
 	if entry(d,dest)!="": return false
 	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
 
@@ -144,7 +146,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

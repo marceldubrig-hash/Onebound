@@ -50,7 +50,7 @@ func draw(u):
 			_row(u,4,["Vorrat","Gold 0","Erz 0","Ohne","Siegel","Anker","Siegel 0"],"items")
 		2:
 			_picker(u,1,u.zones,"zone",zone_page,d.zone)
-			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3"],"quest",d.quest)
+			_row(u,2,["Quest 0","Quest 1","Quest 2","Quest 3","Windbruch-Test"],"quest",d.quest)
 			var names:=[]
 			for spec in u.model.B.MOBS: names.append(spec.name)
 			_picker(u,3,names,"spawn",spawn_page)
@@ -253,7 +253,7 @@ func action(u,key:String):
 		"spawnPage": spawn_page=i
 		"zone":
 			if i>=u.zones.size(): return
-			if i==9:
+			if i in [9,10]:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("woodcutting"): d.professions.woodcutting={}
 				d.professions.woodcutting.level=maxi(3,d.professions.woodcutting.get("level",1))
@@ -272,7 +272,17 @@ func action(u,key:String):
 				d.professions.fishing.level=maxi(2,d.professions.fishing.get("level",1))
 			u.travel(i)
 			u.panel = ""
-		"quest": d.quest = i
+		"quest":
+			if i==4:
+				d.level=maxi(d.level,18)
+				d.hp=model.stats(d).hp
+				d.mp=100
+				d.pots=maxi(d.pots,20)
+				d.feather=6
+				d.auto=true
+				action(u,"zone10")
+				return
+			if i in range(4): d.quest=i
 		"spawn":
 			if i>=model.B.MOBS.size(): return
 			if i == 6:

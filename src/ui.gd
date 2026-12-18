@@ -234,6 +234,7 @@ func world():
 		draw_line(loot_at-Vector2(0,8+strength*6),loot_at+Vector2(0,3),Color(beam,.72),1.0+strength)
 		if drop.get("gear",{}):
 			BagUI.sprite(self,loot_at,drop.gear.slot,beam,drop.gear.family)
+		elif drop.item=="feather": BagUI.sprite(self,loot_at,"feather",mint)
 		elif drop.item=="silk":
 			Reeds.spool(self,loot_at)
 		else: G.paint(self,str({"gold":"gold","ore":"ore","books":"book","runes":"rune","armor":"armor"}.get(drop.item,"bag")),loot_at)
@@ -530,7 +531,9 @@ func dialog():
 					G.paint(self,["ore","book","rune","armor"][i],Vector2(ax+26,141))
 					center(ax+26,168,names[i]+" "+str(drops.get(keys[i],0)),11,paper,84)
 					center(ax+26,186,"%.1f %%"%(100.0*float(chances.get(keys[i],0.0))),10,mint)
-				if chances.silk>0:
+				if chances.feather>0:
+					center(330,211,"Sturmfedern ×%d · %.1f %% · Im Beutel binden"%[drops.feather,chances.feather*100],11,gold,390)
+				elif chances.silk>0:
 					center(330,211,"Schilfseide ×%d · %.1f %% · Bei Frau Rei weben"%[drops.silk,chances.silk*100],11,gold,390)
 				else: center(330,211,"Gold fällt garantiert. Zähler umfasst neue und erfasste Offline-Siege.",10,haze,390)
 			else:

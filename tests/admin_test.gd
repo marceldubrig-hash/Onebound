@@ -84,7 +84,7 @@ func _initialize():
 	expect(probe==31,"two digit travel")
 	admin.action(self,"zone32")
 	admin.action(self,"spawn12")
-	expect(probe==31 and field.mobs.back().id==8,"invalid IDs ignored")
+	expect(probe==31 and field.mobs.back().id==model.B.MOBS.size()-1,"invalid IDs ignored")
 	expect(original.zone == 0 and original.ore == 3 and original.plus == 0,"original untouched")
 	print("ADMIN checks=",checks," failures=",failures)
 	quit(1 if failures else 0)

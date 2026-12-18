@@ -13,6 +13,9 @@ func now() -> int:
 	return int(Time.get_unix_time_from_system())
 
 func fresh(nick:String,job:int) -> Dictionary:
+	var ledger:=[]
+	ledger.resize(BESTIARY_IDS.size())
+	ledger.fill(0)
 	return {
 		"nick":nick,"job":job,"female":false,"face":0,"skin":0,"hair":0,"color":0,"eyes":0,
 		"weapon":0,"weapons":1,"helm":false,"cape":false,"crystals":0,"seams":0,"plus":0,"armor":0,"armors":1,"level":1,"xp":0,"hp":B.JOBS[job].hp,"mp":100,
@@ -20,7 +23,7 @@ func fresh(nick:String,job:int) -> Dictionary:
 		"auto":false,"auto_skill":true,"threshold":35,"priority":0,"avoid_boss":true,
 		"played":0.0,"stamp":now(),"skill":0,"books":0,"rune":0,"runes":0,
 		"points":0,"mastery":0,"pity":0,"smith":0,"mining":0,"workshop":0,
-		"bestiary":[0,0,0,0,0,0,0,0,0],"affix":0,"revision":0
+		"bestiary":ledger,"affix":0,"revision":0
 	}
 
 func save(slot:int,d:Dictionary) -> bool:
@@ -131,10 +134,11 @@ func xp_reward(d:Dictionary,id:int) -> int:
 		amount = mini(amount,stats(d).need-d.xp)
 	return amount
 
-const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko","halmhuepfer","dochtmotte"]
-const HABITATS=[1,1,2,2,3,3,3,7,7]
+const BESTIARY_IDS := ["blattmops","glutspatz","brueckenkrabbe","nebelkarpfen","siegelgeist","glockenfuchs","torwaechter_ko","halmhuepfer","dochtmotte","zapfenkauz","sturmwimpel"]
+const HABITATS=[1,1,2,2,3,3,3,7,7,10,10]
 const RESEARCH_STEPS := [5,20,75]
-const LOOT_KEYS := ["gold","ore","books","runes","armor","silk"]
+const REGIONAL=["silk","feather"]
+const LOOT_KEYS := ["gold","ore","books","runes","armor","silk","feather"]
 
 func research_multiplier(d:Dictionary,id:int) -> float:
 	var bonus:=0
@@ -155,11 +159,11 @@ func bestiary_entry(d:Dictionary,id:int) -> Dictionary:
 			rank += 1
 	var counts := {}
 	for item in LOOT_KEYS:
-		if item=="silk" and not mob.has(item): continue
+		if item in REGIONAL and not mob.has(item): continue
 		counts[item] = int(record.get(item,0))
 	return {"id":key,"name":mob.name,"kills":kills,
 		"observed_kills":int(record.get("observed_kills",0)), "drops":counts,
-		"chances":{"silk":mob.get("silk",0.0),"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
+		"chances":{"feather":mob.get("feather",0.0),"silk":mob.get("silk",0.0),"gold":1.0,"ore":mob.ore,"books":1.0 if id == 6 else mob.book,
 			"runes":1.0 if id == 6 else mob.rune,"armor":1.0 if id == 6 else mob.gear},
 		"research":rank,"next_research":RESEARCH_STEPS[rank] if rank < RESEARCH_STEPS.size() else 0}
 
@@ -178,7 +182,12 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 	if count <= 0:
 		result.gold = 0
 		return result
-	if mob.has("silk"): result.silk=0
+	var regional:=""
+	for key in REGIONAL:
+		if mob.has(key):
+			regional=key
+			result[key]=0
+			break
 	d.kills += count
 	d.bestiary[id] += count
 	d.mastery += count
@@ -187,9 +196,9 @@ func loot(d:Dictionary,id:int,count:int) -> Dictionary:
 		d.ember=d.get("ember",0)+count
 	d.gold += result.gold
 	for i in count:
-		if mob.has("silk") and rng.randf()<mob.silk:
-			result.silk+=1
-			d.silk=d.get("silk",0)+1
+		if regional!="" and rng.randf()<mob[regional]:
+			result[regional]+=1
+			d[regional]=d.get(regional,0)+1
 		if rng.randf() < mob.ore:
 			d.ore += 1
 			result.ore += 1

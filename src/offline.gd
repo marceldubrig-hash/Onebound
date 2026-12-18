@@ -144,6 +144,8 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 		count += 1
 		xp += model.kill(d,id)
 	var suffix := " · Rückzug" if stopped else ""
+	if d.get("feather",0)>start.get("feather",0):
+		suffix+=" · %d Sturmfedern"%(d.feather-start.get("feather",0))
 	if d.get("silk",0)>start.get("silk",0):
 		suffix+=" · %d Schilfseide"%(d.silk-start.get("silk",0))
 	if d.level >= cap:

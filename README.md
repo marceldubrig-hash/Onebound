@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -67,3 +67,9 @@ Die Karte zeigt entdeckte Nebenwege auf mehreren Seiten. Beim Öffnen ist der ak
 ## QA 17 · Bestiarium
 
 Die Pfeile blättern durch Seiten mit bis zu sieben Arten. Beim Öffnen ist eine bereits entdeckte Art des aktuellen Gebiets ausgewählt, sofern vorhanden. Fragezeichen verbergen unbekannte Arten. [Prüfbericht](docs/QA-0.2.0-qa.17.md)
+
+## QA 18 · Windbruch
+
+Im Spiel oben rechts **Admin → Welt → Windbruch-Test** wählen. Die Testkopie erhält mindestens Stufe 18, volle LP und MP, Heiltränke, sechs Sturmfedern und vier Harz. Auto-Kampf ist aktiv. Im Beutel unter **Vorräte → Sturmfeder → Buch binden** entsteht ein Technikbuch. Über **Test → Labor verlassen** geht es zurück zur ursprünglichen Figur. Auf dem regulären Weg folgt der Windbruch östlich des Harzkamms.
+
+[Playtest und technische Prüfung](docs/QA-0.2.0-qa.18.md)

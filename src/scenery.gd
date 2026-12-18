@@ -1,5 +1,6 @@
 extends Node2D
 ## Aprikosenlicht • pixel landscapes. Bake scenery once per viewport and biome.
+const Windbreak=preload("res://src/windbreak.gd")
 const Reeds=preload("res://src/reeds.gd")
 var area:=-1
 var zone := 0
@@ -225,7 +226,7 @@ func _portal(x:int,y:int):
 
 func _portals() -> Array:
 	if zone==MINE: return [36,1064] if area==RouteData.GORGE else [1064]
-	if zone==3 or area in [RouteData.REEDS,RouteData.RIDGE]: return [36]
+	if zone==3 or area in [RouteData.REEDS,RouteData.WIND]: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -625,7 +626,8 @@ func _foreground():
 					if i%34==11:
 						_lamp(pair[0]+i,y-pair[2]+dy)
 		1:
-			if area==RouteData.RIDGE:
+			if area==RouteData.WIND: Windbreak.bank(self,y)
+			elif area==RouteData.RIDGE:
 				preload("res://src/orchard.gd").ridge(self,y)
 			else:
 				for j in range(27):
@@ -732,6 +734,7 @@ func _draw():
 			draw_rect(Rect2(px,_floor_y-rise*.6,4,rise*.6),Color("ffcc5e"))
 			var spark:=fposmod(t*28+i*17,54)
 			draw_rect(Rect2(px+roundi(sin(spark*.2)*4),_floor_y-22-spark,2,2),Color("fff3b1"))
+	if area==RouteData.WIND: Windbreak.flags(self,pan,_floor_y)
 	if area==RouteData.REEDS: Reeds.wind(self,pan,_floor_y)
 	if zone!=MINE:
 		sky.atmosphere(self,w,_floor_y,t,eco)
