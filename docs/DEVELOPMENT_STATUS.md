@@ -2,6 +2,10 @@
 
 Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.18.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
+## Verbindlicher Downloadweg ab QA 18
+
+Künftige ONEBOUND-APKs für den Nutzer in Google Drive im Ordner „ONEBOUND – Android-Builds“ unter dem jeweiligen Versionsnamen bereitstellen. Größe und SHA-256 nach dem Upload prüfen und den Drive-Link ausgeben. QA 18 wurde dort am 18.12.2026 mit übereinstimmender SHA-256 abgelegt. Keine öffentliche Freigabe.
+
 ## Wiedereinstieg
 
 W1i OFFEN – Playteststand QA 18 gesichert. Konkrete Playtestfehler bei Vorliegen priorisieren. Nächster Gebietsschritt ist Karte 12 (ID 11) mit Verzweigung am Nebelsteg, regionaler Fischerei, Wetterinteraktion, Rückweg und Offline-Prüfung. Keine erneute Umsetzung von W1h.2.
