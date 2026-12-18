@@ -176,6 +176,7 @@ func _timbers(y:int):
 
 func _ore(x:int,y:int):
 	var cuts := [0x783c36,0xc45c38,0xffab5c,0xffedb5] if x in [ORE[3],ORE[4],ORE[5]] else [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
+	if area==RouteData.VAULT: cuts=[0x394977,0x829cce,0xbddefb,0xfffcfb]
 	_oval(x,y-7,23,9,0x15162f)
 	_oval(x,y-8,20,7,0x484477)
 	_crystal(x-6,y-5,21,-0.52,cuts)
@@ -223,7 +224,7 @@ func _portal(x:int,y:int):
 		_r(x-v+5,y-62+i,2*v-9,1,IVORY)
 
 func _portals() -> Array:
-	if zone==MINE: return [1064]
+	if zone==MINE: return [36,1064] if area==RouteData.GORGE else [1064]
 	if zone==3 or area==RouteData.REEDS: return [36]
 	return [36,1064]
 
@@ -561,7 +562,21 @@ func _foreground():
 	_windows.clear()
 	var y := _floor_y
 	if zone==MINE:
-		if area==5:
+		if area==RouteData.VAULT:
+			for x in [90,318,742,970]:
+				for i in 5:
+					_crystal(x+16*i,y-6,_dice(70,165),.18*(i-2),[0x202442,0x40487a,0x6880ad,0x96b6da])
+			for x in [386,548,710]:
+				_r(x-4,0,9,y-166,0x302a49)
+				_lamp(x,y-166)
+			for i in 7:
+				_r(505+i*3,y-14-i*13,86-6*i,14,0x25243b)
+				_r(507+i*3,y-12-i*13,82-6*i,10,0x74435b)
+				_r(507+i*3,y-12-i*13,82-6*i,2,0xbc705b)
+			_r(522,y-47,52,47,0x201c33)
+			_r(535,y-55,26,10,0x201c33)
+			_lamp(548,y-32)
+		elif area==5:
 			for x in [54,151,341,487,620,876,993]:
 				var rise:=_dice(65,148)
 				_crystal(x,y+8,rise,-0.24,[0x382440,0x743c48,0xb56147,0xf6a461])
@@ -653,7 +668,7 @@ func _foreground():
 	for rung in bridge[2]: _ladder(rung-394,y)
 
 	if zone==1: _portal(preload("res://src/routes.gd").FORD_GATE.x,y-68)
-	if zone==MINE and area!=5: _portal(628,y-68)
+	if zone==MINE and area in [-1,4]: _portal(628,y-68)
 	for x in _portals():
 		_portal(x,y)
 	if zone==MINE:
@@ -706,6 +721,14 @@ func _draw():
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0),sky.light)
 	if area==RouteData.FORD: Ford.sway(self,pan,_floor_y)
+	if area==RouteData.VAULT:
+		for i in 11:
+			var rise:=roundi(19+8*sin(t*7+i*2)+11*sin(i*PI/10))
+			var px:=526+4*i-pan
+			draw_rect(Rect2(px,_floor_y-rise,4,rise),Color("e85931"))
+			draw_rect(Rect2(px,_floor_y-rise*.6,4,rise*.6),Color("ffcc5e"))
+			var spark:=fposmod(t*28+i*17,54)
+			draw_rect(Rect2(px+roundi(sin(spark*.2)*4),_floor_y-22-spark,2,2),Color("fff3b1"))
 	if area==RouteData.REEDS: Reeds.wind(self,pan,_floor_y)
 	if zone!=MINE:
 		sky.atmosphere(self,w,_floor_y,t,eco)

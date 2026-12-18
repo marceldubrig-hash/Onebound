@@ -6,6 +6,8 @@ const Routes=preload("res://src/routes.gd")
 const TABS=["Beutel","Waffen","Kleidung","Vorräte","Lager"]
 const PAGE=15
 const PIXELS={
+	"tin":[".....00.....","....0440.00.","..0024320430",".04234304320","043243223210","03211322210.","0122232110..",".01111100...","..00000....."],
+	"silk":[".0000000000.",".0333333330.","..04422220..","..02244220..","..02222440..","..04422220..","..02244220..","..02222440..",".0333333330.",".0000000000."],
 	"copper":["............",".....333....","....34433...","...3432233..","..33221213..",".3322111133.",".3221133213.",".2111343212.","..11132211..","....1111...."],
 	"ember":[".....0......","....030..0..","....0430030.","..003443330.",".0323444320.",".0233444320.",".0123443210.",".0123432100.","..01232100..","...00000...."],
 	"armor":[".000....000.","023300003320","032233332230","011422224110",".0112222110.","..02333320..","..02211220..","..03344330..",".0212332120.",".0112222110.",".0000000000."],
@@ -341,6 +343,7 @@ static func compact(n:int) -> String:
 	return str(n)
 
 static func sprite(u,pos:Vector2,kind:String,color:Color,family:int=0):
+	if kind=="tin": color=Color("acc6eb")
 	if kind=="copper": color=Color("df783e")
 	if PIXELS.has(kind):
 		var brush=A.new(u,pos,1)
@@ -421,7 +424,7 @@ func draw(u):
 		var count:int=(d.vault if tab==4 else d)[chosen]
 		u.center(456,111,E.MATERIALS[chosen],15,u.gold)
 		u.center(456,135,str(count)+" Stück",13,u.paper)
-		var note:String="Im Lager" if tab==4 else {"copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
+		var note:String="Im Lager" if tab==4 else {"tin":"Bronzeguss im Zinngewölbe","silk":"Bei Frau Rei weben","copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
 		u.center(456,159,note,11,u.haze,173)
 		u.btn(287,198,128,40,"Entnehmen" if tab==4 else "Einlagern","bag:move")
 		if tab!=4 and chosen in ["pots","books","runes"]:

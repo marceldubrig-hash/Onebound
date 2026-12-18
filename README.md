@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -51,3 +51,9 @@ Am Tor von Kō kann die Trankschwelle für einen einzelnen Versuch angepasst wer
 Am Ostufer der Weidenfurt führt der Weg unter die drei Steinbögen. Halmhüpfer und Dochtmotten hinterlassen gelegentlich Schilfseide. Nach der Fischzählung webt Frau Rei in der Furt aus 24 Einheiten ein Schutzsiegel für die Schmiede. Das Bestiarium zeigt die Fundchancen und die bisherige Ausbeute. Im Labor unter Welt öffnet **Weben** die Testkopie direkt bei Frau Rei.
 
 [Migration, Tests und Ertragsmessung](docs/QA-0.2.0-qa.14.md)
+
+## QA 15 · Zinngewölbe
+
+Ab Bergbau 8 öffnet sich der Westweg der Kupferklamm. Die linke Mondzinnader erfordert Abbaukraft 5. Rechts gibt es ab Kraft 7 die doppelte Menge. Am Ofen in der Mitte kann jede Figur aus Morgenkupfer und Mondzinn eine Bronzefassung in drei Rängen gießen. Jeder Rang erhöht die Abbaukraft um eins. Material aus dem Lager muss zuvor in den Beutel. Im Labor führt Welt → zweite Ortsseite → Zinngewölbe zu einer Kopie mit Material für alle drei Ränge.
+
+[Prüfergebnisse und Grenzen](docs/QA-0.2.0-qa.15.md)

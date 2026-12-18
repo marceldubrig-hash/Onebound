@@ -47,7 +47,7 @@ func _initialize() -> void:
 	raw(s.path(3),s.checksum(legacy4)+legacy4)
 	check(s.read(3)==migrated and s.write(3,migrated),"v4 to v5")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v4")==s.checksum(legacy4)+legacy4,"byte exact v4 archive")
-	check(s._inspect(s.path(3),3).version==8 and s.read(3)==migrated,"v8 round trip")
+	check(s._inspect(s.path(3),3).version==9 and s.read(3)==migrated,"v9 round trip")
 	var v5=var_to_bytes({"slot":3,"version":5,"revision":48,"hero":migrated})
 	raw(s.path(3),s.checksum(v5)+v5)
 	var upgraded=s.read(3)
@@ -58,7 +58,7 @@ func _initialize() -> void:
 	raw(s.path(3),s.checksum(v6)+v6)
 	var ford=s.read(3)
 	ford.zone=6
-	check(s.write(3,ford) and s.read(3).zone==6,"v6 to v8")
+	check(s.write(3,ford) and s.read(3).zone==6,"v6 to v9")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v6")==s.checksum(v6)+v6,"archive v6")
 	ford.bestiary=[1,2,3,4,5,6,77]
 	var v7=var_to_bytes({"slot":3,"version":7,"revision":80,"hero":ford})
@@ -68,8 +68,14 @@ func _initialize() -> void:
 	var reed=current.load_slot(3)
 	check(reed.bestiary==[1,2,3,4,5,6,77,0,0],"preserve Ko and extend ledger")
 	reed.zone=7
-	check(current.save(3,reed) and current.load_slot(3).zone==7,"v7 to v8")
+	check(current.save(3,reed) and current.load_slot(3).zone==7,"v7 to v9")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v7")==s.checksum(v7)+v7,"archive v7")
+	var v8=var_to_bytes({"slot":3,"version":8,"revision":90,"hero":reed})
+	raw(s.path(3),s.checksum(v8)+v8)
+	var vault=current.load_slot(3)
+	vault.zone=8
+	check(current.save(3,vault) and current.load_slot(3).zone==8,"v8 to v9")
+	check(FileAccess.get_file_as_bytes(s.path(3)+".v8")==s.checksum(v8)+v8,"archive v8")
 	print("SAVE V3 checks=",checks," failures=",failures)
 	for fn in DirAccess.get_files_at(s.root):
 		DirAccess.remove_absolute(s.root.path_join(fn))

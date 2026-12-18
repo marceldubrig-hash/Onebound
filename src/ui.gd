@@ -206,6 +206,10 @@ func world():
 				icon(p.x-16,p.y-102,"wood","wood_node"+str(i),false,"",32)
 				buttons.append([Rect2(p.x-30,p.y-72,60,74),"wood_node"+str(i)])
 	village.events(self,o)
+	if d.zone==Routes.VAULT:
+		var furnace_x:=int(o.x)+548
+		if furnace_x>pad+60 and furnace_x<w-pad-60:
+			btn(mini(furnace_x-57,w-pad-228),o.y-139,114,38,"Bronzeguss","foundry",true)
 	if d.zone==Routes.GORGE: puk.world(self,o)
 	if d.zone==Routes.FORD: Ford.world(self,o)
 	if d.zone==3: gate.world(self,o)
@@ -309,7 +313,7 @@ func hud(o):
 			var p=o+Vector2(Routes.VEINS[i],-57)
 			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
 			if i>=Routes.COPPER:
-				center(p.x,p.y-17,"Kupfer",11,gold if Routes.barrier(d,i)=="" else haze)
+				center(p.x,p.y-17,"Zinn" if i>=Routes.TIN else "Kupfer",11,gold if Routes.barrier(d,i)=="" else haze)
 			elif not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
 			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
 	else:
@@ -378,7 +382,7 @@ func dialog():
 	var x=mid-280
 	var y=int(h/2)-144
 	card(x,y,560,288,ink,Color("b78d5a"))
-	var headers={"heron":"Weidenfurt   /   Die Fischzählung","gate":"Glockenschrein   /   Tor des Wächters","puk":"Kupferklamm   /   Die letzte Schicht","talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Fischerei   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
+	var headers={"foundry":"Zinngewölbe   /   Bronzeguss","heron":"Weidenfurt   /   Die Fischzählung","gate":"Glockenschrein   /   Tor des Wächters","puk":"Kupferklamm   /   Die letzte Schicht","talk":"Aprikosenhain","market":"Mios Wanderstand","notes":"Auftragsbuch   /   Notizen","tech":"Fähigkeiten   /   "+jobs[d.get("job",0)],"tools":"Werkbank   /   "+Bench.NAMES[profession_tab],"attributes":"Attribute   /   "+jobs[d.get("job",0)],"fish_book":"Fischerei   /   Fangbuch","admin":"ADMIN    /    Testkopie","bag":"Beutel & Ausrüstung","quest":"Yuna   /   Die Frühstücksglocke","map":"Morgenlande   /   Reise","mine":"Rin   /   Werkstatt","forge":"Bao   /   Schmiede","menu":"Reisemenü","settings":"Einstellungen","report":"Während du weg warst","automation":"Automatisierung","professions":"Berufe & Werkzeuge","bestiary":"Bestiarium der Morgenlande"}
 	txt(x+16,y+29,headers[panel],17,gold)
 	icon(x+515,y+5,"close","close",false,"",36)
 	move(x+12,y+48)
@@ -488,6 +492,15 @@ func dialog():
 			if d.zone==Routes.FORD: btn(189,176,339,38,"Am Fluss angeln","pond",true)
 			elif d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
 			else: center(360,201,"Teich im Aprikosenhain",13,gold)
+		"foundry":
+			var need:=Routes.bronze_cost(d)
+			center(268,24,"Bronzefassung   ·   Rang %d / 3"%d.get("bronze",0),17,gold)
+			center(268,57,"Jeder Rang gibt deiner Figur dauerhaft +1 Abbaukraft.",13,paper)
+			center(268,86,"Abbaukraft %d   ·   Kupfer %d   ·   Zinn %d"%[Routes.mining_power(d),d.get("copper",0),d.get("tin",0)],13,mint)
+			if need>0:
+				center(268,128,"Benötigt %d Morgenkupfer und %d Mondzinn aus dem Beutel."%[need*2,need],12,paper)
+				btn(36,163,464,43,"Fassung gießen · +1 Abbaukraft","cast_bronze",d.get("tin",0)>=need and d.get("copper",0)>=2*need)
+			else: center(268,156,"Die Fassung trägt drei Kerben. Die vierte war schon da.",13,gold)
 		"bestiary":
 			for i in model.BESTIARY_IDS.size():
 				var entry: Dictionary = model.bestiary_entry(d,i)

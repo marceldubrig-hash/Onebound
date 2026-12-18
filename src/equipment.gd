@@ -4,8 +4,8 @@ const RARITY=["Normal","Fein","Selten","Episch","Legendär","Mythisch"]
 const COLORS=[Color("c0cedf"),Color("74dda5"),Color("73b9ff"),Color("d897ff"),Color("ffbb57"),Color("ff707f")]
 const SLOTS=["weapon","armor","helm","boots","gloves","pendant","cape"]
 const LABEL=["Waffe","Rüstung","Helm","Schuhe","Handschuhe","Schmuck","Umhang"]
-const MATERIALS={"copper":"Morgenkupfer","ember":"Sternenglut","ore":"Erz","wood":"Bruchholz","crystals":"Sternsplitter","fish":"Fisch","runes":"Runen","books":"Technikbücher","pots":"Heiltränke","ward":"Siegel","anchor":"Anker"}
-const ICONS={"copper":"copper","ember":"ember","ore":"ore","wood":"wood","crystals":"star","fish":"fish","runes":"rune","books":"book","pots":"heal","ward":"ward","anchor":"anchor"}
+const MATERIALS={"tin":"Mondzinn","silk":"Schilfseide","copper":"Morgenkupfer","ember":"Sternenglut","ore":"Erz","wood":"Bruchholz","crystals":"Sternsplitter","fish":"Fisch","runes":"Runen","books":"Technikbücher","pots":"Heiltränke","ward":"Siegel","anchor":"Anker"}
+const ICONS={"tin":"tin","silk":"silk","copper":"copper","ember":"ember","ore":"ore","wood":"wood","crystals":"star","fish":"fish","runes":"rune","books":"book","pots":"heal","ward":"ward","anchor":"anchor"}
 const FAMILIES=["Reise","Jade","Sonnen"]
 const PARTS={"armor":"panzer","helm":"helm","boots":"stiefel","gloves":"handschuhe","pendant":"amulett","cape":"umhang"}
 

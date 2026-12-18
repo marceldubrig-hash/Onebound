@@ -278,7 +278,7 @@ func map_info(u):
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
 	var links:Array=[]
 	if ferry(d): links.append(["Fähre → "+R.NAMES[2-d.zone],"live:ferry"])
-	for dest in [R.GORGE,R.FORD,R.REEDS]:
+	for dest in [R.GORGE,R.FORD,R.REEDS,R.VAULT]:
 		if d.get("visited",1)&(1<<dest): links.append([R.NAMES[dest],"go"+str(dest)])
 	if links.is_empty(): u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
 	for i in links.size():

@@ -32,7 +32,7 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 					d.wood=int(d.get("wood",0))+result.amount
 					return "Holzfällen · %d Holz"%result.amount
 				"mining":
-					if int(node)>=Routes.COPPER: return Routes.copper(d,result.amount,int(node))
+					if int(node)>=Routes.COPPER: return Routes.regional_ore(d,result.amount,int(node))
 					var ore:int=d.ore
 					var crystals:int=d.crystals
 					var runs:int=result.cycles

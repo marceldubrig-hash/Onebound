@@ -4,6 +4,8 @@ extends RefCounted
 const GORGE=5
 const FORD=6
 const REEDS=7
+const VAULT=8
+const TIN=6
 const FORD_GATE=Vector2(350,-68)
 const SHAFT=Vector2(628,-68)
 const AREAS={
@@ -12,7 +14,8 @@ const AREAS={
 	2:{"west":1,"east":3},
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
-	GORGE:{"east":4,"nodes":[4,5],"mining":5},
+	VAULT:{"east":GORGE,"nodes":[6,7],"mining":8},
+	GORGE:{"west":VAULT,"east":4,"nodes":[4,5],"mining":5},
 	REEDS:{"west":FORD,"style":2},
 	FORD:{"east":REEDS,"west":1,"fish":"ford","pier":510,"fishing":2,"style":2}
 }
@@ -36,16 +39,16 @@ static func entry(d:Dictionary,dest:int)->String:
 		if rank<AREAS[dest].fishing: return "Weidenfurt · Fischerei %d/%d"%[rank,AREAS[dest].fishing]
 	var required:int=AREAS[dest].get("mining",0)
 	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
-	if level<required: return "Kupferklamm · Bergbau %d/%d"%[level,required]
+	if level<required: return "%s · Bergbau %d/%d"%[NAMES[dest],level,required]
 	return ""
 
 static func map_allowed(d:Dictionary,dest:int)->bool:
-	if d.zone==REEDS and dest==FORD: return true
+	if (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
 	if entry(d,dest)!="": return false
 	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
 
 const ORDER=[4,0,1,2,3]
-const VEINS=[310,550,840,697,222,789]
+const VEINS=[310,550,840,697,222,789,255,826]
 const COPPER=3
 const COPPER_LEVEL=3
 const COPPER_POWER=3
@@ -53,7 +56,7 @@ const COPPER_POWER=3
 static func mining_power(d:Dictionary)->int:
 	var record:Dictionary=d.get("professions",{}).get("mining",{})
 	var pick:Dictionary=record.get("tool",{})
-	return 1+int(pick.get("tier",0))+int(pick.get("plus",0))+int(record.get("talents",{}).get("yield",0))+int(d.get("armor",0))
+	return 1+int(pick.get("tier",0))+int(pick.get("plus",0))+int(record.get("talents",{}).get("yield",0))+int(d.get("armor",0))+clampi(d.get("bronze",0),0,3)
 
 static func barrier(d:Dictionary,i:int)->String:
 	if i not in nodes(d.get("zone",-1)): return "Keine Ader an diesem Ort"
@@ -61,16 +64,43 @@ static func barrier(d:Dictionary,i:int)->String:
 	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
 	var power:=mining_power(d)
 	var required:int=AREAS[d.zone].get("mining",COPPER_LEVEL)
+	if i>=TIN:
+		var need:=5 if i==TIN else 7
+		if level<required or power<need:
+			return "Zinn · Bergbau %d/%d · Abbaukraft %d/%d"%[level,required,power,need]
+		return ""
 	var strength:=COPPER_POWER+int(i>COPPER)
 	if level<required or power<strength:
 		return "Kupfer · Bergbau %d/%d · Abbaukraft %d/%d"%[level,required,power,strength]
 	return ""
 
+static func regional_ore(d:Dictionary,amount:int,i:int)->String:
+	if i<TIN: return copper(d,amount,i)
+	var reason:=barrier(d,i)
+	if reason!="": return reason
+	if amount<=0: return ""
+	if i==TIN+1: amount*=2
+	d.seams|=1<<i
+	d.tin=d.get("tin",0)+amount
+	return "+%d Mondzinn"%amount
+
+static func bronze_cost(d:Dictionary)->int:
+	return [4,12,30,0][clampi(d.get("bronze",0),0,3)]
+
+static func cast(d:Dictionary)->bool:
+	if d.zone!=VAULT or entry(d,VAULT)!="": return false
+	var need:=bronze_cost(d)
+	if need==0 or d.get("tin",0)<need or d.get("copper",0)<2*need: return false
+	d.tin-=need
+	d.copper-=2*need
+	d.bronze=d.get("bronze",0)+1
+	return true
+
 static func copper(d:Dictionary,amount:int,i:int=COPPER)->String:
 	var reason:=barrier(d,i)
 	if reason!="": return reason
 	if amount<=0: return ""
-	if i<COPPER: return ""
+	if i<COPPER or i>=TIN: return ""
 	if i>COPPER: amount*=2
 	d.seams|=1<<i
 	d.copper=d.get("copper",0)+amount
@@ -82,12 +112,12 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)
 static func mine(d:Dictionary,i:int)->String:
-	if i>=COPPER: return copper(d,1,i)
+	if i>=COPPER: return regional_ore(d,1,i)
 	if i not in range(3): return "Unbekannte Ader"
 	var first=not (d.seams & (1<<i))
 	d.seams |= 1<<i

@@ -193,6 +193,15 @@ func action(key):
 			artisan.message+=" · Mondmuster entdeckt"
 			persist()
 		return
+	if key=="foundry" and d.zone==Routes.VAULT and panel=="":
+		panel="foundry"
+		return
+	if key=="cast_bronze" and panel=="foundry":
+		if Routes.cast(d):
+			music.sfx("forge_ok")
+			persist()
+		else: notice("Prüfe Bergbaulevel und Vorräte im Beutel.")
+		return
 	if key=="smelt" and panel=="professions" and profession_tab=="mining":
 		if Routes.smelt(d):
 			music.sfx("forge_ok")
@@ -281,7 +290,7 @@ func action(key):
 		return
 	if key.begins_with("vein") or key.begins_with("wood_node"):
 		var mining: bool = key.begins_with("vein")
-		var index: int = int(key.right(1))
+		var index: int = int(key.trim_prefix("vein" if mining else "wood_node"))
 		if screen != "world" or (not Routes.underground(d.zone) if mining else d.zone != 0): return
 		var nodes: Array = Routes.VEINS if mining else WOOD_NODES
 		if index < 0 or index >= nodes.size(): return
@@ -627,9 +636,14 @@ func check_path():
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
+			if dest==Routes.VAULT and Routes.entry(d,dest)!="":
+				notice(Routes.entry(d,dest))
+				pending_side=0
+				field.nav.walk(Vector2(82,0))
+				return
 			var arrival:int=1000 if side<0 else 100
 			if d.zone==Routes.FORD and dest==1: arrival=363
-			if d.zone==Routes.GORGE: arrival=566
+			if d.zone==Routes.GORGE and dest==4: arrival=566
 			travel(dest,arrival)
 			field.dir=side
 			music.sfx("gate")
@@ -677,7 +691,7 @@ func advance_gather(delta:float) -> void:
 		field.effects.append({"pos":field.pos+Vector2(45,-25),"text":say,"color":gold,"life":1.25})
 		return
 	if result.job=="mining" and int(result.node_id)>=Routes.COPPER:
-		say=Routes.copper(d,result.amount,int(result.node_id))
+		say=Routes.regional_ore(d,result.amount,int(result.node_id))
 	elif result.job=="mining":
 		var previous_ore: int = d.ore
 		var previous_crystals: int = d.crystals
