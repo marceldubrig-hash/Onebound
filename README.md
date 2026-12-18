@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -73,3 +73,11 @@ Die Pfeile blättern durch Seiten mit bis zu sieben Arten. Beim Öffnen ist eine
 Im Spiel oben rechts **Admin → Welt → Windbruch-Test** wählen. Die Testkopie erhält mindestens Stufe 18, volle LP und MP, Heiltränke, sechs Sturmfedern und vier Harz. Auto-Kampf ist aktiv. Im Beutel unter **Vorräte → Sturmfeder → Buch binden** entsteht ein Technikbuch. Über **Test → Labor verlassen** geht es zurück zur ursprünglichen Figur. Auf dem regulären Weg folgt der Windbruch östlich des Harzkamms.
 
 [Playtest und technische Prüfung](docs/QA-0.2.0-qa.18.md)
+
+## QA 19 · Regengrotte
+
+Ab Fischerei 5 führt der obere Steg am Nebelsteg zur Regengrotte. Im Fangbuch Mondwurm und Mitte wählen. Nach drei Glasgrundeln die Glocke bei Regen und bei Nebel anschlagen, in beliebiger Reihenfolge. Die Fische bleiben im Beutel.
+
+Für einen schnellen Einstieg **Admin → Welt → Ortsseite 3/3 → Regengrotte** wählen. Die Testkopie startet mit passender Fischerei, Köder, Tiefe und Regen. Nebel lässt sich über **Test → Himmel** einstellen.
+
+[Prüfprotokoll QA 19](docs/QA-0.2.0-qa.19.md)

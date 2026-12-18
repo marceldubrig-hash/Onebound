@@ -266,10 +266,15 @@ func action(u,key:String):
 				d.bronze=0
 				d.copper=92
 				d.tin=46
-			if i in [6,7]:
+			if i in [6,7,11]:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("fishing"): d.professions.fishing={}
-				d.professions.fishing.level=maxi(2,d.professions.fishing.get("level",1))
+				d.professions.fishing.level=maxi(5 if i==11 else 2,d.professions.fishing.get("level",1))
+			if i==11:
+				d.bait=2
+				d.depth=1
+				d.rain_chord=0
+				forecast=2
 			u.travel(i)
 			u.panel = ""
 		"quest":

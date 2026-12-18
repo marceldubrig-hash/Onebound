@@ -7,16 +7,21 @@ const REEDS=7
 const VAULT=8
 const RIDGE=9
 const WIND=10
+const RAIN=11
+const BRANCH_KEYS=["ridge_gate","ford_gate","rain_gate"]
 const TREES=[322,738,956,218,516,874]
 const TIN=6
-const FORD_GATE=Vector2(350,-68)
+static func branch(zone:int)->Vector2:
+	return Vector2(231 if zone==2 else 350,-68)
+
 const SHAFT=Vector2(628,-68)
 const AREAS={
 	WIND:{"west":RIDGE,"style":1},
 	RIDGE:{"east":WIND,"west":0,"style":1,"woodcutting":3,"trees":[3,4,5]},
 	0:{"upper":RIDGE,"trees":[0,1,2],"west":4,"east":1,"fish":"pond","pier":394},
 	1:{"west":0,"east":2,"upper":FORD},
-	2:{"west":1,"east":3},
+	2:{"west":1,"east":3,"upper":RAIN},
+	RAIN:{"west":2,"style":2,"fish":"rain","pier":429,"fishing":5},
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
 	VAULT:{"east":GORGE,"nodes":[6,7],"mining":8},
@@ -70,7 +75,7 @@ static func entry(d:Dictionary,dest:int)->String:
 		if level_axe<AREAS[dest].woodcutting: return "Harzkamm · Holzfällen %d/%d"%[level_axe,AREAS[dest].woodcutting]
 	if AREAS[dest].has("fishing"):
 		var rank:int=d.get("professions",{}).get("fishing",{}).get("level",1)
-		if rank<AREAS[dest].fishing: return "Weidenfurt · Fischerei %d/%d"%[rank,AREAS[dest].fishing]
+		if rank<AREAS[dest].fishing: return "%s · Fischerei %d/%d"%[NAMES[dest],rank,AREAS[dest].fishing]
 	var required:int=AREAS[dest].get("mining",0)
 	var level:int=d.get("professions",{}).get("mining",{}).get("level",1)
 	if level<required: return "%s · Bergbau %d/%d"%[NAMES[dest],level,required]
@@ -146,7 +151,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch","Regengrotte"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

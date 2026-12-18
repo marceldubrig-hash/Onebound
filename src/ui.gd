@@ -3,6 +3,7 @@ const Reeds=preload("res://src/reeds.gd")
 const Ford=preload("res://src/ford.gd")
 const Routes=preload("res://src/routes.gd")
 var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
+const Rain=preload("res://src/rain.gd")
 const Fish = preload("res://src/fishing.gd")
 const WOOD_NODES=Routes.TREES
 const CHOP_DISTANCE:=33
@@ -178,13 +179,13 @@ func world():
 			var tag_y=y-(43 if m.id!=6 else 28)
 			card(p.x-54,tag_y,108,19)
 			center(p.x,tag_y+13,m.spec.name,10,gold)
-	if d.zone in [0,1] and gathering.job=="":
-		var branch:Vector2=o+Routes.FORD_GATE
+	if d.zone in [0,1,2] and gathering.job=="":
+		var branch:Vector2=o+Routes.branch(d.zone)
 		if branch.x>pad+60 and branch.x<w-pad-60:
 			var dest:int=Routes.AREAS[d.zone].upper
 			var ready:bool=Routes.entry(d,dest)==""
-			var label:String=zones[dest]+" ›" if ready else ("Holzfällen 3 ›" if d.zone==0 else "Fischerei 2 ›")
-			btn(branch.x-57,branch.y-116,114,36,label,"ridge_gate" if d.zone==0 else "ford_gate",ready)
+			var label:String=zones[dest]+" ›" if ready else ["Holzfällen 3 ›","Fischerei 2 ›","Fischerei 5 ›"][d.zone]
+			btn(branch.x-57,branch.y-116,114,36,label,Routes.BRANCH_KEYS[d.zone],ready)
 	if Routes.fishing_site(d.zone)!="":
 		var pool:Vector2=o+Vector2(Routes.AREAS[d.zone].pier+56,3)
 		for j in 5:
@@ -218,6 +219,7 @@ func world():
 		if furnace_x>pad+60 and furnace_x<w-pad-60:
 			btn(mini(furnace_x-57,w-pad-228),o.y-139,114,38,"Bronzeguss","foundry",true)
 	if d.zone==Routes.GORGE: puk.world(self,o)
+	if d.zone==Routes.RAIN: Rain.world(self,o)
 	if d.zone==Routes.FORD: Ford.world(self,o)
 	if d.zone==3: gate.world(self,o)
 	var pv: Dictionary = gathering.view(d)
@@ -306,7 +308,7 @@ func hud(o):
 		icon(pad+156,h-53,"wood","professions",false,"",46)
 	elif d.zone==Routes.RIDGE:
 		btn(pad+52,h-53,104,46,"Harz %d"%d.get("resin",0),"ridge_book")
-	elif d.zone==Routes.FORD:
+	elif d.zone in [Routes.FORD,Routes.RAIN]:
 		btn(pad+52,h-53,104,46,"Fangbuch","fish_book")
 	elif Routes.underground(d.zone):
 		icon(pad+52,h-53,"mine","dig",true,"",46)
@@ -494,14 +496,17 @@ func dialog():
 			center(268,56,"Art                         Anzahl              Längster           Schwerster",12,mint)
 			for i in Fish.NAMES.size():
 				var entry:Dictionary=d.get("catches",{}).get(i,{})
-				var ry=72+i*17
+				var ry=69+i*15
 				center(91,ry,Fish.NAMES[i] if entry else "???",13,gold if i==3 else paper)
 				center(215,ry,str(entry.get("count",0)),13,paper)
 				center(327,ry,"%d cm"%entry.get("cm",0),13,mint)
 				center(448,ry,"%d g"%entry.get("grams",0),13,mint)
-			center(268,162,"Schätze: %d   ·   Glanzfliege lockt Schätze. Mondwurm am Grund für Sternwale."%d.get("treasure",0),11,haze,526)
+			if d.zone==Routes.RAIN:
+				center(268,162,"Glasgrundel · Mondwurm in der Mitte   ·   Glocke bei Regen und Nebel",11,haze,526)
+			else: center(268,162,"Schätze: %d   ·   Glanzfliege lockt Schätze. Mondwurm am Grund für Sternwale."%d.get("treasure",0),11,haze,526)
 			btn(5,176,178,38,"Berufe","professions")
-			if d.zone==Routes.FORD: btn(189,176,339,38,"Am Fluss angeln","pond",true)
+			if d.zone==Routes.RAIN: btn(189,176,339,38,"In der Grotte angeln","pond",true)
+			elif d.zone==Routes.FORD: btn(189,176,339,38,"Am Fluss angeln","pond",true)
 			elif d.zone==0: btn(189,176,339,38,"Zum Teich & angeln","pond",true)
 			else: center(360,201,"Teich im Aprikosenhain",13,gold)
 		"foundry":

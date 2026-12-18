@@ -128,6 +128,12 @@ func action(key):
 	ttl=0
 	if key not in ["bench_upgrade","art:temper","upgrade","skill","jump","block","heal","dig","gather_beat"] and not key.begins_with("adm:forge"):
 		music.sfx(key)
+	if key=="rain_bell" and d.zone==Routes.RAIN and panel=="":
+		var message:=Rain.ring(d,village.weather)
+		if d.get("rain_chord",0)>0: music.sfx("gate")
+		persist()
+		notice(message)
+		return
 	if key=="heron" and d.zone==Routes.FORD and panel=="":
 		panel="heron"
 		return
@@ -270,15 +276,15 @@ func action(key):
 			if persist(): notice("4 Harz und 1 Fisch → 3 Heiltränke")
 		else: notice("Du brauchst 4 Baumharz und 1 Fisch im Beutel.")
 		return
-	if ((key=="ford_gate" and d.zone==1) or (key=="ridge_gate" and d.zone==0)) and field.state not in ["dead","respawn"]:
+	if key in Routes.BRANCH_KEYS and d.get("zone",-1) in [0,1,2] and key==Routes.BRANCH_KEYS[d.zone] and field.state not in ["dead","respawn"]:
 		var reason:=Routes.entry(d,Routes.AREAS[d.zone].upper)
 		if reason!="":
-			notice(reason+(" · Übe am Dorfteich" if d.zone==1 else " · Übe an den Obstbäumen"))
+			notice(reason+(" · Übe am Dorfteich" if d.zone!=0 else " · Übe an den Obstbäumen"))
 			return
 		stop_gather()
 		pending_side=0
 		field.stop()
-		field.nav.walk(Routes.FORD_GATE)
+		field.nav.walk(Routes.branch(d.zone))
 		return
 	if key=="shaft" and d.zone==4:
 		var reason:=Routes.entry(d,Routes.GORGE)
@@ -633,11 +639,11 @@ func check_path():
 		stop_gather()
 		pending_side=0
 		return
-	if d.zone in [0,1] and field.target.is_empty() and not field.nav.airborne and field.pos.distance_to(Routes.FORD_GATE)<9:
+	if d.zone in [0,1,2] and field.target.is_empty() and not field.nav.airborne and field.pos.distance_to(Routes.branch(d.zone))<9:
 		var upper:int=Routes.AREAS[d.zone].upper
 		var reason:=Routes.entry(d,upper)
 		if reason!="":
-			field.nav.walk(Vector2(380,-68))
+			field.nav.walk(Routes.branch(d.zone)+Vector2(30,0))
 			notice(reason)
 			return
 		travel(upper,115)
@@ -667,6 +673,7 @@ func check_path():
 				return
 			var arrival:int=1000 if side<0 else 100
 			if (d.zone==Routes.FORD and dest==1) or (d.zone==Routes.RIDGE and dest==0): arrival=363
+			if d.zone==Routes.RAIN: arrival=280
 			if d.zone==Routes.GORGE and dest==4: arrival=566
 			travel(dest,arrival)
 			field.dir=side

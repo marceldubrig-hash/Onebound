@@ -47,7 +47,7 @@ func _initialize() -> void:
 	raw(s.path(3),s.checksum(legacy4)+legacy4)
 	check(s.read(3)==migrated and s.write(3,migrated),"v4 to v5")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v4")==s.checksum(legacy4)+legacy4,"byte exact v4 archive")
-	check(s._inspect(s.path(3),3).version==11 and s.read(3)==migrated,"v11 round trip")
+	check(s._inspect(s.path(3),3).version==12 and s.read(3)==migrated,"v12 round trip")
 	var v5=var_to_bytes({"slot":3,"version":5,"revision":48,"hero":migrated})
 	raw(s.path(3),s.checksum(v5)+v5)
 	var upgraded=s.read(3)
@@ -58,7 +58,7 @@ func _initialize() -> void:
 	raw(s.path(3),s.checksum(v6)+v6)
 	var ford=s.read(3)
 	ford.zone=6
-	check(s.write(3,ford) and s.read(3).zone==6,"v6 to v11")
+	check(s.write(3,ford) and s.read(3).zone==6,"v6 to v12")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v6")==s.checksum(v6)+v6,"archive v6")
 	ford.bestiary=[1,2,3,4,5,6,77]
 	var v7=var_to_bytes({"slot":3,"version":7,"revision":80,"hero":ford})
@@ -68,19 +68,19 @@ func _initialize() -> void:
 	var reed=current.load_slot(3)
 	check(reed.bestiary==[1,2,3,4,5,6,77,0,0,0,0],"preserve Ko and extend ledger")
 	reed.zone=7
-	check(current.save(3,reed) and current.load_slot(3).zone==7,"v7 to v11")
+	check(current.save(3,reed) and current.load_slot(3).zone==7,"v7 to v12")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v7")==s.checksum(v7)+v7,"archive v7")
 	var v8=var_to_bytes({"slot":3,"version":8,"revision":90,"hero":reed})
 	raw(s.path(3),s.checksum(v8)+v8)
 	var vault=current.load_slot(3)
 	vault.zone=8
-	check(current.save(3,vault) and current.load_slot(3).zone==8,"v8 to v11")
+	check(current.save(3,vault) and current.load_slot(3).zone==8,"v8 to v12")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v8")==s.checksum(v8)+v8,"archive v8")
 	var v9=var_to_bytes({"slot":3,"version":9,"revision":100,"hero":vault})
 	raw(s.path(3),s.checksum(v9)+v9)
 	var ridge=current.load_slot(3)
 	ridge.zone=9
-	check(current.save(3,ridge) and current.load_slot(3).zone==9,"v9 to v11")
+	check(current.save(3,ridge) and current.load_slot(3).zone==9,"v9 to v12")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v9")==s.checksum(v9)+v9,"archive v9")
 	ridge.bestiary=[1,2,3,4,5,6,77,8,9]
 	ridge.bestiary_ledger={"dochtmotte":{"silk":7}}
@@ -89,8 +89,15 @@ func _initialize() -> void:
 	var wind=current.load_slot(3)
 	check(wind.bestiary==[1,2,3,4,5,6,77,8,9,0,0] and wind.bestiary_ledger==ridge.bestiary_ledger,"v10 records preserved")
 	wind.zone=10
-	check(current.save(3,wind) and current.load_slot(3).zone==10,"v10 to v11")
+	check(current.save(3,wind) and current.load_slot(3).zone==10,"v10 to v12")
 	check(FileAccess.get_file_as_bytes(s.path(3)+".v10")==s.checksum(v10)+v10,"archive v10")
+	wind.catches={4:{"count":7,"cm":27,"grams":89}}
+	var v11=var_to_bytes({"slot":3,"version":11,"revision":120,"hero":wind})
+	raw(s.path(3),s.checksum(v11)+v11)
+	var rain=current.load_slot(3)
+	rain.zone=11
+	check(current.save(3,rain) and current.load_slot(3).catches==wind.catches and current.load_slot(3).zone==11,"v11 to v12")
+	check(FileAccess.get_file_as_bytes(s.path(3)+".v11")==s.checksum(v11)+v11,"archive v11")
 	print("SAVE V3 checks=",checks," failures=",failures)
 	for fn in DirAccess.get_files_at(s.root):
 		DirAccess.remove_absolute(s.root.path_join(fn))
