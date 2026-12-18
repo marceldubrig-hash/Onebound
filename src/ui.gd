@@ -4,7 +4,7 @@ const Ford=preload("res://src/ford.gd")
 const Routes=preload("res://src/routes.gd")
 var build_name: String = str(ProjectSettings.get_setting("application/config/version","dev"))
 const Fish = preload("res://src/fishing.gd")
-const WOOD_NODES: Array[int] = [322,738,956]
+const WOOD_NODES=Routes.TREES
 const CHOP_DISTANCE:=33
 const Bench=preload("res://src/workbench.gd")
 const Orchard=preload("res://src/orchard.gd")
@@ -177,11 +177,13 @@ func world():
 			var tag_y=y-(43 if m.id!=6 else 28)
 			card(p.x-54,tag_y,108,19)
 			center(p.x,tag_y+13,m.spec.name,10,gold)
-	if d.zone==1:
+	if d.zone in [0,1] and gathering.job=="":
 		var branch:Vector2=o+Routes.FORD_GATE
 		if branch.x>pad+60 and branch.x<w-pad-60:
-			var ready:bool=Routes.entry(d,Routes.FORD)==""
-			btn(branch.x-57,branch.y-116,114,36,"Weidenfurt ›" if ready else "Fischerei 2 ›","ford_gate",ready)
+			var dest:int=Routes.AREAS[d.zone].upper
+			var ready:bool=Routes.entry(d,dest)==""
+			var label:String=zones[dest]+" ›" if ready else ("Holzfällen 3 ›" if d.zone==0 else "Fischerei 2 ›")
+			btn(branch.x-57,branch.y-116,114,36,label,"ridge_gate" if d.zone==0 else "ford_gate",ready)
 	if Routes.fishing_site(d.zone)!="":
 		var pool:Vector2=o+Vector2(Routes.AREAS[d.zone].pier+56,3)
 		for j in 5:
@@ -196,14 +198,18 @@ func world():
 		if gathering.job!="fishing":
 			btn(pool.x-32,pool.y-54,64,33,"Angeln","pond")
 		buttons.append([Rect2(pool.x-41,pool.y-16,82,32),"pond"])
-	if d.zone==0:
-		for i in WOOD_NODES.size():
+	if not Routes.trees(d.zone).is_empty():
+		for i in Routes.trees(d.zone):
 			var p=o+Vector2(WOOD_NODES[i],0)
 			if p.x < -36 or p.x > w+36: continue
 			var working:bool=gathering.job=="woodcutting" and gathering.node_id==str(i)
-			Orchard.draw_tree(self,p,i,time,gathering.elapsed/gathering.duration if working else -1.0)
+			var phase:float=gathering.elapsed/gathering.duration if working else -1.0
+			if d.zone==Routes.RIDGE: Orchard.pine(self,p,i,time,phase)
+			else: Orchard.draw_tree(self,p,i,time,phase)
 			if not working:
-				icon(p.x-16,p.y-102,"wood","wood_node"+str(i),false,"",32)
+				if d.zone==Routes.RIDGE:
+					btn(p.x-38,p.y-108,76,36,"Harz" if i==4 else "Holz","wood_node"+str(i))
+				else: icon(p.x-16,p.y-102,"wood","wood_node"+str(i),false,"",32)
 				buttons.append([Rect2(p.x-30,p.y-72,60,74),"wood_node"+str(i)])
 	village.events(self,o)
 	if d.zone==Routes.VAULT:
@@ -296,6 +302,8 @@ func hud(o):
 		icon(pad+52,h-53,"forge","forge",false,"",46)
 		icon(pad+104,h-53,"chest","mine",false,"",46)
 		icon(pad+156,h-53,"wood","professions",false,"",46)
+	elif d.zone==Routes.RIDGE:
+		btn(pad+52,h-53,104,46,"Harz %d"%d.get("resin",0),"ridge_book")
 	elif d.zone==Routes.FORD:
 		btn(pad+52,h-53,104,46,"Fangbuch","fish_book")
 	elif Routes.underground(d.zone):
@@ -453,7 +461,9 @@ func dialog():
 			if profession_tab=="mining":
 				btn(273,174,254,40,"Kupfer %d · 2 → 10 Erz"%d.get("copper",0),"smelt",d.get("copper",0)>=2)
 			var label:String="Werkbank · Kraft %d"%Routes.mining_power(d) if profession_tab=="mining" else "Werkbank"
-			btn(6,174,521 if profession_tab=="woodcutting" else 254,40,label,"tools",true)
+			if profession_tab=="woodcutting":
+				btn(273,174,254,40,"4 Harz + 1 Fisch → 3 Tränke","brew",d.get("resin",0)>=4 and d.get("fish",0)>0)
+			btn(6,174,254,40,label,"tools",true)
 		"tools": draw_tools()
 		"attributes":
 			var values=d.get("attributes",[0,0,0,0,0,0])

@@ -30,7 +30,7 @@ func run():
 	u.set_process(false)
 	u.screen="world"
 	u.d=u.model.fresh("Hain",0)
-	for size in [Vector2i(711,320),Vector2i(640,594)]:
+	for size in [Vector2i(711,320),Vector2i(640,577),Vector2i(640,594)]:
 		u.w=size.x
 		u.h=size.y
 		u.mid=int(size.x/2)

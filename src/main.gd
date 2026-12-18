@@ -265,10 +265,15 @@ func action(key):
 		d[key]=(int(d.get(key,0))+1)%3
 		persist()
 		return
-	if key=="ford_gate" and d.zone==1 and field.state not in ["dead","respawn"]:
-		var reason:=Routes.entry(d,Routes.FORD)
+	if key=="brew" and panel=="professions" and profession_tab=="woodcutting":
+		if Routes.brew(d):
+			if persist(): notice("4 Harz und 1 Fisch → 3 Heiltränke")
+		else: notice("Du brauchst 4 Baumharz und 1 Fisch im Beutel.")
+		return
+	if ((key=="ford_gate" and d.zone==1) or (key=="ridge_gate" and d.zone==0)) and field.state not in ["dead","respawn"]:
+		var reason:=Routes.entry(d,Routes.AREAS[d.zone].upper)
 		if reason!="":
-			notice(reason+" · Übe am Dorfteich")
+			notice(reason+(" · Übe am Dorfteich" if d.zone==1 else " · Übe an den Obstbäumen"))
 			return
 		stop_gather()
 		pending_side=0
@@ -290,8 +295,10 @@ func action(key):
 		return
 	if key.begins_with("vein") or key.begins_with("wood_node"):
 		var mining: bool = key.begins_with("vein")
-		var index: int = int(key.trim_prefix("vein" if mining else "wood_node"))
-		if screen != "world" or (not Routes.underground(d.zone) if mining else d.zone != 0): return
+		var node:String=key.trim_prefix("vein" if mining else "wood_node")
+		if screen!="world" or not node.is_valid_int() or str(int(node))!=node: return
+		if not mining and not Routes.can_chop(d,node): return
+		var index:=int(node)
 		var nodes: Array = Routes.VEINS if mining else WOOD_NODES
 		if index < 0 or index >= nodes.size(): return
 		if mining:
@@ -420,6 +427,9 @@ func action(key):
 		"gather_mine": profession_tab="mining"
 		"gather_fish": profession_tab="fishing"
 		"fish_book": panel="fish_book"
+		"ridge_book":
+			profession_tab="woodcutting"
+			panel="professions"
 		"gather_wood": profession_tab="woodcutting"
 		"mute": muted=not muted; options()
 		"eco": eco=not eco; options()
@@ -615,13 +625,14 @@ func check_path():
 		stop_gather()
 		pending_side=0
 		return
-	if d.zone==1 and field.target.is_empty() and not field.nav.airborne and field.pos.distance_to(Routes.FORD_GATE)<9:
-		var reason:=Routes.entry(d,Routes.FORD)
+	if d.zone in [0,1] and field.target.is_empty() and not field.nav.airborne and field.pos.distance_to(Routes.FORD_GATE)<9:
+		var upper:int=Routes.AREAS[d.zone].upper
+		var reason:=Routes.entry(d,upper)
 		if reason!="":
 			field.nav.walk(Vector2(380,-68))
 			notice(reason)
 			return
-		travel(Routes.FORD,115)
+		travel(upper,115)
 		music.sfx("gate")
 		persist()
 		return
@@ -647,7 +658,7 @@ func check_path():
 				field.nav.walk(Vector2(82,0))
 				return
 			var arrival:int=1000 if side<0 else 100
-			if d.zone==Routes.FORD and dest==1: arrival=363
+			if (d.zone==Routes.FORD and dest==1) or (d.zone==Routes.RIDGE and dest==0): arrival=363
 			if d.zone==Routes.GORGE and dest==4: arrival=566
 			travel(dest,arrival)
 			field.dir=side
@@ -664,7 +675,7 @@ func check_path():
 		field.stop()
 		gathering.start(d,"mining",str(vein))
 		vein=-1
-	if d.zone==0 and wood_target>=0 and not field.nav.walking and abs(field.pos.x-(WOOD_NODES[wood_target]-CHOP_DISTANCE))<6:
+	if wood_target in Routes.trees(d.zone) and not field.nav.walking and abs(field.pos.x-(WOOD_NODES[wood_target]-CHOP_DISTANCE))<6:
 		field.stop()
 		field.dir=1
 		gathering.start(d,"woodcutting",str(wood_target))
@@ -679,6 +690,9 @@ func stop_gather() -> void:
 func advance_gather(delta:float) -> void:
 	if gathering.job.is_empty(): return
 	if field.state in ["dead","respawn","run","jump","climb"]:
+		stop_gather()
+		return
+	if gathering.job=="woodcutting" and not Routes.can_chop(d,gathering.node_id):
 		stop_gather()
 		return
 	if gathering.job=="mining" and int(gathering.node_id)>=Routes.COPPER:
@@ -705,8 +719,7 @@ func advance_gather(delta:float) -> void:
 		say="+%d Erz"%(d.ore-previous_ore)
 		if d.crystals>previous_crystals: say+=" · Splitter"
 	else:
-		d.wood=int(d.get("wood",0))+int(result.amount)
-		say="+%d Holz"%result.amount
+		say=Routes.timber(d,result)
 	music.sfx("chop" if result.job=="woodcutting" else "dig")
 	field.effects.append({"pos":field.pos+Vector2(32,-19),"text":say,"color":mint,"life":.75})
 

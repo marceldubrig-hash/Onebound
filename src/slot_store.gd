@@ -1,6 +1,6 @@
 extends RefCounted
 # Per-slot binary envelope. Object deserialization is deliberately disabled.
-const VERSION = 9
+const VERSION = 10
 const MAX_BYTES = 2 * 1024 * 1024
 const MAX_REVISION = 9_000_000_000_000_000
 var root := "user://"

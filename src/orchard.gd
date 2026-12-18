@@ -61,3 +61,50 @@ static func draw_tree(c:CanvasItem,pos:Vector2,index:int,seconds:float,phase:flo
 		var t:float=(phase-.48)/.30
 		for i in 5:
 			a.box(-7-roundi(t*(12+4*i)),-13-roundi(42*t*(1-t))+roundi(i*t*5),3,2,BARK[3+i%2])
+
+# Baked ridge silhouette, bark and plank stacks. Branch tips move separately.
+static func ridge(c,y:int):
+	for x in range(34,1100,47):
+		var h:int=c._dice(91,204)
+		c._r(x-4,y-h,9,h,0x353048)
+		c._r(x-2,y-h,3,h,0x825146)
+		for j in 4:
+			for k in range(0,39,3):
+				var r:=3+floori(k*.6)+j*2
+				c._r(x-r,y-h+j*23+k,2*r,4,[0x548566,0x34615e,0x255053,0x203949][j])
+				if k%9==0: c._r(x-r,y-h+j*23+k,6,3,0x7d9961)
+	c._house(615,y-68,46,1)
+	c._curtain(615,y-123,25,0xbb633f)
+	for x in [125,440,738,995]:
+		for j in 3:
+			for i in 4-j:
+				var p:int=x+i*15+j*7
+				c._oval(p,y-j*13-7,8,8,0x321f38)
+				c._oval(p,y-j*13-7,6,6,0xc87b48)
+				c._oval(p,y-j*13-7,3,3,0x7e4935)
+		c._lamp(x+20,y-52)
+
+static func pine(c:CanvasItem,pos:Vector2,index:int,seconds:float,phase:float):
+	var a=Brush.new(c,pos,1)
+	var kick:=clampf((phase-.48)*6,0,1)
+	var sway:=roundi(2*sin(seconds*1.6+index)+sin(kick*TAU)*(1-kick)*5)
+	a.box(-9,-70,18,70,BARK[0])
+	a.box(-6,-68,12,68,BARK[2])
+	a.box(-4,-68,4,68,BARK[4])
+	var tips:=Color("d4cd58") if index==4 else Color("8ccd78")
+	for j in 3:
+		var offset:=roundi(sway*(1+j)*.33)
+		var y:=-64-15*j
+		for k in range(0,36,3):
+			var radius:=3+floori(k*(.88-j*.13))
+			a.box(offset-radius,y+k,radius*2,5,FOLIAGE[0])
+			a.box(offset-radius+2,y+k,radius*2-4,3,FOLIAGE[2+j])
+			if k%6==0: a.box(offset-radius+2,y+k,4,2,tips)
+	for j in (3 if index==4 else 1):
+		var py:=-25+roundi(fposmod(seconds*3+j*6,18))
+		a.box(-7,py,6,6,BARK[1])
+		a.box(-6,py,4,4,Color("ffb43c"))
+		a.box(-6,py,2,2,Color("fff3b1"))
+	if phase>=.48 and phase<.78:
+		var t:float=(phase-.48)/.30
+		for i in 5: a.box(-7-roundi(t*(12+4*i)),-13-roundi(42*t*(1-t))+roundi(i*t*5),3,2,BARK[3+i%2])

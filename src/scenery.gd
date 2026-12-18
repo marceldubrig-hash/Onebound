@@ -225,7 +225,7 @@ func _portal(x:int,y:int):
 
 func _portals() -> Array:
 	if zone==MINE: return [36,1064] if area==RouteData.GORGE else [1064]
-	if zone==3 or area==RouteData.REEDS: return [36]
+	if zone==3 or area in [RouteData.REEDS,RouteData.RIDGE]: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -625,14 +625,17 @@ func _foreground():
 					if i%34==11:
 						_lamp(pair[0]+i,y-pair[2]+dy)
 		1:
-			for j in range(27):
-				_bamboo(_dice(0,1100),y,false)
-			for x in [17,38,86,227,243,302,497,551,557,577,642,742,757,812,1014,1064]:
-				_bamboo(x,y,true)
-			for x in [133,339,702,890,995]:
-				_r(x,y-44,6,44,INK)
-				_r(x-6,y-45,18,4,INK)
-				_lamp(x+3,y-40)
+			if area==RouteData.RIDGE:
+				preload("res://src/orchard.gd").ridge(self,y)
+			else:
+				for j in range(27):
+					_bamboo(_dice(0,1100),y,false)
+				for x in [17,38,86,227,243,302,497,551,557,577,642,742,757,812,1014,1064]:
+					_bamboo(x,y,true)
+				for x in [133,339,702,890,995]:
+					_r(x,y-44,6,44,INK)
+					_r(x-6,y-45,18,4,INK)
+					_lamp(x+3,y-40)
 		2:
 			if area==RouteData.REEDS: Reeds.banks(self,y)
 			elif area==RouteData.FORD: Ford.banks(self,y)
@@ -667,7 +670,7 @@ func _foreground():
 	_lamp(bridge[0]+bridge[1]-9,y-54)
 	for rung in bridge[2]: _ladder(rung-394,y)
 
-	if zone==1: _portal(preload("res://src/routes.gd").FORD_GATE.x,y-68)
+	if area in [0,1]: _portal(RouteData.FORD_GATE.x,y-68)
 	if zone==MINE and area in [-1,4]: _portal(628,y-68)
 	for x in _portals():
 		_portal(x,y)

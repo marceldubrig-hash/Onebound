@@ -5,11 +5,14 @@ const GORGE=5
 const FORD=6
 const REEDS=7
 const VAULT=8
+const RIDGE=9
+const TREES=[322,738,956,218,516,874]
 const TIN=6
 const FORD_GATE=Vector2(350,-68)
 const SHAFT=Vector2(628,-68)
 const AREAS={
-	0:{"west":4,"east":1,"fish":"pond","pier":394},
+	RIDGE:{"west":0,"style":1,"woodcutting":3,"trees":[3,4,5]},
+	0:{"upper":RIDGE,"trees":[0,1,2],"west":4,"east":1,"fish":"pond","pier":394},
 	1:{"west":0,"east":2,"upper":FORD},
 	2:{"west":1,"east":3},
 	3:{"west":2},
@@ -23,6 +26,32 @@ const AREAS={
 static func style(zone:int)->int:
 	return 4 if underground(zone) else AREAS[zone].get("style",zone)
 
+static func trees(zone:int)->Array:
+	return AREAS.get(zone,{}).get("trees",[])
+
+static func can_chop(d:Dictionary,node:String)->bool:
+	return node.is_valid_int() and str(int(node))==node and int(node) in trees(d.zone) and entry(d,d.zone)==""
+
+static func timber(d:Dictionary,result:Dictionary)->String:
+	var node:int=int(result.node_id)
+	var wood:int=result.amount
+	if node in [3,5]: wood+=result.cycles
+	d.wood=d.get("wood",0)+wood
+	if d.zone!=RIDGE: return "+%d Holz"%wood
+	var period:=3 if node==4 else 6
+	var start:int=result.start_visit
+	var resin:=floori((start+result.cycles)/float(period))-floori(start/float(period))
+	if resin<=0: return "+%d Holz"%wood
+	d.resin=d.get("resin",0)+resin
+	return "+%d Holz · +%d Harz"%[wood,resin]
+
+static func brew(d:Dictionary)->bool:
+	if d.get("resin",0)<4 or d.get("fish",0)<1: return false
+	d.resin-=4
+	d.fish-=1
+	d.pots+=3
+	return true
+
 static func fishing_site(zone:int)->String:
 	return AREAS.get(zone,{}).get("fish","")
 
@@ -34,6 +63,9 @@ static func underground(zone:int)->bool:
 
 static func entry(d:Dictionary,dest:int)->String:
 	if not AREAS.has(dest): return "Unbekanntes Gebiet"
+	if AREAS[dest].has("woodcutting"):
+		var level_axe:int=d.get("professions",{}).get("woodcutting",{}).get("level",1)
+		if level_axe<AREAS[dest].woodcutting: return "Harzkamm · Holzfällen %d/%d"%[level_axe,AREAS[dest].woodcutting]
 	if AREAS[dest].has("fishing"):
 		var rank:int=d.get("professions",{}).get("fishing",{}).get("level",1)
 		if rank<AREAS[dest].fishing: return "Weidenfurt · Fischerei %d/%d"%[rank,AREAS[dest].fishing]
@@ -112,7 +144,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

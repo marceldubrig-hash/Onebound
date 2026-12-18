@@ -23,14 +23,14 @@ static func simulate(model,d:Dictionary,seconds:int) -> String:
 			if reason!="": return reason
 		if job=="fishing" and (node=="" or node!=Routes.fishing_site(d.zone) or Routes.entry(d,d.zone)!=""):
 			return "Angelplatz nicht erreichbar"
-		if job=="mining" or (job=="woodcutting" and d.zone==0 and node in ["0","1","2"]) or job=="fishing":
+		if job=="woodcutting" and not Routes.can_chop(d,node): return "Baum nicht erreichbar"
+		if job in ["mining","woodcutting","fishing"]:
 			p.start(d,job,node)
 			var result:Dictionary=p.offline_cycles(d,mini(seconds,B.OFFLINE_LIMIT)*B.EFFICIENCY)
 			if result.is_empty(): return "Noch keine Ernte"
 			match job:
 				"woodcutting":
-					d.wood=int(d.get("wood",0))+result.amount
-					return "Holzfällen · %d Holz"%result.amount
+					return "Holzfällen · "+Routes.timber(d,result)
 				"mining":
 					if int(node)>=Routes.COPPER: return Routes.regional_ore(d,result.amount,int(node))
 					var ore:int=d.ore

@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -57,3 +57,9 @@ Am Ostufer der Weidenfurt führt der Weg unter die drei Steinbögen. Halmhüpfer
 Ab Bergbau 8 öffnet sich der Westweg der Kupferklamm. Die linke Mondzinnader erfordert Abbaukraft 5. Rechts gibt es ab Kraft 7 die doppelte Menge. Am Ofen in der Mitte kann jede Figur aus Morgenkupfer und Mondzinn eine Bronzefassung in drei Rängen gießen. Jeder Rang erhöht die Abbaukraft um eins. Material aus dem Lager muss zuvor in den Beutel. Im Labor führt Welt → zweite Ortsseite → Zinngewölbe zu einer Kopie mit Material für alle drei Ränge.
 
 [Prüfergebnisse und Grenzen](docs/QA-0.2.0-qa.15.md)
+
+## QA 16 · Harzkamm
+
+Im Aprikosenhain erreicht man mit Holzfällen 3 über den oberen Steg den Harzkamm. Die äußeren Kiefern bringen mehr Holz, die mittlere liefert öfter Harz. Im Berufsbuch unter Holzfällen werden aus vier Baumharz und einem Fisch drei Heiltränke. Der Knopf für den Nebenweg erscheint nach Ende der laufenden Sammelarbeit wieder.
+
+Die Karte zeigt entdeckte Nebenwege auf mehreren Seiten. Beim Öffnen ist der aktuelle Ort ausgewählt. [Prüfbericht zu Harzkamm und Reiseansicht](docs/QA-0.2.0-qa.16.md)

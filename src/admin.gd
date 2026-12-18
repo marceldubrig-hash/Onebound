@@ -253,6 +253,12 @@ func action(u,key:String):
 		"spawnPage": spawn_page=i
 		"zone":
 			if i>=u.zones.size(): return
+			if i==9:
+				if not d.has("professions"): d.professions={}
+				if not d.professions.has("woodcutting"): d.professions.woodcutting={}
+				d.professions.woodcutting.level=maxi(3,d.professions.woodcutting.get("level",1))
+				d.fish=1
+				d.resin=4
 			if i==8:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("mining"): d.professions.mining={}
