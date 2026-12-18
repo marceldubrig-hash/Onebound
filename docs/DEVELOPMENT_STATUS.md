@@ -8,7 +8,7 @@ Künftige ONEBOUND-APKs für den Nutzer in Google Drive im Ordner „ONEBOUND �
 
 ## Wiedereinstieg
 
-W1m OFFEN – Offline-Kampf im Aschenchor bei 72 Stunden ohne Paralleltests profilieren, Ladezeit und Ertrag prüfen. Spielzustand und Zufallsfolge bei Optimierung erhalten. Danach Gebiet 16 (ID 15) als weiteren Nebenweg entwickeln. Konkrete Playtestfehler priorisieren. W1l abgeschlossen.
+W1m IN ARBEIT – Ohne parallele Tests ergab die Wiederholung auf 09f6f56 mit Seed 451 in 2,248 s erneut 93876 Siege, 1173450 Gold und 14704 Echoasche. 72 h und 96 h identisch. Als Nächstes Rechenzeit pro Kampfabschnitt und Ertragsbalance prüfen. Spielzustand und Zufallsfolge bei Optimierung erhalten. Danach Gebiet 16 (ID 15) als weiteren Nebenweg entwickeln. Konkrete Playtestfehler priorisieren. W1l abgeschlossen.
 
 - Android-Update für com.onebound.arena BLOCKIERT – ursprünglicher Signierschlüssel fehlt in dieser Umgebung. QA 20 bis QA 22 nutzen die separate Test-App com.onebound.delta mit eigenen Slots. QA 19 erhalten.
 
