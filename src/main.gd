@@ -371,7 +371,9 @@ func action(key):
 			travel(dest)
 			panel=""
 			persist()
-		else: notice("Folge zuerst den Toren am Gebietsrand.")
+		else:
+			var reason:=Routes.entry(d,dest)
+			notice(reason if Routes.AREAS.has(dest) and reason!="" and (d.get("visited",1)&(1<<dest))!=0 else "Folge zuerst den Toren am Gebietsrand.")
 		return
 	match key:
 		"title": screen="title"
@@ -407,7 +409,10 @@ func action(key):
 		"leave_lab":
 			if lab: leave()
 		"close": panel=""
-		"menu","settings","quest","map","mine","automation","professions","bestiary": panel=key
+		"map":
+			village.open_map(d)
+			panel="map"
+		"menu","settings","quest","mine","automation","professions","bestiary": panel=key
 		"gather_beat":
 			if gathering.attempt_timing():
 				music.sfx("timing_hit")

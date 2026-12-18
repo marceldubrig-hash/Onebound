@@ -20,6 +20,8 @@ const SITES={0:638,1:285,2:361,3:318,6:382,7:710}
 const GOODS=["ore","wood","fish","runes"]
 const LOCAL_PRICE=[6,4,7,24]
 const STALL=[478,397,414,517]
+const LINKS_PER_PAGE:=3
+var route_page:=0
 var feedback:=""
 var crossing:=-5.0
 var speaker:=0
@@ -136,6 +138,10 @@ func ferry(d:Dictionary)->bool:
 
 func action(u,key:String):
 	var d:Dictionary=u.d
+	if key in ["previous","next"] and u.panel=="map":
+		var pages:=page_count(route_links(d))
+		route_page=posmod(route_page+(1 if key=="next" else -1),pages)
+		return
 	if key.begins_with("talk") and u.panel=="":
 		var i:=int(key.right(1))
 		if d.zone!=(merchant() if i==3 else 0): return
@@ -272,18 +278,52 @@ func draw(u):
 		else: u.center(x+86,170,"Ausverkauft",12,u.haze)
 	u.center(268,211,"%d Gold   ·   "%d.gold+(feedback if feedback!="" else "Neue Vorräte um Mitternacht"),12,u.mint,520)
 
+func route_links(d:Dictionary)->Array:
+	var links:Array=[]
+	if ferry(d): links.append(["Fähre → "+R.NAMES[2-d.zone],"live:ferry"])
+	for dest in R.NAMES.size():
+		if dest in R.ORDER or not R.AREAS.has(dest): continue
+		if d.get("visited",1)&(1<<dest):
+			var label:String=R.NAMES[dest]
+			if not R.map_allowed(d,dest): label="× "+label
+			links.append([label,"go"+str(dest)])
+	return links
+
+static func page_count(links:Array)->int:
+	return maxi(1,ceili(links.size()/float(LINKS_PER_PAGE)))
+
+func open_map(d:Dictionary):
+	route_page=0
+	var links:=route_links(d)
+	for i in links.size():
+		if links[i][1]=="go"+str(d.zone):
+			route_page=floori(float(i)/LINKS_PER_PAGE)
+			break
+
 func map_info(u):
 	var d:Dictionary=u.d
 	u.center(268,19,"Tag %d   ·   %s   ·   %s       Mio → %s"%[day+1,clock_label(),"Unter Tage" if R.underground(d.zone) else WEATHER[weather],R.NAMES[merchant()]],13,u.gold,520)
 	u.center(268,145,HINTS[weather] if available(d) else "Mio zieht um 6, 12, 18 und 0 Uhr weiter.",11,u.haze,522)
-	var links:Array=[]
-	if ferry(d): links.append(["Fähre → "+R.NAMES[2-d.zone],"live:ferry"])
-	for dest in [R.GORGE,R.FORD,R.REEDS,R.VAULT]:
-		if d.get("visited",1)&(1<<dest): links.append([R.NAMES[dest],"go"+str(dest)])
-	if links.is_empty(): u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
-	for i in links.size():
-		var width:=floori(528.0/links.size())
-		u.btn(4+width*i,163,width-5,43,links[i][0],links[i][1],links[i][1]=="go"+str(d.zone))
+	draw_routes(u,route_links(d),d.zone)
+
+func draw_routes(u,links:Array,zone:int):
+	if links.is_empty():
+		u.center(268,187,"Entdeckte Orte und Nachbargebiete sind direkt erreichbar.",12,u.haze)
+		return
+	var pages:=page_count(links)
+	var page:=clampi(route_page,0,pages-1)
+	var start:=page*LINKS_PER_PAGE
+	var count:=mini(LINKS_PER_PAGE,links.size()-start)
+	var left:=4
+	if pages>1:
+		left=54
+		u.btn(4,163,45,43,"‹","live:previous")
+		u.btn(487,163,45,43,"›","live:next")
+		u.center(268,223,"Nebenwege   %d / %d"%[page+1,pages],11,u.haze)
+	var width:=floori((536.0-2*left)/count)
+	for i in count:
+		var link:Array=links[start+i]
+		u.btn(left+width*i,163,width-4,43,link[0],link[1],link[1]=="go"+str(zone))
 
 func moth_visible(d:Dictionary)->bool:
 	return d.zone==0 and hour>=21 and hour<23 and d.get("moth_day",-1)!=day
