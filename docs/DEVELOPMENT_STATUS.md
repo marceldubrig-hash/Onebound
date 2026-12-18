@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 18.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.16.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.17.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1h.1 OFFEN – Vor weiteren Gegnern das Bestiarium in src/ui.gd und src/main.gd für mehr als neun Arten blätterbar machen. Alte Forschungswerte, unbekannte Arten, Kō, Slotwechsel und Touchflächen prüfen. Anschließend Gebiet 11 als Kampfgebiet am Harzkamm mit regionaler Beute anbinden.
+W1h.2 OFFEN – Gebiet 11 als Kampfgebiet östlich des Harzkamms anbinden. Nächste Karten-ID 10, freie Gegner-IDs 9 und 10. Gemeinsame Gruppen für Feld und Offline, regionale Beute, Bestiarium, Rückweg zum Kamm, Wetter, Musik, Labor, v10-Sicherung und Touchprüfung einbeziehen.
 
 ## Aktive Arbeit
 
@@ -93,3 +93,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1f.2 ABGESCHLOSSEN · 47976ba943e83cb3488a0b79f30ebb5f0172fb36 · Gebiet 9 ab Bergbau 8, zwei Adern mit Kraft 5/7, sicherer Rückweg, Bronzeguss, Vorräte und Laborkopie. v9 mit v8-Archiv. Kollision der Ofentaste mit dem Osttor korrigiert. 23 Suites + play + lifecycle grün, tin 232, save 23, sky 160. [QA 15](QA-0.2.0-qa.15.md) ARM64 paketgeprüft einschließlich W1f.1. Geräteprüfung und langfristige Zinnwirtschaft offen.
 - W1g.1 ABGESCHLOSSEN · eca3b18b6e4c5dd7435a62c9765454bf06f7fc71 · Reiseansicht mit bis zu drei Nebenwegen je Seite, Regenfähre, Sperrhinweisen und Fokus auf den aktuellen Ort. Blättern schreibt keinen Spielstand. 24 Suites + play + lifecycle grün, travel 573 inklusive Geometrie mit 32 synthetischen Zielen, drei Fenstergrößen und Slotwechsel. Headless nach QA 15.
 - W1g.2 ABGESCHLOSSEN · 43bfc6a6f86d7718fb4b977390c771a28d0e27d2 · Gebiet 10 ab Holzfällen 3. Regionale Baumgruppen, Harz, Heiltrankrezept, Rückweg und Labor. v10 mit v9-Archiv. Eingabe beim Sammeln und Ankunft am Schilfbogen korrigiert. 25 Suites + play + lifecycle grün, ridge 816, travel 606, touch 207, save 25. [QA 16](QA-0.2.0-qa.16.md) ARM64 paketgeprüft, einschließlich W1g.1. Geräte- und Wirtschaftsabnahme offen.
+- W1h.1 ABGESCHLOSSEN · 735df55dc36c6a55ddee22e5aa2cc8a61dae35c7 · Sieben Arten je Seite, regionale Vorauswahl, ungültige IDs abgefangen. Altdaten unverändert. 26 Suites + play + lifecycle grün, atlas 465, touch 207, save 25. [QA 17](QA-0.2.0-qa.17.md) ARM64 paketgeprüft, Fold7 und Grafikabnahme offen.
