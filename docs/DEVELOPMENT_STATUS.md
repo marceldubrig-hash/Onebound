@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 18.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.15.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.16.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1g.2 OFFEN – Gebiet 10 als Holzfällerpfad am Aprikosenhain anbinden. Regionale Baumgruppen und gemeinsam geprüfte aktive und passive Erträge, Rückweg, eigene Kulisse, Berufsnutzen und Testlabor ergänzen.
+W1h.1 OFFEN – Vor weiteren Gegnern das Bestiarium in src/ui.gd und src/main.gd für mehr als neun Arten blätterbar machen. Alte Forschungswerte, unbekannte Arten, Kō, Slotwechsel und Touchflächen prüfen. Anschließend Gebiet 11 als Kampfgebiet am Harzkamm mit regionaler Beute anbinden.
 
 ## Aktive Arbeit
 
@@ -63,8 +63,8 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 
 ## Übergreifende Arbeit
 
-- W1 Balance OFFEN – Langzeitbedarf und Überschüsse von Mondzinn nach dem dritten Bronzeguss im Rahmen der Regionalwirtschaft abstimmen.
-- W1 IN ARBEIT – 9 begehbare Orte einschließlich Zinngewölbe. Mindestens 23 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 Balance OFFEN – Langzeitbedarf und Überschüsse von Mondzinn nach dem dritten Bronzeguss sowie Holz, Harz und Trankverbrauch im Rahmen der Regionalwirtschaft abstimmen.
+- W1 IN ARBEIT – 10 begehbare Orte einschließlich Harzkamm. Mindestens 22 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
@@ -92,3 +92,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1f.1 ABGESCHLOSSEN · c1c57d1a34d74d9d610dfb4d35e26ded2468fde8 · Labor zeigt unabhängig blätterbare Orts- und Gegnerlisten mit fünf Einträgen je Seite. 32 synthetische Ortsnamen nur im Test, mehrstellige Auswahl und ungültige IDs geprüft. 22 Suites + play + lifecycle grün, admin 388, reeds 469. Headless nach QA 14.
 - W1f.2 ABGESCHLOSSEN · 47976ba943e83cb3488a0b79f30ebb5f0172fb36 · Gebiet 9 ab Bergbau 8, zwei Adern mit Kraft 5/7, sicherer Rückweg, Bronzeguss, Vorräte und Laborkopie. v9 mit v8-Archiv. Kollision der Ofentaste mit dem Osttor korrigiert. 23 Suites + play + lifecycle grün, tin 232, save 23, sky 160. [QA 15](QA-0.2.0-qa.15.md) ARM64 paketgeprüft einschließlich W1f.1. Geräteprüfung und langfristige Zinnwirtschaft offen.
 - W1g.1 ABGESCHLOSSEN · eca3b18b6e4c5dd7435a62c9765454bf06f7fc71 · Reiseansicht mit bis zu drei Nebenwegen je Seite, Regenfähre, Sperrhinweisen und Fokus auf den aktuellen Ort. Blättern schreibt keinen Spielstand. 24 Suites + play + lifecycle grün, travel 573 inklusive Geometrie mit 32 synthetischen Zielen, drei Fenstergrößen und Slotwechsel. Headless nach QA 15.
+- W1g.2 ABGESCHLOSSEN · 43bfc6a6f86d7718fb4b977390c771a28d0e27d2 · Gebiet 10 ab Holzfällen 3. Regionale Baumgruppen, Harz, Heiltrankrezept, Rückweg und Labor. v10 mit v9-Archiv. Eingabe beim Sammeln und Ankunft am Schilfbogen korrigiert. 25 Suites + play + lifecycle grün, ridge 816, travel 606, touch 207, save 25. [QA 16](QA-0.2.0-qa.16.md) ARM64 paketgeprüft, einschließlich W1g.1. Geräte- und Wirtschaftsabnahme offen.
