@@ -491,7 +491,7 @@ func action(key):
 			if not d.workshop and d.gold>=60: d.gold-=60; d.workshop=1
 			elif not d.workshop: notice("Zu wenig Gold")
 		"dig":
-			if Routes.underground(d.zone):
+			if not Routes.nodes(d.zone).is_empty():
 				var nearest:int=Routes.nodes(d.zone)[0]
 				for i in Routes.nodes(d.zone):
 					if abs(field.pos.x-Routes.VEINS[i])<abs(field.pos.x-Routes.VEINS[nearest]): nearest=i

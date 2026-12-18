@@ -406,7 +406,7 @@ func _kill(m: Dictionary):
 		var amount := int(breakdown.get(item,0))
 		if amount <= 0:
 			continue
-		var rarity:int = {"gold":0,"ore":1,"books":2,"runes":2,"armor":3,"silk":2,"feather":2,"salt":2}[item]
+		var rarity:int = {"gold":0,"ore":1,"books":2,"runes":2,"armor":3,"silk":2,"feather":2,"salt":2,"echoash":2}[item]
 		var gear:Dictionary=model.last_gear if item=="armor" else {}
 		if not gear.is_empty(): rarity=gear.rarity
 		var offset:float = float([0,-19,19,-37,37,-54][spread])

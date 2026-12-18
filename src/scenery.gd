@@ -1,6 +1,7 @@
 extends Node2D
 ## Aprikosenlicht • pixel landscapes. Bake scenery once per viewport and biome.
 const Rain=preload("res://src/rain.gd")
+const Choir=preload("res://src/choir.gd")
 const Salt=preload("res://src/salt.gd")
 const Windbreak=preload("res://src/windbreak.gd")
 const Reeds=preload("res://src/reeds.gd")
@@ -228,8 +229,13 @@ func _portal(x:int,y:int):
 		_r(x-v+5,y-62+i,2*v-9,1,IVORY)
 
 func _portals() -> Array:
-	if zone==MINE: return [36,1064] if area==RouteData.GORGE else [1064]
-	if zone==3 or area in [RouteData.REEDS,RouteData.WIND,RouteData.RAIN,RouteData.SALT]: return [36]
+	if RouteData.AREAS.has(area):
+		var exits:=[]
+		if RouteData.next(area,-1)>=0: exits.append(36)
+		if RouteData.next(area,1)>=0: exits.append(1064)
+		return exits
+	if zone==MINE: return [1064]
+	if zone==3: return [36]
 	return [36,1064]
 
 func _sparkles(pan:int):
@@ -580,6 +586,7 @@ func _foreground():
 			_r(522,y-47,52,47,0x201c33)
 			_r(535,y-55,26,10,0x201c33)
 			_lamp(548,y-32)
+		elif area==RouteData.CHOIR: Choir.organ(self,y)
 		elif area==RouteData.EMBER:
 			for x in [60,390,566,742,1038]:
 				for i in range(-4,5):
@@ -742,6 +749,7 @@ func _draw():
 			draw_rect(Rect2(x-3,y+wing,2,1),c)
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0),sky.light)
+	if area==RouteData.CHOIR: Choir.pulse(self,pan,_floor_y)
 	if area==RouteData.EMBER:
 		for vent in [156,493,639,951]:
 			var sx:int=vent-pan

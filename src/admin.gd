@@ -259,6 +259,16 @@ func action(u,key:String):
 				d.professions.woodcutting.level=maxi(3,d.professions.woodcutting.get("level",1))
 				d.fish=1
 				d.resin=4
+			if i==14:
+				if not d.has("professions"): d.professions={}
+				if not d.professions.has("mining"): d.professions.mining={}
+				d.professions.mining.level=maxi(12,d.professions.mining.get("level",1))
+				d.level=maxi(26,d.level)
+				d.hp=model.stats(d).hp
+				d.pots=maxi(d.pots,20)
+				d.opal=40
+				d.echoash=12
+				d.auto=true
 			if i==13:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("mining"): d.professions.mining={}

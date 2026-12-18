@@ -13,6 +13,7 @@ const BRANCH_KEYS=["ridge_gate","ford_gate","rain_gate"]
 const TREES=[322,738,956,218,516,874]
 const TIN=6
 const EMBER=13
+const CHOIR=14
 const OPAL=8
 static func branch(zone:int)->Vector2:
 	return Vector2(231 if zone==2 else 350,-68)
@@ -28,7 +29,8 @@ const AREAS={
 	RAIN:{"east":SALT,"west":2,"style":2,"fish":"rain","pier":429,"fishing":5},
 	3:{"west":2},
 	4:{"east":0,"upper":GORGE,"nodes":[0,1,2,3]},
-	EMBER:{"east":VAULT,"nodes":[8,9],"mining":12},
+	CHOIR:{"east":EMBER,"mining":12},
+	EMBER:{"west":CHOIR,"east":VAULT,"nodes":[8,9],"mining":12},
 	VAULT:{"west":EMBER,"east":GORGE,"nodes":[6,7],"mining":8},
 	GORGE:{"west":VAULT,"east":4,"nodes":[4,5],"mining":5},
 	REEDS:{"west":FORD,"style":2},
@@ -71,7 +73,7 @@ static func nodes(zone:int)->Array:
 	return AREAS.get(zone,{}).get("nodes",[])
 
 static func underground(zone:int)->bool:
-	return not nodes(zone).is_empty()
+	return zone==CHOIR or not nodes(zone).is_empty()
 
 static func entry(d:Dictionary,dest:int)->String:
 	if not AREAS.has(dest): return "Unbekanntes Gebiet"
@@ -87,7 +89,7 @@ static func entry(d:Dictionary,dest:int)->String:
 	return ""
 
 static func map_allowed(d:Dictionary,dest:int)->bool:
-	if (d.zone==EMBER and dest==VAULT) or (d.zone==SALT and dest==RAIN) or (d.zone==WIND and dest==RIDGE) or (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
+	if (d.zone==CHOIR and dest==EMBER) or (d.zone==EMBER and dest==VAULT) or (d.zone==SALT and dest==RAIN) or (d.zone==WIND and dest==RIDGE) or (d.zone==REEDS and dest==FORD) or (d.zone==VAULT and dest==GORGE): return true
 	if entry(d,dest)!="": return false
 	return dest in [next(d.zone,-1),next(d.zone,1)] or (int(d.get("visited",1)) & (1<<dest))!=0
 
@@ -164,7 +166,7 @@ static func smelt(d:Dictionary)->bool:
 	d.ore+=10
 	return true
 
-const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch","Regengrotte","Salzterrassen","Glutstollen"]
+const NAMES=["Aprikosenhain","Bambuspfad","Nebelsteg","Glockenschrein","Sternmine","Kupferklamm","Weidenfurt","Schilfbogen","Zinngewölbe","Harzkamm","Windbruch","Regengrotte","Salzterrassen","Glutstollen","Aschenchor"]
 const ARMS=[["Dorfklinge","Jadesäbel","Sonnenstahl"],["Reisebogen","Jadebogen","Sonnensehne"],["Tintensiegel","Jadesiegel","Sonnenrune"],["Papierlicht","Jadelicht","Sonnenlaterne"]]
 static func next(zone:int,side:int)->int:
 	return AREAS.get(zone,{}).get("west" if side<0 else "east",-1)

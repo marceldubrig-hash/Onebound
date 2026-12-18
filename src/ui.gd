@@ -236,6 +236,7 @@ func world():
 		draw_line(loot_at-Vector2(0,8+strength*6),loot_at+Vector2(0,3),Color(beam,.72),1.0+strength)
 		if drop.get("gear",{}):
 			BagUI.sprite(self,loot_at,drop.gear.slot,beam,drop.gear.family)
+		elif drop.item=="echoash": BagUI.sprite(self,loot_at,"echoash",Color("dfbbff"))
 		elif drop.item=="salt": BagUI.sprite(self,loot_at,"salt",Color("ffa7bc"))
 		elif drop.item=="feather": BagUI.sprite(self,loot_at,"feather",mint)
 		elif drop.item=="silk":
@@ -311,7 +312,7 @@ func hud(o):
 		btn(pad+52,h-53,104,46,"Harz %d"%d.get("resin",0),"ridge_book")
 	elif d.zone in [Routes.FORD,Routes.RAIN]:
 		btn(pad+52,h-53,104,46,"Fangbuch","fish_book")
-	elif Routes.underground(d.zone):
+	elif not Routes.nodes(d.zone).is_empty():
 		icon(pad+52,h-53,"mine","dig",true,"",46)
 		icon(pad+104,h-112,"wood","professions",false,"",40)
 		G.paint(self,"rune",Vector2(pad+129,h-30))
@@ -537,7 +538,9 @@ func dialog():
 					G.paint(self,["ore","book","rune","armor"][i],Vector2(ax+26,141))
 					center(ax+26,168,names[i]+" "+str(drops.get(keys[i],0)),11,paper,84)
 					center(ax+26,186,"%.1f %%"%(100.0*float(chances.get(keys[i],0.0))),10,mint)
-				if chances.salt>0:
+				if chances.echoash>0:
+					center(330,211,"Echoasche ×%d · %.1f %% · Rune prägen"%[drops.echoash,chances.echoash*100],11,gold,390)
+				elif chances.salt>0:
 					center(330,211,"Rosensalz ×%d · %.1f %% · Fisch einlegen"%[drops.salt,chances.salt*100],11,gold,390)
 				elif chances.feather>0:
 					center(330,211,"Sturmfedern ×%d · %.1f %% · Im Beutel binden"%[drops.feather,chances.feather*100],11,gold,390)

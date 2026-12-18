@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in opal salt rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in choir opal salt rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -95,3 +95,11 @@ Im Zinngewölbe führt der Westweg ab Bergbau 12 zu zwei Feueropal-Adern. Abbauk
 **Admin → Welt → Ortsseite 3/3 → Glutstollen** öffnet eine Testkopie mit passender Spitzhacke und Zutaten. Die ausgelieferte APK ist für die Delta-Installation von QA 20 signiert. QA 19 behält ihre eigenen Slots.
 
 [Prüfprotokoll QA 21](docs/QA-0.2.0-qa.21.md)
+
+## QA 22 · Aschenchor
+
+Ab Bergbau 12 durch den Glutstollen nach Westen gehen. In der Kammer stehen Kampf und Heilung zur Verfügung. Rußwidder und Chorlichter lassen Echoasche fallen. Unter Beutel → Vorräte → Echoasche → Rune prägen werden 12 Echoasche und 40 Feueropale zu einer Rune. Der Rückweg führt nach Osten.
+
+**Admin → Welt → Ortsseite 3/3 → Aschenchor** startet eine Testkopie auf mindestens Stufe 26 mit Auto-Kampf und Zutaten. Die Delta-APK ist mit demselben Zertifikat wie QA 21 signiert.
+
+[Prüfprotokoll QA 22](docs/QA-0.2.0-qa.22.md)

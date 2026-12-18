@@ -41,8 +41,8 @@ func _initialize():
 		model.offline(b,96*3600)
 		check(a==b,"cap")
 	var encounters=preload("res://data/encounters.gd")
-	for zone in [0,1,2,3,4,5,6,7,8,9,10,11,12,999]:
-		var expected:Array={1:[0,1],2:[2,3],3:[4,5],7:[7,8],10:[9,10],12:[11,12]}.get(zone,[])
+	for zone in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,999]:
+		var expected:Array={1:[0,1],2:[2,3],3:[4,5],7:[7,8],10:[9,10],12:[11,12],14:[13,14]}.get(zone,[])
 		check(encounters.species(zone)==expected,"spawn rotation "+str(zone))
 		for priority in [0,1]:
 			for seconds in [60,7200]:
