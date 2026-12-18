@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 18.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.17.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.18.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1h.2 OFFEN – Gebiet 11 als Kampfgebiet östlich des Harzkamms anbinden. Nächste Karten-ID 10, freie Gegner-IDs 9 und 10. Gemeinsame Gruppen für Feld und Offline, regionale Beute, Bestiarium, Rückweg zum Kamm, Wetter, Musik, Labor, v10-Sicherung und Touchprüfung einbeziehen.
+W1i OFFEN – Playteststand QA 18 gesichert. Konkrete Playtestfehler bei Vorliegen priorisieren. Nächster Gebietsschritt ist Karte 12 (ID 11) mit Verzweigung am Nebelsteg, regionaler Fischerei, Wetterinteraktion, Rückweg und Offline-Prüfung. Keine erneute Umsetzung von W1h.2.
 
 ## Aktive Arbeit
 
@@ -64,11 +64,12 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 ## Übergreifende Arbeit
 
 - W1 Balance OFFEN – Langzeitbedarf und Überschüsse von Mondzinn nach dem dritten Bronzeguss sowie Holz, Harz und Trankverbrauch im Rahmen der Regionalwirtschaft abstimmen.
-- W1 IN ARBEIT – 10 begehbare Orte einschließlich Harzkamm. Mindestens 22 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 IN ARBEIT – 11 begehbare Orte einschließlich Windbruch. Mindestens 21 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
 - Android IN ARBEIT – ARM64, Paket-ID, Signatur, Prüfsumme, Updatepfad, Installationsprüfung, Download. Historische dev.8 com.onebound.arena separat von dev.7. Kein Schlüssel im Repository.
+- Audio OFFEN – Referenzen bei künstlichem Linux-Abbruch mit --quit-after prüfen. Reguläres Beenden im Pakettest ohne Warnung. Android-Prozessende separat prüfen.
 - Geräteabnahme BLOCKIERT – kein physisches Fold7 angeschlossen. Beide Displays, Falten, Tastatur, Hintergrund, Prozessende, GPU, Audio, Wärme und Akku am Ende prüfen.
 
 ## Abschlusshistorie
@@ -94,3 +95,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1g.1 ABGESCHLOSSEN · eca3b18b6e4c5dd7435a62c9765454bf06f7fc71 · Reiseansicht mit bis zu drei Nebenwegen je Seite, Regenfähre, Sperrhinweisen und Fokus auf den aktuellen Ort. Blättern schreibt keinen Spielstand. 24 Suites + play + lifecycle grün, travel 573 inklusive Geometrie mit 32 synthetischen Zielen, drei Fenstergrößen und Slotwechsel. Headless nach QA 15.
 - W1g.2 ABGESCHLOSSEN · 43bfc6a6f86d7718fb4b977390c771a28d0e27d2 · Gebiet 10 ab Holzfällen 3. Regionale Baumgruppen, Harz, Heiltrankrezept, Rückweg und Labor. v10 mit v9-Archiv. Eingabe beim Sammeln und Ankunft am Schilfbogen korrigiert. 25 Suites + play + lifecycle grün, ridge 816, travel 606, touch 207, save 25. [QA 16](QA-0.2.0-qa.16.md) ARM64 paketgeprüft, einschließlich W1g.1. Geräte- und Wirtschaftsabnahme offen.
 - W1h.1 ABGESCHLOSSEN · 735df55dc36c6a55ddee22e5aa2cc8a61dae35c7 · Sieben Arten je Seite, regionale Vorauswahl, ungültige IDs abgefangen. Altdaten unverändert. 26 Suites + play + lifecycle grün, atlas 465, touch 207, save 25. [QA 17](QA-0.2.0-qa.17.md) ARM64 paketgeprüft, Fold7 und Grafikabnahme offen.
+- W1h.2 ABGESCHLOSSEN · 2c0132469a28197407edb670ec6b818f23d2cffe · Gebiet 11, Kampf und Offline-Ertrag, Sturmfedern, Technikbücher, Bestiarium und Windbruch-Test auf Laborkopie. v11 mit v10-Archiv. 27 Suites + play + lifecycle grün, wind 1920, save 28. [QA 18](QA-0.2.0-qa.18.md) für Playtest bereitgestellt. Paket und Signatur geprüft, physisches Fold7 offen.
