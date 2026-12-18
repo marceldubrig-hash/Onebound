@@ -4,7 +4,7 @@ Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI O
 
 ## Wiedereinstieg
 
-W1g.1 OFFEN – Reiseansicht vor Gebiet 10 für zusätzliche entdeckte Wege erweitern. Fähre, Zugriffssperren, Lesbarkeit und Slot-Isolation prüfen. Anschließend Holzfällerpfad am Aprikosenhain anbinden.
+W1g.2 OFFEN – Gebiet 10 als Holzfällerpfad am Aprikosenhain anbinden. Regionale Baumgruppen und gemeinsam geprüfte aktive und passive Erträge, Rückweg, eigene Kulisse, Berufsnutzen und Testlabor ergänzen.
 
 ## Aktive Arbeit
 
@@ -91,3 +91,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1e.2 ABGESCHLOSSEN · 2a4ac15751ae65010f6b4cc39d144380029c1beb · Gebiet 8, drei Leitern, Rückweg, Wetter, Musik, zwei animierte Gegner, Bestiarium, regionale Schilfseide und Schutzsiegel bei Frau Rei. v8 archiviert v7, Kō bleibt ID 6. 22 Suites + play + lifecycle grün, reeds 469, away 269, save 21. [QA 14](QA-0.2.0-qa.14.md) enthält auch W1e.1. ARM64 paketgeprüft, endgültige Balance und Geräteabnahme offen.
 - W1f.1 ABGESCHLOSSEN · c1c57d1a34d74d9d610dfb4d35e26ded2468fde8 · Labor zeigt unabhängig blätterbare Orts- und Gegnerlisten mit fünf Einträgen je Seite. 32 synthetische Ortsnamen nur im Test, mehrstellige Auswahl und ungültige IDs geprüft. 22 Suites + play + lifecycle grün, admin 388, reeds 469. Headless nach QA 14.
 - W1f.2 ABGESCHLOSSEN · 47976ba943e83cb3488a0b79f30ebb5f0172fb36 · Gebiet 9 ab Bergbau 8, zwei Adern mit Kraft 5/7, sicherer Rückweg, Bronzeguss, Vorräte und Laborkopie. v9 mit v8-Archiv. Kollision der Ofentaste mit dem Osttor korrigiert. 23 Suites + play + lifecycle grün, tin 232, save 23, sky 160. [QA 15](QA-0.2.0-qa.15.md) ARM64 paketgeprüft einschließlich W1f.1. Geräteprüfung und langfristige Zinnwirtschaft offen.
+- W1g.1 ABGESCHLOSSEN · eca3b18b6e4c5dd7435a62c9765454bf06f7fc71 · Reiseansicht mit bis zu drei Nebenwegen je Seite, Regenfähre, Sperrhinweisen und Fokus auf den aktuellen Ort. Blättern schreibt keinen Spielstand. 24 Suites + play + lifecycle grün, travel 573 inklusive Geometrie mit 32 synthetischen Zielen, drei Fenstergrößen und Slotwechsel. Headless nach QA 15.
