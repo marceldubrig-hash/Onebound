@@ -1,16 +1,16 @@
 # Entwicklungsstatus · 18.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.20.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.21.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Verbindlicher Downloadweg ab QA 18
 
-Künftige ONEBOUND-APKs für den Nutzer in Google Drive im Ordner „ONEBOUND – Android-Builds“ unter dem jeweiligen Versionsnamen bereitstellen. Größe und SHA-256 nach dem Upload prüfen und den Drive-Link ausgeben. QA 18, QA 19 und QA 20 wurden dort am 18.12.2026 mit übereinstimmender SHA-256 abgelegt. Keine öffentliche Freigabe.
+Künftige ONEBOUND-APKs für den Nutzer in Google Drive im Ordner „ONEBOUND – Android-Builds“ unter dem jeweiligen Versionsnamen bereitstellen. Größe und SHA-256 nach dem Upload prüfen und den Drive-Link ausgeben. QA 18, QA 19, QA 20 und QA 21 wurden dort am 18.12.2026 mit übereinstimmender SHA-256 abgelegt. Keine öffentliche Freigabe.
 
 ## Wiedereinstieg
 
-W1k OFFEN – Gebiet 14 (ID 13) als weiteren Bergbaupfad am Zinngewölbe entwickeln. Regionale Ader, getrennte Anforderungen an Level und Abbaukraft, freier Rückweg, Offline-Abbau, Werkzeug, Admin, UI und Migration prüfen. Konkrete Playtestfehler priorisieren. W1j ist abgeschlossen.
+W1l OFFEN – Gebiet 15 (ID 14) als angrenzende Kampfkammer westlich des Glutstollens umsetzen. Eigene Gegner, Bestiarium, regionale Beute, Rückweg, Offline-Kampf, Admin, UI und Migration prüfen. Konkrete Playtestfehler priorisieren. W1k ist abgeschlossen.
 
-- Android-Update für com.onebound.arena BLOCKIERT – ursprünglicher Signierschlüssel fehlt in dieser Umgebung. QA 20 läuft als separate Test-App com.onebound.delta mit eigenen Slots. QA 19 erhalten.
+- Android-Update für com.onebound.arena BLOCKIERT – ursprünglicher Signierschlüssel fehlt in dieser Umgebung. QA 20 und QA 21 nutzen die separate Test-App com.onebound.delta mit eigenen Slots. QA 19 erhalten.
 
 ## Aktive Arbeit
 
@@ -70,7 +70,7 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 ## Übergreifende Arbeit
 
 - W1 Balance OFFEN – Langzeitbedarf und Überschüsse von Mondzinn nach dem dritten Bronzeguss sowie Holz, Harz und Trankverbrauch im Rahmen der Regionalwirtschaft abstimmen.
-- W1 IN ARBEIT – 13 begehbare Orte einschließlich Salzterrassen. Mindestens 19 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 IN ARBEIT – 14 begehbare Orte einschließlich Glutstollen. Mindestens 18 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
@@ -104,3 +104,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1h.2 ABGESCHLOSSEN · 2c0132469a28197407edb670ec6b818f23d2cffe · Gebiet 11, Kampf und Offline-Ertrag, Sturmfedern, Technikbücher, Bestiarium und Windbruch-Test auf Laborkopie. v11 mit v10-Archiv. 27 Suites + play + lifecycle grün, wind 1920, save 28. [QA 18](QA-0.2.0-qa.18.md) für Playtest bereitgestellt. Paket und Signatur geprüft, physisches Fold7 offen.
 - W1i ABGESCHLOSSEN · 822dca088ec75c2365eff6996b1cff2057f398ef · Gebiet 12, Nebelsteg-Abzweig, Fischerei 5, Glasgrundel, Fangbuch, Wetterglocke, Admin und v12 mit v11-Archiv. Titelnavigation korrigiert. 28 Suites + play + lifecycle bestanden, rain 64, save 30. [QA 19](QA-0.2.0-qa.19.md) signiert und auf Drive geprüft. Fold7-Hardware offen.
 - W1j ABGESCHLOSSEN · c70d5458dc52731b3d4e627fc15d4eff679bf2dd · Salzterrassen, zwei animierte Gegner, Rosensalz, Rezept, Bestiarium, Musik, Offline-Kampf, Admin, v13 mit v12-Archiv. 29 Suites + play + lifecycle bestanden, salt 1921, save 33. [QA 20](QA-0.2.0-qa.20.md) auf Drive verifiziert. Hardware offen.
+- W1k ABGESCHLOSSEN · e55e6062b0e12a3815090f7d8d49c9576903398d · Glutstollen, zwei Adern, Feueropal, Siegelrezept, Musik, Admin, v14 mit v13-Archiv. Rückweg und Bronzeguss-Schaltfläche korrigiert. 30 Suites + play + lifecycle bestanden, opal 2405, save 36. [QA 21](QA-0.2.0-qa.21.md) auf Drive verifiziert, Delta-Zertifikat wie QA 20. Hardware offen.
