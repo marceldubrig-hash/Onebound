@@ -1,10 +1,10 @@
 # Entwicklungsstatus · 18.12.2026
 
-Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.14.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
+Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.15.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1f.2 IN ARBEIT – Gebiet 9 Zinngewölbe westlich der Kupferklamm. Bergbaulevel für Zugang und separate Abbaukraft, regionale Adern, Bronzeverarbeitung mit Kupfer, Rückweg und Offline-Schutz prüfen.
+W1g.1 OFFEN – Reiseansicht vor Gebiet 10 für zusätzliche entdeckte Wege erweitern. Fähre, Zugriffssperren, Lesbarkeit und Slot-Isolation prüfen. Anschließend Holzfällerpfad am Aprikosenhain anbinden.
 
 ## Aktive Arbeit
 
@@ -63,7 +63,8 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 
 ## Übergreifende Arbeit
 
-- W1 IN ARBEIT – 8 begehbare Orte einschließlich Schilfbogen. Mindestens 24 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
+- W1 Balance OFFEN – Langzeitbedarf und Überschüsse von Mondzinn nach dem dritten Bronzeguss im Rahmen der Regionalwirtschaft abstimmen.
+- W1 IN ARBEIT – 9 begehbare Orte einschließlich Zinngewölbe. Mindestens 23 weitere Karten, Abnahme aller 32 Orte, Verzweigungen, Höhen, Rückwege, regionale Erze, Berufslevel und Abbaukraft separat, Wegsperren, Ankunft, Speicherproben je Karte.
 - UI IN ARBEIT – unteres HUD, LP/MP/EP, illustrierte Aktionen, Questtracker, Bossleiste, adaptive Inventaransichten, Berufsmenüs, gezeichnete Karte, Timing am Helden, lange Texte und Safe Areas.
 - Grafik IN ARBEIT – Anker, Trefferzonen, Idle/Lauf/Angriff/Treffer/Tod/Interaktion, Vegetation, Wasser, Wetter, Licht, Parallax, Partikel, Jahreszeiten, abschließende eigene Sprites.
 - QA IN ARBEIT – je Paket Admin, Migration, Backup, Slottrennung, Offline, Integration, UI, Regression und Performance. Befehle siehe README. 
@@ -89,3 +90,4 @@ OFFEN bezeichnet ausstehende Umsetzung oder Prüfung innerhalb der jeweiligen Ze
 - W1e.1 ABGESCHLOSSEN · 4fe0920cf30f49e4f6d93b04311971b6c6f8b438 · Gemeinsame Gebietstabelle für Kampf, HUD und Labor. Offline-Rotation nach erstem Vorkommen, keine Ableitung aus Karten-ID. 21 Suites + play + lifecycle grün, away 208. Vergleich gegen 835315a mit Seed 321, Gebieten 1–3, vier Klassen, Level 1/12/18/25/40/100, Prioritäten 0/1, 100/7200 Sekunden. Zwei Abweichungen durch verfrühte Sammelabrechnung behoben. Danach 288/288 identische Spielstände, Berichte und RNG-Zustände. Headless geprüft, Änderung nach QA 13.
 - W1e.2 ABGESCHLOSSEN · 2a4ac15751ae65010f6b4cc39d144380029c1beb · Gebiet 8, drei Leitern, Rückweg, Wetter, Musik, zwei animierte Gegner, Bestiarium, regionale Schilfseide und Schutzsiegel bei Frau Rei. v8 archiviert v7, Kō bleibt ID 6. 22 Suites + play + lifecycle grün, reeds 469, away 269, save 21. [QA 14](QA-0.2.0-qa.14.md) enthält auch W1e.1. ARM64 paketgeprüft, endgültige Balance und Geräteabnahme offen.
 - W1f.1 ABGESCHLOSSEN · c1c57d1a34d74d9d610dfb4d35e26ded2468fde8 · Labor zeigt unabhängig blätterbare Orts- und Gegnerlisten mit fünf Einträgen je Seite. 32 synthetische Ortsnamen nur im Test, mehrstellige Auswahl und ungültige IDs geprüft. 22 Suites + play + lifecycle grün, admin 388, reeds 469. Headless nach QA 14.
+- W1f.2 ABGESCHLOSSEN · 47976ba943e83cb3488a0b79f30ebb5f0172fb36 · Gebiet 9 ab Bergbau 8, zwei Adern mit Kraft 5/7, sicherer Rückweg, Bronzeguss, Vorräte und Laborkopie. v9 mit v8-Archiv. Kollision der Ofentaste mit dem Osttor korrigiert. 23 Suites + play + lifecycle grün, tin 232, save 23, sky 160. [QA 15](QA-0.2.0-qa.15.md) ARM64 paketgeprüft einschließlich W1f.1. Geräteprüfung und langfristige Zinnwirtschaft offen.
