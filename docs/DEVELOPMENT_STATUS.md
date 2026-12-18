@@ -1,10 +1,10 @@
-# Entwicklungsstatus · 17.12.2026
+# Entwicklungsstatus · 18.12.2026
 
 Branch development/0.2.0-dev.9 · verbindlich ist MASTERPLAN.md mit World & UI Overhaul. Ausgangs-HEAD 725c32d. Keine Gesamtabnahme. Interner Build siehe [QA](QA-0.2.0-qa.14.md). Getestet bedeutet hier Godot 4.8 Linux headless, keine Hardwarefreigabe.
 
 ## Wiedereinstieg
 
-W1f.2 OFFEN – Gebiet 9 Zinngewölbe westlich der Kupferklamm. Bergbaulevel für Zugang und separate Abbaukraft, regionale Adern, Bronzeverarbeitung mit Kupfer, Rückweg und Offline-Schutz prüfen.
+W1f.2 IN ARBEIT – Gebiet 9 Zinngewölbe westlich der Kupferklamm. Bergbaulevel für Zugang und separate Abbaukraft, regionale Adern, Bronzeverarbeitung mit Kupfer, Rückweg und Offline-Schutz prüfen.
 
 ## Aktive Arbeit
 
