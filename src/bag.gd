@@ -6,6 +6,7 @@ const Routes=preload("res://src/routes.gd")
 const TABS=["Beutel","Waffen","Kleidung","Vorräte","Lager"]
 const PAGE=15
 const PIXELS={
+	"opal":["....00....","...0440...","..043430..",".04324320.","0432124320","0321112320",".03211220.","..032120..","...0220...","....00...."],
 	"salt":["....00....","...0440...","..04330.0.",".043230430",".032213320","..0211220.","...00000.."],
 	"feather":["........000.","......00340.",".....023340.","....0234340.","...0244340..","..0234300...","..02430.....",".02300......",".030........","00.........."],
 	"resin":[".....00.....","....0340....","....0340....","...033420...","..03344220..",".0323332220.",".0222222110.",".0112221110.","..01111110..","...000000..."],
@@ -316,6 +317,15 @@ func command(u,key:String):
 	if chosen is String:
 		if key=="move":
 			if E.move_stack(d,chosen,tab==4): chosen=null
+		elif key=="equip" and tab!=4 and chosen=="opal":
+			if d.get("opal",0)<120 or d.get("runes",0)<1:
+				u.notice("Du brauchst 120 Feueropale und eine Rune im Beutel.")
+				return
+			d.opal-=120
+			d.runes-=1
+			d.ward=d.get("ward",0)+1
+			if d.opal==0: chosen=null
+			u.notice("Schmiedesiegel geformt · Schützt vor Bruch.")
 		elif key=="equip" and tab!=4 and chosen=="salt":
 			if d.get("salt",0)<4 or d.get("fish",0)<2:
 				u.notice("Du brauchst 4 Rosensalz und 2 Fische im Beutel.")
@@ -446,11 +456,11 @@ func draw(u):
 		var count:int=(d.vault if tab==4 else d)[chosen]
 		u.center(456,111,E.MATERIALS[chosen],15,u.gold)
 		u.center(456,135,str(count)+" Stück",13,u.paper)
-		var note:String="Im Lager" if tab==4 else {"salt":"4 Salz + 2 Fisch → 4 Tränke","feather":"6 Federn + 4 Harz → 1 Buch","resin":"Berufsbuch · Holzfällen","tin":"Bronzeguss im Zinngewölbe","silk":"Bei Frau Rei weben","copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
+		var note:String="Im Lager" if tab==4 else {"opal":"120 Opale + 1 Rune → 1 Siegel","salt":"4 Salz + 2 Fisch → 4 Tränke","feather":"6 Federn + 4 Harz → 1 Buch","resin":"Berufsbuch · Holzfällen","tin":"Bronzeguss im Zinngewölbe","silk":"Bei Frau Rei weben","copper":"Berufsbuch · Bergbau","ember":"Kō oder epische Beute","runes":"Für "+Routes.ARMS[d.job][d.weapon]+" · %d/3"%d.rune,"books":"+1 Technikpunkt","pots":"+45 % LP","wood":"Werkbank","ore":"Schmiede und Werkbank","crystals":"Bei Bao verarbeiten","ward":"Bruch wird Abstufung","anchor":"Schützt die Stufe"}.get(chosen,"Im Beutel")
 		u.center(456,159,note,11,u.haze,173)
 		u.btn(287,198,128,40,"Entnehmen" if tab==4 else "Einlagern","bag:move")
-		if tab!=4 and chosen in ["pots","books","runes","feather","salt"]:
-			u.btn(421,198,127,40,{"pots":"Trinken","books":"Lesen","runes":"In Waffe","feather":"Buch binden","salt":"Einlegen"}[chosen],"bag:equip",true)
+		if tab!=4 and chosen in ["pots","books","runes","feather","salt","opal"]:
+			u.btn(421,198,127,40,{"pots":"Trinken","books":"Lesen","runes":"In Waffe","feather":"Buch binden","salt":"Einlegen","opal":"Siegel formen"}[chosen],"bag:equip",true)
 	else:
 		var t:Dictionary=d.gear[chosen]
 		var worn:=E.current(d,t.slot)

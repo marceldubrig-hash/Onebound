@@ -217,7 +217,7 @@ func world():
 	if d.zone==Routes.VAULT:
 		var furnace_x:=int(o.x)+548
 		if furnace_x>pad+60 and furnace_x<w-pad-60:
-			btn(mini(furnace_x-57,w-pad-228),o.y-139,114,38,"Bronzeguss","foundry",true)
+			btn(clampi(furnace_x-57,pad+114,w-pad-228),o.y-139,114,38,"Bronzeguss","foundry",true)
 	if d.zone==Routes.GORGE: puk.world(self,o)
 	if d.zone==Routes.RAIN: Rain.world(self,o)
 	if d.zone==Routes.FORD: Ford.world(self,o)
@@ -315,7 +315,7 @@ func hud(o):
 		icon(pad+52,h-53,"mine","dig",true,"",46)
 		icon(pad+104,h-112,"wood","professions",false,"",40)
 		G.paint(self,"rune",Vector2(pad+129,h-30))
-		txt(pad+145,h-26,str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
+		txt(pad+145,h-26,"Kraft %d"%Routes.mining_power(d) if d.zone==Routes.EMBER else str(d.crystals)+" / 3" if d.weapons==1 else str(d.crystals),13,mint)
 		if d.zone==4:
 			var shaft:=Vector2(o)+Routes.SHAFT
 			var open:bool=Routes.entry(d,Routes.GORGE)==""
@@ -326,7 +326,7 @@ func hud(o):
 			var p=o+Vector2(Routes.VEINS[i],-57)
 			G.paint(self,"mine",p+Vector2(0,round(sin(time*3+i)*2)))
 			if i>=Routes.COPPER:
-				center(p.x,p.y-17,"Zinn" if i>=Routes.TIN else "Kupfer",11,gold if Routes.barrier(d,i)=="" else haze)
+				center(p.x,p.y-17,("Opal · 8" if i==Routes.OPAL else "Opal · 11") if i>=Routes.OPAL else ("Zinn" if i>=Routes.TIN else "Kupfer"),11,gold if Routes.barrier(d,i)=="" else haze)
 			elif not (d.seams & (1<<i)): center(p.x+15,p.y,"+",15,gold)
 			buttons.append([Rect2(p.x-27,p.y-21,54,88),"vein"+str(i)])
 	else:

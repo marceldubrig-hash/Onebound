@@ -666,7 +666,7 @@ func check_path():
 	if side!=0 and (pending_side==side or field.target.is_empty()):
 		var dest=Routes.next(d.zone,side)
 		if dest>=0:
-			if dest in [Routes.VAULT,Routes.SALT] and Routes.entry(d,dest)!="":
+			if not Routes.map_allowed(d,dest):
 				notice(Routes.entry(d,dest))
 				pending_side=0
 				field.nav.walk(Vector2(82 if side<0 else 1018,0))

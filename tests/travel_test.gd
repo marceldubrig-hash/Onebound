@@ -69,14 +69,19 @@ func run():
 		var rev=d.revision
 		await tap("live:previous")
 		await bounds(dim)
-		check(has_button("go10") and not has_button("go5"),"wrap to third page")
+		var pages=v.page_count(v.route_links(d))
+		check(v.route_page==pages-1 and has_button("go"+str(Routes.NAMES.size()-1)) and not has_button("go5"),"wrap to last page")
+		for page in range(pages-2,1,-1):
+			await tap("live:previous")
+			await bounds(dim)
+			check(v.route_page==page,"intermediate page")
+			if page==2: check(has_button("go10"),"third page")
 		await tap("live:previous")
 		await bounds(dim)
 		check(has_button("go7") and has_button("go8") and not has_button("go5"),"wrap back")
 		await tap("go8")
 		check(d.zone==0 and u.panel=="map" and u.flash.contains("Bergbau"),"skill hint")
-		await tap("live:next")
-		await tap("live:next")
+		for page in range(1,pages): await tap("live:next")
 		check(v.route_page==0 and rev==d.revision and m.load_slot(1).revision==rev,"no save on browse")
 		await tap("close")
 	d.professions={"mining":{"level":8}}

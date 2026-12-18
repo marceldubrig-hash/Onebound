@@ -259,6 +259,14 @@ func action(u,key:String):
 				d.professions.woodcutting.level=maxi(3,d.professions.woodcutting.get("level",1))
 				d.fish=1
 				d.resin=4
+			if i==13:
+				if not d.has("professions"): d.professions={}
+				if not d.professions.has("mining"): d.professions.mining={}
+				d.professions.mining.level=maxi(12,d.professions.mining.get("level",1))
+				d.professions.mining.tool={"id":"mining_lab","tier":3,"plus":4,"base_speed":10,"speed_bonus":0.18,"yield_bonus":1,"socket":0}
+				d.bronze=3
+				d.opal=120
+				d.runes=maxi(1,d.runes)
 			if i==8:
 				if not d.has("professions"): d.professions={}
 				if not d.professions.has("mining"): d.professions.mining={}

@@ -179,6 +179,7 @@ func _timbers(y:int):
 
 func _ore(x:int,y:int):
 	var cuts := [0x783c36,0xc45c38,0xffab5c,0xffedb5] if x in [ORE[3],ORE[4],ORE[5]] else [0x205d92,0x23b3cd,0x73fff0,0xe4ffff]
+	if area==RouteData.EMBER: cuts=[0x752346,0xf35635,0xffac37,0xfff4a8]
 	if area==RouteData.VAULT: cuts=[0x394977,0x829cce,0xbddefb,0xfffcfb]
 	_oval(x,y-7,23,9,0x15162f)
 	_oval(x,y-8,20,7,0x484477)
@@ -579,6 +580,18 @@ func _foreground():
 			_r(522,y-47,52,47,0x201c33)
 			_r(535,y-55,26,10,0x201c33)
 			_lamp(548,y-32)
+		elif area==RouteData.EMBER:
+			for x in [60,390,566,742,1038]:
+				for i in range(-4,5):
+					var height:int=148-absi(i)*22+_dice(0,15)
+					_r(x+i*11,y-height,11,height,0x211c37)
+					_r(x+i*11,y-height,9,height,0x492642)
+					_r(x+i*11,y-height,3,height,0x873842)
+					_r(x+i*11,y-height,9,3,0xba5843)
+				_lamp(x,y-142)
+			for x in [156,493,639,951]:
+				_oval(x,y-6,32,8,0x391a38)
+				_oval(x,y-6,27,5,0xf14d32)
 		elif area==5:
 			for x in [54,151,341,487,620,876,993]:
 				var rise:=_dice(65,148)
@@ -729,6 +742,15 @@ func _draw():
 			draw_rect(Rect2(x-3,y+wing,2,1),c)
 			draw_rect(Rect2(x+2,y+wing,2,1),c)
 	draw_texture(_town,Vector2(-pan,0),sky.light)
+	if area==RouteData.EMBER:
+		for vent in [156,493,639,951]:
+			var sx:int=vent-pan
+			if sx< -36 or sx>w+36: continue
+			for i in range(0,12,2 if eco else 1):
+				var rise:=fposmod(t*(23+i)+i*17,65)
+				var px:=sx-22+i*4+roundi(3*sin(rise*.16))
+				draw_rect(Rect2(px,_floor_y-8-rise,2,2),Color("ffba49",1-rise/65))
+				draw_rect(Rect2(px,_floor_y-7+roundi(sin(i+t*4)),4,2),Color("ffdb67"))
 	if area==RouteData.FORD: Ford.sway(self,pan,_floor_y)
 	if area==RouteData.VAULT:
 		for i in 11:

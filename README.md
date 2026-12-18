@@ -23,7 +23,7 @@ Nach dem Import die nachstehenden Suites ohne Fenster ausführen. Für Screensho
 
 ```bash
 godot --headless --import
-for suite in salt rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
+for suite in opal salt rain wind atlas ridge travel tin reeds ford gate village skills artisan sky model field admin fx routes save_v3 professions bestiary gather_route gather_hud pond away touch workbench inventory; do godot --headless -s tests/${suite}_test.gd || exit 1; done
 godot --headless -s tests/play.gd
 godot --headless -s tests/lifecycle.gd
 ```
@@ -87,3 +87,11 @@ Für einen schnellen Einstieg **Admin → Welt → Ortsseite 3/3 → Regengrotte
 Die ausgelieferte Test-App ONEBOUND Delta hat eigene Slots. QA 19 installiert lassen. Über Admin → Welt → Ortsseite 3/3 → Salzterrassen startet eine Testkopie mit Auto-Kampf. Beutel → Vorräte → Rosensalz → Einlegen verarbeitet vier Salz und zwei Fische zu vier Heiltränken. Der reguläre Zugang liegt östlich der Regengrotte und verlangt Fischerei 5.
 
 [Prüfprotokoll QA 20](docs/QA-0.2.0-qa.20.md)
+
+## QA 21 · Glutstollen
+
+Im Zinngewölbe führt der Westweg ab Bergbau 12 zu zwei Feueropal-Adern. Abbaukraft 8 genügt für die westliche Ader. Die östliche liefert ab Kraft 11 den doppelten Ertrag. Im Beutel unter Vorräte → Feueropal → Siegel formen lassen sich 120 Feueropale und eine Rune zu einem Schmiedesiegel verarbeiten.
+
+**Admin → Welt → Ortsseite 3/3 → Glutstollen** öffnet eine Testkopie mit passender Spitzhacke und Zutaten. Die ausgelieferte APK ist für die Delta-Installation von QA 20 signiert. QA 19 behält ihre eigenen Slots.
+
+[Prüfprotokoll QA 21](docs/QA-0.2.0-qa.21.md)
